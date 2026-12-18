@@ -1,0 +1,61 @@
+services:
+  # Persistent local database used by the API container.
+  postgres:
+    image: postgres:16-alpine
+    container_name: omiyo-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: omiyo
+      POSTGRES_USER: omiyo
+      POSTGRES_PASSWORD: omiyo
+    ports:
+      - "5432:5432"
+    volumes:
+      - omiyo-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U omiyo -d omiyo"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Shared limiter state for multiple API processes.
+  redis:
+    image: redis:7-alpine
+    container_name: omiyo-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # Hot-reloading development API; source code is mounted from ./backend.
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: omiyo-api
+    restart: unless-stopped
+    working_dir: /app
+    environment:
+      APP_ENV: development
+      APP_DEBUG: "true"
+      API_PREFIX: /api/v1
+      DATABASE_URL: postgresql+psycopg://omiyo:omiyo@postgres:5432/omiyo
+      SECRET_KEY: omiyo-development-secret-change-me
+      REDIS_URL: redis://redis:6379/0
+    volumes:
+      - ./backend:/app
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+volumes:
+  omiyo-postgres-data:

@@ -1,0 +1,125 @@
+"""Vocabulary entry business logic."""
+
+from sqlalchemy import func, or_, select
+from sqlalchemy.orm import Session
+
+from ..models.category import Category
+from ..models.entry import Entry
+from ..schemas.entry import EntryCreate, EntryUpdate
+from .japanese_text_service import has_japanese_text, normalize_japanese_text, suggest_entry_type
+
+
+def create_entry(db: Session, user_id: int, payload: EntryCreate) -> Entry:
+    values = payload.model_dump()
+    for field in ("kanji", "hiragana", "katakana", "romaji", "meaning", "notes", "example_sentence"):
+        values[field] = normalize_japanese_text(values.get(field))
+    if not has_japanese_text(values.get("kanji"), values.get("hiragana"), values.get("katakana")):
+        raise ValueError("At least one writing field must contain Japanese text.")
+    values["entry_type"] = values.get("entry_type") or suggest_entry_type(
+        values.get("kanji"), values.get("hiragana"), values.get("katakana")
+    )
+    entry = Entry(user_id=user_id, **values)
+    db.add(entry)
+    db.commit()
+    db.refresh(entry)
+    return entry
+
+
+def get_entry(db: Session, user_id: int, entry_id: int) -> Entry | None:
+    return db.scalar(select(Entry).where(Entry.id == entry_id, Entry.user_id == user_id))
+
+
+def list_entries(
+    db: Session,
+    user_id: int,
+    search: str | None,
+    category_id: int | None,
+    entry_type: str | None,
+    sort: str,
+    page: int,
+    page_size: int,
+) -> tuple[list[Entry], int]:
+    query = select(Entry).where(Entry.user_id == user_id)
+    if search:
+        term = f"%{search.strip()}%"
+        query = query.where(
+            or_(
+                Entry.kanji.ilike(term),
+                Entry.hiragana.ilike(term),
+                Entry.katakana.ilike(term),
+                Entry.romaji.ilike(term),
+                Entry.meaning.ilike(term),
+                Entry.notes.ilike(term),
+                Entry.example_sentence.ilike(term),
+            )
+        )
+    if category_id is not None:
+        query = query.where(Entry.category_id == category_id)
+    if entry_type is not None:
+        query = query.where(Entry.entry_type == entry_type)
+
+    total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
+    if sort == "alphabetical":
+        query = query.order_by(Entry.meaning.asc())
+    elif sort == "oldest":
+        query = query.order_by(Entry.created_at.asc())
+    else:
+        query = query.order_by(Entry.created_at.desc())
+    entries = list(db.scalars(query.offset((page - 1) * page_size).limit(page_size)).all())
+    return entries, total
+
+
+def find_duplicates(
+    db: Session,
+    user_id: int,
+    kanji: str | None,
+    hiragana: str | None,
+    katakana: str | None,
+    romaji: str | None,
+    meaning: str | None,
+) -> list[Entry]:
+    """Find existing entries that share one or more supplied values."""
+
+    values = [value.strip() for value in (kanji, hiragana, katakana, romaji, meaning) if value and value.strip()]
+    if not values:
+        return []
+    conditions = [field.ilike(value) for field, value in (
+        (Entry.kanji, kanji),
+        (Entry.hiragana, hiragana),
+        (Entry.katakana, katakana),
+        (Entry.romaji, romaji),
+        (Entry.meaning, meaning),
+    ) if value and value.strip()]
+    return list(db.scalars(select(Entry).where(Entry.user_id == user_id, or_(*conditions))).all())
+
+
+def get_entry_stats(db: Session, user_id: int) -> tuple[int, dict[str, int], list[tuple[int, str, int]]]:
+    """Return totals grouped by entry type and category."""
+
+    total = db.scalar(select(func.count(Entry.id)).where(Entry.user_id == user_id)) or 0
+    type_rows = db.execute(
+        select(Entry.entry_type, func.count(Entry.id))
+        .where(Entry.user_id == user_id)
+        .group_by(Entry.entry_type)
+    ).all()
+    category_rows = db.execute(
+        select(Category.id, Category.name, func.count(Entry.id))
+        .join(Entry, Entry.category_id == Category.id)
+        .where(Entry.user_id == user_id)
+        .group_by(Category.id, Category.name)
+        .order_by(Category.name)
+    ).all()
+    return total, dict(type_rows), list(category_rows)
+
+
+def update_entry(db: Session, entry: Entry, payload: EntryUpdate) -> Entry:
+    values = payload.model_dump(exclude_unset=True)
+    for key, value in values.items():
+        setattr(entry, key, normalize_japanese_text(value) if key != "category_id" else value)
+    if not has_japanese_text(entry.kanji, entry.hiragana, entry.katakana):
+        raise ValueError("At least one writing field must contain Japanese text.")
+    if "entry_type" not in values:
+        entry.entry_type = suggest_entry_type(entry.kanji, entry.hiragana, entry.katakana)
+    db.commit()
+    db.refresh(entry)
+    return entry
