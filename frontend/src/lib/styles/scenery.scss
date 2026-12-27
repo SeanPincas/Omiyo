@@ -1,0 +1,39 @@
+// The sizes of the painting: the valley and the lake that mirrors it. The landing page and the
+// sign-in page put the class `scenery` around both.
+//
+// --header          height of the bar at the top of the landing page
+// --hero            height of the valley's first screen
+// --land            height of the mountains above the shore, and mirrored below it
+// --sun             height of the sun's picture
+// --sun-center      its place from the left
+// --sun-from-shore  the same distance above the shore and below it
+//
+// svh is the visible height of the window, so the forest and shore fit the first screen.
+
+@use './screens.scss';
+
+.scenery {
+	--header: 71px;
+	--land: clamp(470px, 100svh - 230px, 610px);
+	--sun: 120px;
+	--sun-center: calc(72% + 48px);
+	--sun-from-shore: calc(0.45 * var(--land) + 222px);
+
+	@media (min-width: screens.$tablet) {
+		--header: 63px;
+		--hero: 740px;
+		--land: 560px;
+		--sun: 150px;
+		--sun-center: 80%;
+		--sun-from-shore: calc(var(--hero) - 92px - var(--sun));
+	}
+
+	@media (min-width: screens.$laptop) {
+		--hero: max(620px, min(100svh, 61.8vw));
+		// The painting may be up to 18% flatter than drawn, never narrower than the page
+		--land: clamp(47.3vw, var(--hero), 57.7vw);
+		--sun: clamp(130px, 0.24 * var(--hero), 320px);
+		--sun-center: 76.5%;
+		--sun-from-shore: calc(var(--hero) - 88px - var(--sun));
+	}
+}

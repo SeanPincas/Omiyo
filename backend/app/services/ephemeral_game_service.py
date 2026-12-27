@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 from ..models.category import Category
 from ..models.entry import Entry
 from ..schemas.game import GameMode
+from .game_answer_service import is_correct
 
 GAME_TTL_SECONDS = 30 * 60
 
@@ -109,10 +110,6 @@ async def _load_session(redis: Redis, session_id: str, user_id: int) -> tuple[st
     return _session_key(session_id), session
 
 
-def _normalize_answer(value: str) -> str:
-    return " ".join(value.strip().casefold().split())
-
-
 async def answer_game(redis: Redis, session_id: str, user_id: int, position: int, answer: str) -> tuple[int, int]:
     key, session = await _load_session(redis, session_id, user_id)
     # A short Redis lock prevents two simultaneous submissions from overwriting one another.
@@ -127,7 +124,7 @@ async def answer_game(redis: Redis, session_id: str, user_id: int, position: int
         if card["answered"]:
             raise ValueError("This game question has already been answered.")
         card["answered"] = True
-        card["correct"] = _normalize_answer(answer) == _normalize_answer(card["answer"])
+        card["correct"] = is_correct(answer, card["answer"], card["answer_type"])
         await redis.set(key, json.dumps(session, ensure_ascii=False), ex=GAME_TTL_SECONDS)
         answered = sum(item["answered"] for item in session["cards"])
         return answered, len(session["cards"]) - answered

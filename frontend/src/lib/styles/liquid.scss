@@ -1,0 +1,11 @@
+// The moving light that shows the waves on a button. Its picture is a mask: waves are only
+// visible where the light is. Use it on the layer that holds the waves.
+
+@mixin liquid-light($size: 100%) {
+	mask: url('../assets/buttons/liquid-light.svg') center / #{$size} 100% no-repeat;
+
+	// A picture cannot be paused, so people who want less motion get still waves instead.
+	@media (prefers-reduced-motion: reduce) {
+		mask: linear-gradient(100deg, transparent 38%, #000);
+	}
+}

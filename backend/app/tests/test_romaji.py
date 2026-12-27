@@ -1,32 +1,28 @@
-from fastapi.testclient import TestClient
+"""Tests for kana-to-romaji conversion."""
 
-from app.main import app
+import json
+from pathlib import Path
+
+import pytest
+
 from app.services.romaji_service import kana_to_romaji
 
 
-client = TestClient(app)
+# The landing page word box converts kana in the browser. Its tests read this same
+# list, so both sides always agree.
+WORDS = json.loads((Path(__file__).parent / "data" / "romaji_words.json").read_text(encoding="utf-8"))
 
 
-def test_basic_hiragana_and_katakana() -> None:
-    assert kana_to_romaji("いぬ") == "inu"
-    assert kana_to_romaji("イヌ") == "inu"
-
-
-def test_combination_sounds_and_dakuten() -> None:
-    assert kana_to_romaji("きょう") == "kyou"
-    assert kana_to_romaji("がっこう") == "gakkou"
-    assert kana_to_romaji("しゅくだい") == "shukudai"
-
-
-def test_long_vowels_and_loanwords() -> None:
-    assert kana_to_romaji("コーヒー") == "koohii"
+@pytest.mark.parametrize(("kana", "romaji"), WORDS.items())
+def test_shared_word_list(kana, romaji) -> None:
+    assert kana_to_romaji(kana) == romaji
 
 
 def test_kanji_and_punctuation_are_preserved() -> None:
     assert kana_to_romaji("犬・いぬ") == "犬・inu"
 
 
-def test_romaji_endpoint() -> None:
+def test_romaji_endpoint(client) -> None:
     response = client.post("/api/v1/japanese/romanize", json={"text": "  ありがとう  "})
 
     assert response.status_code == 200

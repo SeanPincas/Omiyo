@@ -18,9 +18,7 @@ def test_users_table_exists_after_migration() -> None:
     assert inspector.has_table("users")
     assert {column["name"] for column in inspector.get_columns("users")} >= {
         "id",
-        "email",
-        "display_name",
-        "password_hash",
+        "clerk_id",
         "is_active",
         "created_at",
         "updated_at",

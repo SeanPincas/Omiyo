@@ -17,12 +17,14 @@ Testing:    Pytest
 ## Current status
 
 ```text
-Current phase: Phase 0 — foundation and preparation
-Status:        Started
-Last updated: 2026-12-18
+Current phase: Phase 9 — fixes before the frontend
+Status:        Complete. Sean tests it by hand through the frontend
+Last updated: 2026-12-26
 ```
 
-The current work is focused on backend preparation. The SvelteKit frontend will be developed separately.
+Phases 1 to 7 and 8A are built, apart from the open items listed in each phase.
+Phase 9 fixes the problems found in the 2026-12-26 review. Phase 8B continues
+before launch. The SvelteKit frontend has not started.
 
 ## Repository structure
 
@@ -63,8 +65,8 @@ Prepare a clean, repeatable backend foundation before implementing product featu
 - [x] Create a `.env.example` file.
 - [x] Decide the local PostgreSQL setup: Docker Compose is prepared for local development.
 - [x] Add Docker Compose for development database.
-- [ ] Define the initial API version prefix: `/api/v1`.
-- [ ] Define the initial database naming conventions.
+- [x] Define the initial API version prefix: `/api/v1`.
+- [x] Define the initial database naming conventions.
 - [x] Define authentication timing: authentication comes before vocabulary data.
 
 ### Expected result
@@ -219,8 +221,8 @@ Category 1 ──── many Entries
 
 - [x] Create SQLAlchemy declarative base.
 - [x] Create the `users` model.
-- [ ] Create the `categories` model.
-- [ ] Create the `entries` model.
+- [x] Create the `categories` model.
+- [x] Create the `entries` model.
 - [x] Add primary keys and timestamps.
 - [x] Add database naming conventions for future foreign keys and constraints.
 - [x] Add the users unique email index.
@@ -369,12 +371,12 @@ GET /api/v1/entries?sort=newest&page=1&page_size=20
 
 ### Steps
 
-- [ ] Define pagination response schema.
-- [ ] Add search service.
-- [ ] Add database indexes for common searches.
-- [ ] Add filter and sort validation.
-- [ ] Add category count queries.
-- [ ] Add search and pagination tests.
+- [x] Define pagination response schema.
+- [x] Add search service.
+- [x] Add database indexes for common searches.
+- [x] Add filter and sort validation.
+- [x] Add category count queries.
+- [x] Add search and pagination tests.
 
 ## Phase 6 — Japanese text services
 
@@ -405,7 +407,7 @@ backend/app/services/japanese_text_service.py
 - [x] Add `POST /api/v1/japanese/analyze`.
 - [x] Normalize vocabulary text before persistence.
 - [x] Correct Katakana-block punctuation handling for `・`.
-- [ ] Decide whether romaji generation is automatic, manual, or optional.
+- [x] Decide whether romaji generation is automatic, manual, or optional. It is suggested from kana, and the user can change it.
 - [ ] Evaluate dictionary and stroke-order data sources.
 
 ### Phase 6A completion log
@@ -653,8 +655,8 @@ Alembic reports no new migration operations.
 
 - [x] Add shared Redis-backed rate limiting for multi-process deployments.
 - [x] Add stricter rate limits for login and registration.
-- [ ] Add account lockout or cooldown after repeated failed logins.
-- [ ] Add email verification and bot protection for registration.
+- [x] Add account lockout or cooldown after repeated failed logins. Clerk handles sign-in attempts.
+- [x] Add email verification and bot protection for registration. Clerk handles this. Check its settings before launch.
 - [ ] Add database backup strategy.
 - [ ] Add deployment configuration.
 - [ ] Add health and readiness checks.
@@ -666,7 +668,296 @@ Alembic reports no new migration operations.
 
 Authentication is intentionally not delayed. It is part of the foundation and must be working before vocabulary creation is exposed.
 
+## Phase 9 — Fixes before the frontend
+
+### Objective
+
+Fix the problems found on 2026-12-26 before the frontend depends on them. No new
+features.
+
+**Status: complete on 2026-12-26. 222 automated tests pass on a separate copy.** Sean
+chose to test by hand later, through the frontend screens.
+
+### How to work through this
+
+1. Do one step at a time, in order.
+2. Write the test first and see it fail. Then fix the code and see it pass.
+3. Tick an item only after its check passes.
+4. Keep rules in `services/` or `schemas/`, not in route files.
+5. Run the whole test suite at the end of every step.
+
+### What was found
+
+Each item was reproduced on a throwaway copy with a temporary database. The real
+project was not touched.
+
+| # | Problem | What happens now | Step |
+|---|---|---|---|
+| 1 | Meaning with only spaces | `500` instead of a clear `422` | 2 |
+| 2 | Editing an entry with `meaning`, `category_id` or `entry_type` set to null | `500` | 2 |
+| 3 | Editing a category with `name` set to null | `500` | 2 |
+| 4 | Category name or display name with only spaces | Saved as blank | 2 |
+| 5 | `kanji: "dog"` is accepted when another field has Japanese. Hiragana is accepted in the katakana field | Saved | 2 |
+| 6 | 犬 with いぬ is typed `mixed` | The kanji filter does not find 犬 | 2 |
+| 7 | Searching `%` | Matches every entry | 2 |
+| 8 | Validation errors repeat what was sent | A rejected password comes back in the response | 3 |
+| 9 | `429` and `500` responses have no CORS headers | The browser hides the real error | 3 |
+| 10 | Browser preflight requests count toward the limit | Normal use reaches `429` sooner | 3 |
+| 11 | Without Redis, the stricter login limit is not used | 15 wrong logins in a row, none blocked | 3 |
+| 12 | Small vowels in loanwords | パーティー → `paateィ`, ファイル → `fuァiru`, チェック → `chiェkku` | 4 |
+| 13 | Game answers must match the full meaning | `dog` is wrong when the meaning is `dog, hound` | 5 |
+| 14 | Sign-in lasts 60 minutes and cannot be renewed | Users are signed out while working | 6 |
+| 15 | No tests for sign-in, categories, entries or a full game | These problems were not caught | 1 |
+
+### Decisions
+
+All four were approved on 2026-12-26.
+
+| | Question | Decision |
+|---|---|---|
+| D1 | What should the kanji, hiragana and katakana filters show? | Every entry that has that writing. 犬 with いぬ appears under both. `mixed` keeps its current meaning |
+| D2 | How strict is each writing field? | It must contain its own script. The kanji field may also have kana, as in 食べる. Letters and numbers are fine beside it, as in Tシャツ |
+| D3 | Which game answers count as correct? | Any one meaning from a list split by `,` `;` or `/`. Ignore capitals, extra spaces and a leading `a`, `an`, `the` or `to` |
+| D4 | How long does sign-in last? | 7 days, kept in an `httpOnly` cookie by the SvelteKit server, so page scripts cannot read it. Signing out clears it. Cancelling a stolen token early comes later, in Phase 8B |
+
+### Step 1: Test safety net
+
+Goal: problems show up before they reach the browser.
+Needs: nothing.
+Touches: `backend/app/tests/`
+
+- [x] 1.1 Shared test setup with a separate test database and temporary
+      Redis. Check: running tests leaves the development data unchanged.
+- [x] 1.2 Sign-in tests: register, login, wrong password, `/auth/me`.
+      Check: they pass on today's code.
+- [x] 1.3 Category and entry tests: create, list, edit, delete, and one user
+      cannot see another's data. Check: they pass on today's code.
+- [x] 1.4 One full game: start, answer, complete, activity recorded.
+      Check: it passes, and no score is stored.
+
+Done when: `pytest` covers every main route and passes.
+
+**Done on 2026-12-26.** 74 tests pass, up from 19.
+
+- Run them with `docker compose exec api pytest` while the containers are up.
+- Tests create a database called `omiyo_test`, use Redis database 15, and remove
+  the test database at the end.
+- Sean ran them in his own Docker on 2026-12-26: 74 passed.
+- The known problems in the table above are not tested yet. Each gets its test in
+  the step that fixes it.
+- Added at Sean's request: when the API starts, the terminal shows its address and
+  whether PostgreSQL is healthy. The code is in `app/startup.py`. The address is
+  the `APP_URL` setting.
+
+### Step 2: Vocabulary and category rules
+
+Goal: bad input gets a clear message, and filters find the right words.
+Needs: Step 1, D1 and D2.
+Touches: `schemas/entry.py`, `schemas/category.py`, `schemas/auth.py`,
+`services/entry_service.py`, `services/japanese_text_service.py`
+
+- [x] 2.1 Reject blank text in required fields, after trimming. Check: blank
+      meaning, category name and display name return `422`.
+- [x] 2.2 Reject null for fields that cannot be empty when editing. Check:
+      all four cases return `422`, and leaving a field out still works.
+- [x] 2.3 Check each writing field against D2. Check: `dog` in kanji and いぬ
+      in katakana return `422`. 食べる and Tシャツ are accepted.
+- [x] 2.4 Change the filters to follow D1. Check: 犬 with いぬ appears under
+      kanji and hiragana.
+- [x] 2.5 Treat `%` and `_` as normal characters in search and duplicate
+      checks. Check: searching `%` finds only entries that contain it.
+- [x] 2.6 Look for saved entries that break the new rules, and list them for
+      Sean. Check: nothing is changed or deleted automatically.
+
+Done when: problems 1 to 7 have passing tests.
+
+**Done on 2026-12-26.** The field rules are in `schemas/text.py`. Hiragana words may use
+the long mark, as in らーめん. To list saved words that break the rules, run
+`docker compose exec api python -m app.commands.check_entries`. Sean still has to run it
+on his own database.
+
+### Step 3: Errors, CORS and limits
+
+Goal: the frontend can always read the real error.
+Needs: Step 1.
+Touches: `main.py`, `middleware.py`, `errors.py`
+
+- [x] 3.1 Remove submitted values from validation errors. Keep the field name
+      and message. Check: a rejected password is not in the response or logs.
+- [x] 3.2 Make every response carry CORS headers. Check: `413`, `422`, `429`
+      and `500` all have them for an allowed site, and not for others.
+- [x] 3.3 Do not count preflight requests. Check: 200 in a row never return
+      `429`.
+- [x] 3.4 Use the stricter login limit without Redis too. Check: the 11th try
+      within a minute returns `429`.
+- [x] 3.5 Use one error shape everywhere: `error.code`, `error.message` and
+      optional `error.details`. Check: `401`, `404`, `409`, `413`, `422`, `429`
+      and `500` match.
+
+Done when: problems 8 to 11 have passing tests.
+
+**Done on 2026-12-26.** The counting is in `rate_limit.py`, and the error shape is in
+`errors.py`. The frontend plan lists every error code.
+
+### Step 4: Romaji
+
+Goal: loanwords convert correctly.
+Needs: Step 1.
+Touches: `services/romaji_service.py`
+
+- [x] 4.1 Add small-vowel sounds: ファ フィ フェ フォ, ティ ディ トゥ ドゥ,
+      シェ ジェ チェ, ウィ ウェ ウォ, ヴァ ヴィ ヴェ ヴォ. Check: パーティー →
+      `paatii`, ファイル → `fairu`, チェック → `chekku`, ジェット → `jetto`.
+- [x] 4.2 Check that words that work today stay the same. Check: コーヒー →
+      `koohii`, がっこう → `gakkou`, こんや → `kon'ya`.
+- [x] 4.3 Save a shared list of words with their romaji. The landing page
+      word box will use the same list in its tests. Check: backend tests read it.
+
+Done when: problem 12 has passing tests.
+
+**Done on 2026-12-26.** The shared list is `backend/app/tests/data/romaji_words.json`. A
+few related sounds were added too, such as デュ, フュ, クォ and ツァ.
+
+### Step 5: Game answers
+
+Goal: a fair answer is accepted.
+Needs: Step 1 and D3.
+Touches: `services/ephemeral_game_service.py`, and a new file for the answer rules
+
+- [x] 5.1 Move answer checking into its own small service file. Check: the
+      current game tests still pass.
+- [x] 5.2 Apply D3 to English meanings only. Check: `dog` and `hound` are
+      correct for `dog, hound`. `do` is wrong.
+- [x] 5.3 Keep reading, romaji and category answers exact, apart from
+      capitals and spaces. Check: いぬ does not match いね.
+
+Done when: problem 13 has passing tests, and answers are still never stored.
+
+**Done on 2026-12-26.** The rules are in `services/game_answer_service.py`. Several listed
+meanings together, such as `hound, dog`, are also accepted.
+
+### Step 6: Sign-in for the frontend
+
+Goal: users stay signed in safely.
+Needs: Step 3 and D4.
+Touches: `config.py`, `security.py`, `middleware.py`, `.env.example`
+
+- [x] 6.1 Make the sign-in length a setting, with D4 as the default. Check: a
+      new token expires when expected.
+- [x] 6.2 Write down how the SvelteKit server stores and sends the token.
+      Check: the frontend plan can use it without guessing.
+- [x] 6.3 Limit signed-in users by account, and login tries by email and
+      address. All requests will come from the SvelteKit server, so limiting by
+      address alone would make everyone share one limit. Check: two users do not
+      use up each other's limit.
+- [x] 6.4 Accept a forwarded visitor address only from our own server. Check:
+      a made-up address header is ignored.
+
+Done when: problem 14 is solved and the cookie plan is written.
+
+**Done on 2026-12-26.** Section 7 of the frontend plan has the cookie and header details.
+Settings: `ACCESS_TOKEN_MINUTES` and `INTERNAL_API_KEY`.
+
+- Login allows 10 tries a minute per email and address together, so nobody can lock out
+  another person. One address trying many emails meets the general limit of 120 a minute.
+  Phase 8B adds a cooldown for repeated failures.
+- Registration allows 10 tries a minute per address.
+
+### Step 7: Notes match the code
+
+Goal: the next session can trust the documents.
+Needs: Steps 1 to 6.
+
+- [x] 7.1 Update `README.md`: current state, how to run migrations and tests.
+      Check: a fresh copy starts by following only the README.
+- [x] 7.2 Tidy the unticked steps in this plan that are already done. Check:
+      every open box is really open.
+- [x] 7.3 Make the chatbot plan follow the no-saved-scores rule. Check: it no
+      longer stores scores.
+
+**Done on 2026-12-26.** README steps were checked with the same commands on a separate copy,
+without Docker.
+
+### Noticed, not changed
+
+- Line breaks in notes and example sentences are saved as spaces. Decide before the
+  add-word form is built.
+- Impossible numbers, such as `/entries/99999999999`, and hidden null characters in text
+  return `500` instead of `404` or `422`. Nothing is saved or leaked.
+
+### Not included
+
+- Account lockout, email verification, backups, monitoring and deployment. These
+  stay in Phase 8B.
+- Dictionary data, stroke order and the chatbot.
+- Cleaning up code that works and is not part of a step.
+
+### Phase 9 is complete when
+
+Every step is ticked and all tests pass. Sean tries registering, adding, editing and
+finding a word, and playing one game once the frontend screens exist. Next is
+[FRONTEND_IMPLEMENTATION_PLAN.md](./FRONTEND_IMPLEMENTATION_PLAN.md).
+
+## Phase 10: Dictionary for the word field
+
+Goal: a typed sound offers its kanji and meanings. はし gives 橋, 箸 and 端.
+Needs: Phase 9. Build it before frontend Phase 6.
+Source: the common words of JMdict, kept in our own database. Approved by Sean on 2026-12-27.
+
+- [ ] Step 1: Table and import command. Take the "common" English file from
+      https://github.com/scriptin/jmdict-simplified. Write the version and date in
+      `docs/DATA_SOURCES_AND_LICENSES.md`, and count the words and the different kanji.
+      Check: running it twice leaves no doubles.
+- [ ] Step 2: Find words by sound and by writing. Common words first.
+      Check: はし, hashi and 橋 each give the right words, and ひとけ and にんき both
+      belong to 人気.
+- [ ] Step 3: Split the sound per kanji, such as 写 しゃ and 真 しん. JMdict does not do this.
+      When it cannot be split, as in 大人, leave it for the whole word.
+      Check: a list of difficult words, approved by Sean.
+- [ ] Step 4: A monthly update, as the licence asks. Users' saved words never change.
+      Check: an update that fails keeps the old words.
+- [ ] Step 5: Credit on the site.
+      Check: it follows https://www.edrdg.org/edrdg/licence.html
+
+Done when: the word field works with real words instead of sample words.
+
+## Phase 11: Preferences and stats for Home
+
+Goal: everything the Home page and its stats card show. The design is in Phase 5 of
+`FRONTEND_IMPLEMENTATION_PLAN.md`.
+
+- [x] Step 1: User preferences. Table `user_preferences`, and `GET` and `PATCH /preferences`:
+      words on Home, words of the day, weekly goal and time zone.
+      Check: tests in `test_preferences.py`. A user without a row has the defaults.
+- [ ] Step 2: Word of the day from the dictionary. Needs: Phase 10. Until then the website
+      uses its own list of common words, `commonWords.ts`.
+- [x] Step 3: Streaks, weekly goal progress, activity per day, and words over time.
+      Days follow the user's time zone. `GET /progress`, in `progress_service.py`.
+- [x] Step 4: Kana progress and kanji collected, from the user's own words. Same address.
+- [ ] Step 5: Words to review.
+- [x] Step 6: Words per practice round, the Words page view, the English of an example, and
+      icons for the ready-made categories. Migration `0008`.
+
+Done when: Home and the stats card use real numbers only.
+
 ## Current decisions log
+
+### 2026-12-27
+
+- Sean wants streaks, stats and user preferences. See Phase 11.
+- Sean added a small dictionary to the first version. See Phase 10.
+- Sean chose Clerk for sign-in. It replaced our own email and password sign-in,
+  including D4 and the login limits from Phase 9, Step 6. Older notes above about
+  passwords and `SECRET_KEY` are history. The code is in `app/clerk.py`. See
+  Phase 2 of `FRONTEND_IMPLEMENTATION_PLAN.md`.
+
+### 2026-12-26
+
+- Design A was chosen for the landing page. See `LANDING_PAGE_DESIGN_HANDOFF.md`.
+- Backend problems are fixed before the frontend starts.
+- Phase 9 decisions D1 to D4 were approved.
+- The landing page and the Home page are separate. The Home page is where signed-in
+  users use the real features.
 
 ### 2026-12-18
 
@@ -684,10 +975,11 @@ Authentication is intentionally not delayed. It is part of the foundation and mu
 
 - [x] Remove the old React/Vite scaffold.
 - [x] Use Docker PostgreSQL for local development.
-- [ ] Choose local authentication or an external provider.
-- [ ] Decide whether example sentences are part of the first entry form.
-- [ ] Decide whether romaji is manually entered or automatically assisted.
-- [ ] Decide which dictionary and stroke-order sources are acceptable.
+- [x] Choose local authentication or an external provider. Local email and password.
+- [x] Decide whether example sentences are part of the first entry form. Yes, as an optional field.
+- [x] Decide whether romaji is manually entered or automatically assisted. Suggested, and the user can change it.
+- [x] Decide which dictionary is acceptable. JMdict, common words. See Phase 10.
+- [ ] Decide which stroke-order source is acceptable.
 
 ## Definition of backend MVP
 

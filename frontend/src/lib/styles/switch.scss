@@ -1,0 +1,98 @@
+// Switch, marked like a Japanese one: 切 is off, 入 is on. Use the Switch part.
+
+.switch {
+	display: flex;
+	align-items: center;
+	gap: var(--space-4);
+	width: 100%;
+	min-height: 48px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: 400 var(--text-body) / 1.4 var(--font-english);
+	text-align: left;
+	cursor: pointer;
+
+	&:focus-visible {
+		outline: none;
+
+		.switch-track {
+			outline: 2px solid var(--color-sun-red);
+			outline-offset: 3px;
+		}
+	}
+
+	&:disabled {
+		color: var(--color-faded-ink);
+		cursor: not-allowed;
+	}
+}
+
+.switch-track {
+	position: relative;
+	flex: none;
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	width: 66px;
+	height: 34px;
+	border: 1.5px solid var(--color-practice-edge);
+	background-color: var(--color-practice-paper);
+	color: var(--color-faded-ink);
+	font-size: var(--text-body);
+	line-height: 31px;
+	text-align: center;
+
+	// The part that slides
+	&::before {
+		content: '';
+		position: absolute;
+		inset: 0 50% 0 0;
+		background-color: var(--color-faded-ink);
+		transition:
+			transform 200ms ease,
+			background-color 200ms ease;
+	}
+
+	span {
+		position: relative; // Above the sliding part
+	}
+
+	.switch-off {
+		color: var(--color-on-sun-red);
+	}
+
+	[aria-checked='true'] > & {
+		&::before {
+			background-color: var(--color-sun-red);
+			transform: translateX(100%);
+		}
+
+		.switch-off {
+			color: inherit;
+		}
+
+		.switch-on {
+			color: var(--color-on-sun-red);
+		}
+	}
+
+	:disabled > & {
+		opacity: 0.6;
+	}
+}
+
+.switch-text {
+	flex: 1;
+}
+
+.switch-state {
+	font-size: var(--text-small);
+	color: var(--color-faded-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.switch-track::before {
+		transition: none;
+	}
+}

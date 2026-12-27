@@ -1,0 +1,174 @@
+// Practice squares: one Japanese character in each. --square is the width of one.
+// English letters still being typed are half a square wide, so they follow the pale lines.
+// A box keeps its squares however long the word is: it scrolls sideways.
+
+// The letters of IBM Plex Sans JP, each made exactly half a square wide. This only works with
+// the size and letter-spacing in .field-box-squares.
+@font-face {
+	font-family: 'Omiyo Practice Letters';
+	src: url('../assets/fonts/practice-letters.woff2') format('woff2');
+	unicode-range: U+20-7E;
+}
+
+@mixin squares {
+	background:
+		linear-gradient(90deg, var(--color-practice-line) 1px, transparent 1px) -1px 0 / var(--square)
+			100%,
+		linear-gradient(
+				90deg,
+				transparent calc(var(--square) / 2 - 1px),
+				var(--color-practice-line-pale) calc(var(--square) / 2 - 1px) calc(var(--square) / 2),
+				transparent calc(var(--square) / 2)
+			)
+			0 0 / var(--square) 100%,
+		linear-gradient(var(--color-practice-line-pale), var(--color-practice-line-pale)) 0 50% / 100%
+			1px no-repeat,
+		var(--paper, var(--color-practice-paper));
+}
+
+.field-box-squares {
+	gap: 0;
+	padding: 0;
+	overflow: hidden;
+	box-shadow: none;
+
+	// A long word moves inside this, together with its squares
+	.squares-scroller {
+		--fade-left: 0px;
+		--fade-right: 0px;
+
+		flex: 1;
+		align-self: stretch;
+		display: grid;
+		min-width: 0;
+		overflow: auto hidden;
+		overscroll-behavior-x: contain;
+		scrollbar-width: none;
+
+		// Fades out where there is more of the word
+		mask-image: linear-gradient(
+			90deg,
+			transparent,
+			#000 var(--fade-left) calc(100% - var(--fade-right)),
+			transparent
+		);
+
+		&.more-left {
+			--fade-left: 28px;
+		}
+
+		&.more-right {
+			--fade-right: 28px;
+		}
+	}
+
+	.squares-paper {
+		position: relative;
+		display: flex;
+		width: max-content;
+		min-width: 100%;
+	}
+
+	.square-behind {
+		flex: none;
+		width: calc(var(--share) * var(--square));
+		border-right: 1px solid var(--color-practice-line);
+		background:
+			linear-gradient(
+					90deg,
+					transparent calc(var(--square) / 2 - 1px),
+					var(--color-practice-line-pale) calc(var(--square) / 2 - 1px) calc(var(--square) / 2),
+					transparent calc(var(--square) / 2)
+				)
+				0 0 / var(--square) 100%,
+			linear-gradient(var(--color-practice-line-pale), var(--color-practice-line-pale)) 0 50% / 100%
+				1px no-repeat;
+	}
+
+	// Empty squares after the word. There is always one, so the text cursor has room.
+	.rest {
+		--paper: transparent;
+
+		flex: 1 0 var(--square);
+		border: 0;
+		@include squares;
+	}
+
+	input {
+		--letter: calc(var(--square) * 0.54);
+
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		padding: 2px 0 0;
+		// Not padding: that would cut the left side of a wide first letter
+		text-indent: calc((var(--square) - var(--letter)) / 2);
+		font:
+			400 var(--letter) / 1.4 'Omiyo Practice Letters',
+			var(--font-japanese);
+		letter-spacing: calc(var(--square) - var(--letter));
+	}
+
+	.open-list {
+		flex: none;
+		align-self: stretch;
+		display: grid;
+		place-items: center;
+		width: 48px;
+		padding: 0;
+		border: 0;
+		border-left: 1.5px solid var(--color-practice-edge);
+		background-color: var(--color-practice-paper);
+		color: inherit;
+		cursor: pointer;
+	}
+}
+
+// A word inside a list
+.squares {
+	--square: 56px;
+
+	flex: none;
+	display: flex;
+	height: 56px;
+	border-right: 1px solid var(--color-practice-line);
+	font-size: 30px;
+	font-weight: 400;
+	line-height: 58px;
+	text-align: center;
+	@include squares;
+
+	> span {
+		width: var(--square);
+	}
+}
+
+// How each square sounds
+.sounds {
+	min-height: 28px;
+	padding: 4px 0 0 1.5px;
+	overflow: hidden;
+	font-size: var(--text-small);
+	line-height: 1.5;
+
+	> div {
+		display: flex;
+	}
+
+	> div > span,
+	> span {
+		flex: none;
+		display: grid;
+		justify-items: center;
+		align-content: start;
+		white-space: nowrap;
+	}
+
+	// The whole word on one line, when the sounds do not fit under their squares
+	&.sounds-line {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 var(--space-3);
+		overflow-wrap: anywhere;
+	}
+}

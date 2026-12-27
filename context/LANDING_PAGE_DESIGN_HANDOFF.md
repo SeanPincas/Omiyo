@@ -9,8 +9,48 @@ The landing page should explain Omiyo quickly, communicate its calm Japanese
 vocabulary-journal identity, and guide visitors toward creating an account or
 trying the application.
 
-No landing-page implementation should begin until this structure and content
-direction are approved.
+**Status: design A, "The valley", was chosen on 2026-12-26.** The structure,
+wording and colors below are the ones to build. Real code starts after the
+backend fixes and the frontend plan are ready.
+
+## Approved design at a glance
+
+- **Mockup:** https://claude.ai/artifact/MCU4T9Lh6FFNSHTPYwBHhm (private to
+  Sean's account). Use the boards `A. The valley` and `A. Phone`. Boards B and C
+  were not chosen.
+- **Idea:** an ink-painted valley meets a lake that mirrors it. The visitor's
+  first word starts on the calm water.
+
+| # | Section | Background |
+|---|---|---|
+| 1 | Hero: the valley | Painting on washi white |
+| 2 | Lake: "Start with one word you know." and "Your Japanese learning, organized your way." | Same painting, mirrored in water |
+| 3 | Keep every part of a word together. | Light grey ink stain on washi white |
+| 4 | How Omiyo works | Plain washi white |
+| 5 | Find words by the way you remember them. | Light grey ink stain on washi white |
+| 6 | Review without the pressure. | Washi white with the faint wave pattern |
+| 7 | Kana and kanji | Ink black, `--color-ink` |
+| 8 | Final sign-up, mountains, footer | Washi white, then a dark footer |
+
+"Washi white" is `--color-old-white`.
+
+### Decisions and why
+
+- **Two neighboring sections never share a background** unless they are one
+  scene. Two washi white sections in a row, one with waves and one without,
+  looked like a mistake.
+- **Grey sections are painted stains, not flat color.** Flat grey with hard
+  edges looked wrong beside the painted hero. The stain has uneven soft edges,
+  several light greys and no black. It fills the section, with little bare white.
+- **The lake is one section.** The word box and "Your Japanese learning..." sit
+  together, with no large gap between them.
+- **The word box is centered on the lake.** The two texts are stacked at the
+  lower left, with the boat and mirrored sun at the lower right.
+- **The lake must stay visible.** Use only a thin glow around the text on the
+  water, not a large patch of mist.
+- **Black is used for one section only.** More would make the page heavy.
+- **The artwork is original.** Stock and reference pictures were used only for
+  mood. Do not copy them.
 
 ## Image references
 
@@ -49,13 +89,13 @@ licensed appropriately before release.
 ```text
 Header / Navigation
         ↓
-Hero section
+Hero: the valley
         ↓
-Simple product explanation
-        ↓
-How Omiyo works
+Lake: word box, then the product explanation
         ↓
 Vocabulary entry preview
+        ↓
+How Omiyo works
         ↓
 Category organization
         ↓
@@ -87,17 +127,17 @@ Behavior:
 
 ### 2. Hero section
 
-Suggested headline:
+Approved headline:
 
 ```text
 Remember the Japanese you learn.
 ```
 
-Suggested supporting text:
+Approved supporting text:
 
 ```text
-Omiyo is a calm vocabulary journal for the words, readings, and kanji you
-discover along your Japanese-learning journey.
+A calm vocabulary journal for the words, readings and kanji you discover
+along the way.
 ```
 
 Primary CTA:
@@ -123,7 +163,11 @@ Visual direction:
 - Optional single accented tree using muted red foliage
 - Japanese ink-painting atmosphere without becoming a literal painting frame
 
-The hero should use layered artwork suitable for gentle parallax movement:
+Text sits at the upper left and the red sun at the upper right. The bottom edge
+of the picture is the shoreline, where the lake begins.
+
+Parallax is optional and was not part of the mockup. If it is added, the artwork
+needs separate layers, and the lake reflection must still line up:
 
 ```text
 Layer 1: aged fabric / old-white background
@@ -144,43 +188,51 @@ left or lower-left side—so it remains readable over the artwork. Use a soft
 old-white translucent text backdrop only if the artwork reduces contrast.
 
 The hero should communicate Omiyo through atmosphere first, then introduce the
-vocabulary product through the headline and CTA. The artwork should not be
-covered by a large vocabulary card.
+vocabulary product through the headline and CTA. The valley should not be
+covered by a large vocabulary card. The word box belongs on the lake below it.
 
-### 3. Product explanation
+### 3. Lake
 
-Heading:
+The lake continues the hero with no gap. Mountains, trees and the red sun mirror
+straight down from the real ones, at the same distance from the shore.
+
+**Word box, centered on the water**
+
+```text
+Start with one word you know.
+Type it in kana. Omiyo fills in the romaji.
+[ やま ] [ yama ]  Start with this word
+やま   ねこ   ありがとう   コーヒー
+```
+
+- Typing kana shows romaji right away. The four sample words fill the box.
+- An empty box shows a quiet `romaji` placeholder. Kanji shows
+  `Kana only, please`.
+- The romaji must match the backend rules. See Phase 9, Step 4 in
+  [BACKEND_IMPLEMENTATION_PLAN.md](./BACKEND_IMPLEMENTATION_PLAN.md).
+- `Start with this word` opens a sign-up or log-in popup. Afterwards the user
+  arrives on the Home page with the typed word already in the add-word form. See
+  F3 in [FRONTEND_IMPLEMENTATION_PLAN.md](./FRONTEND_IMPLEMENTATION_PLAN.md).
+
+**Product explanation, stacked at the lower left**
 
 ```text
 Your Japanese learning, organized your way.
+You already study somewhere: a class, an app, a show with subtitles. Omiyo is
+where the words go afterwards, so you can find them again.
 ```
 
-Content:
+**Built on 2026-12-27 with the final parts:** the word box uses practice squares, with the
+romaji under each square, and the sample words are wave tiles. Typing `yama` also gives
+やま.
 
-Explain that users can record kanji, hiragana, katakana, readings, romaji,
-English meanings, notes, and example sentences in one place.
+**Movement**
 
-Use three simple supporting points:
+- Light streaks drift slowly over the reflections.
+- A tiny boatman in a long boat drifts beside the mirrored sun.
+- Both stop when the visitor prefers reduced motion.
 
-- Record words as you learn them
-- Keep readings and meanings together
-- Return to them whenever you are ready
-
-### 4. How Omiyo works
-
-Use a three-step horizontal layout on desktop and vertical layout on mobile:
-
-1. `Add a word`
-   Record the Japanese writing, reading, meaning, and notes.
-2. `Organize it`
-   Place it in categories such as daily use, animals, food, or your own custom
-   category.
-3. `Review gently`
-   Revisit your vocabulary through history and a temporary memory game.
-
-Each step should use a Lucide icon and a small Japanese text example.
-
-### 5. Vocabulary entry preview
+### 4. Vocabulary entry preview
 
 Heading:
 
@@ -188,22 +240,41 @@ Heading:
 Keep every part of a word together.
 ```
 
-Show a normal vocabulary detail panel, not notebook cards:
-
-```text
-犬
-いぬ   inu
-イヌ   inu
-dog
-Category: Animals
-```
-
 Supporting text:
 
 ```text
-Record kanji, hiragana, katakana, pronunciation, translation, notes, and
-example sentences in one focused entry.
+Writing, readings, meaning, notes and an example, all in one entry.
 ```
+
+Show a normal vocabulary panel, not notebook cards: a searchable word list on
+the left, and one large character with its details on the right.
+
+```text
+犬   dog
+Hiragana   いぬ
+Romaji     inu
+Category   Animals
+Example    犬が好きです。 I like dogs.
+```
+
+- Sample words: 犬, 雨, 駅, 水, 本, 家. Clicking one changes the details.
+- Search works on the samples. No result shows a short message with a hint.
+- Label the words as samples.
+
+### 5. How Omiyo works
+
+Three steps, in a row on desktop and stacked on mobile:
+
+1. `Add a word`: Write it down with its reading and meaning while it is still
+   fresh.
+2. `Organize it`: Put it in a ready-made category, or make one that fits how you
+   think.
+3. `Review gently`: Come back when you are ready. Nothing breaks if you skip a
+   day.
+
+A thin mountain ridge line connects three small red suns, one for each step. On
+mobile it becomes a vertical line. This replaces the earlier idea of one Lucide
+icon per step. Each step follows the same word, 雨.
 
 ### 6. Category organization
 
@@ -213,18 +284,19 @@ Heading:
 Find words by the way you remember them.
 ```
 
-Show example categories:
+Supporting text:
 
-- General
-- Daily use
-- Animals
-- Food
-- Nature and phenomena
-- Travel
-- Custom categories
+```text
+Start with ten categories and add your own. General always shows everything
+together.
+```
 
-The `General` option should be visually clear because it combines vocabulary
-from all categories.
+Show `General` first and larger, because it combines every word. Below it, list
+the ten ready-made categories from the backend, each with one Japanese word:
+
+Daily Life 朝, Communication 言葉, Food & Drinks 水, Animals 犬, Nature &
+Environment 雨, Travel & Transportation 駅, Home & Family 家, School & Work 本,
+Culture 祭り, Science & Technology 星.
 
 ### 7. Gentle memory review
 
@@ -236,36 +308,33 @@ Review without the pressure.
 
 Content:
 
-Explain that the memory game uses the user’s own vocabulary and can practice
-by category or across all entries.
-
-Mention the temporary letter rating carefully:
-
 ```text
+The memory game uses your own words, from one category or all of them. There is
+no timer and no leaderboard.
+
 Finish with a simple E–S reflection, then see which words deserve another look.
+The letter is not saved.
 ```
+
+A large red sun holds 猫 and a `What does this mean?` button. Pressing it shows
+`cat` and `ねこ`. Keep the waves from showing through the sun or behind the text.
 
 Do not advertise leaderboards, streaks, rankings, speed, or permanent scores.
 
 ### 8. Japanese writing systems
 
-Heading:
+The one ink-black section, with large characters in washi white:
 
 ```text
-From kana to kanji, keep your progress together.
+あいう        アイウ        犬猫山
+Hiragana     Katakana     Kanji
 ```
 
-Show a simple typographic row:
+Supporting text, which is also the section heading:
 
 ```text
-あ い う え お     ア イ ウ エ オ     犬 猫 山
-hiragana           katakana           kanji
-```
-
-Supporting text:
-
-```text
-Record the scripts you are learning and see their readings in one place.
+From kana to kanji, record the scripts you are learning and see their readings
+in one place.
 ```
 
 This section should be educational but not behave like a full lesson.
@@ -276,12 +345,6 @@ Heading:
 
 ```text
 Start collecting the Japanese you remember.
-```
-
-Supporting text:
-
-```text
-Build a vocabulary journal that grows with your learning.
 ```
 
 Primary CTA:
@@ -295,6 +358,8 @@ Secondary text link:
 ```text
 Already have an account? Log in
 ```
+
+A mountain ridge runs into the dark footer below the button.
 
 ### 10. Footer
 
@@ -326,16 +391,42 @@ Avoid:
 - “Master Japanese fast” messaging
 - Overly formal academic language
 
+## Hero and lake on each screen
+
+Sean's rule, 2026-12-27: **the words and the painting are one scene on every
+screen.** Never stack plain text above or below the painting.
+
+- **Phone:** the painting is split into pieces, so each can be placed around the
+  words. Use `valley-phone`, `lake-phone`, `sun-phone` and `sun-reflection-phone` in
+  `image-references/landing-page-artwork/`. The sun sits beside the introduction, and
+  the mountains start under the buttons. The word box floats on the water.
+- **The reflection matches the sun:** same left position, and the same distance below
+  the shore as the sun is above it.
+- **Mist:** words on the water always have a soft washi white mist behind them, on
+  every screen, so they stay easy to read.
+- **1500px and up:** the title and page width grow with the screen.
+- **The first screen fits the window** (Sean, 2026-12-27): from 1024px, the title,
+  buttons, sun, mountains, forest and shore all show without scrolling. The sizes follow
+  the window's height as well as its width. The sun is its own picture on every screen.
+
+Exact values are at the bottom of `frontend/src/routes/(public)/+page.svelte`. The canvas
+shows the earlier, taller version.
+
+## Review question on the red sun
+
+"What does this mean?" is plain white text on the sun, with no box behind it, on every
+screen (Sean, 2026-12-27). It is still a real button: underlined on hover, with a white
+focus outline.
+
 ## Visual and typography rules
 
 Follow [FRONTEND_DESIGN_HANDOFF.md](./FRONTEND_DESIGN_HANDOFF.md):
 
 - Dirty-white aged fabric primary background
 - Very light grayish old-white lower or secondary sections
-- Plus Jakarta Sans for English interface text
-- Noto Sans JP for normal Japanese text
-- Shippori Mincho for occasional display Japanese
-- Lucide Icons for interface icons
+- Literata for all English text (changed 2026-12-27, so the mockup shows older fonts)
+- IBM Plex Sans JP for all Japanese text, small and large
+- Animated Lucide icons, as FRONTEND_DESIGN_HANDOFF describes
 - Custom ink marks only as restrained decorative accents
 
 ### Wave pattern
@@ -354,17 +445,23 @@ the foggy mountain, red sun, bird, and tree composition.
 
 Desktop:
 
-- Wide hero with text and Japanese vocabulary visual side by side
-- Three-step process in a row
-- Category examples displayed in a compact grid
+- Hero and lake as described above
+- Three steps in a row
+- Categories in two columns beside the heading
 
-Mobile:
+Tablet, about 761 to 1180px:
 
-- Hero content stacks vertically
-- Japanese example remains large and centered
-- Three-step process becomes a vertical sequence
-- Navigation becomes a menu
-- CTAs remain easy to reach with one hand
+- The valley picture sits below the hero text, so the sun never touches it
+- The word box stays centered on the lake
+
+Mobile, up to 760px:
+
+- Order on the lake: reflection and boat, word box, then the two texts
+- The word box stacks: kana, romaji, button
+- The entry preview shows its words as a row that can be swiped
+- The three steps and the writing systems stack vertically
+- Navigation becomes a menu with Features, How it works, Review and Log in
+- Grey stains use their own tall versions, so they are not stretched
 
 ## Accessibility requirements
 
@@ -379,6 +476,11 @@ Mobile:
 
 ## Implementation boundaries
 
+- This document covers only the public landing page. A separate Home page for
+  signed-in users holds the real features. See
+  [FRONTEND_DESIGN_HANDOFF.md](./FRONTEND_DESIGN_HANDOFF.md).
+- The word box, word search and review button here are samples. They show how
+  Omiyo feels and do not read or save user data.
 - The landing page is public and does not require authentication.
 - It should not make direct database requests.
 - Authentication buttons should route to the SvelteKit auth pages.
@@ -388,11 +490,19 @@ Mobile:
 
 ## Handoff checklist
 
-- [ ] Approve the section order.
-- [ ] Approve the hero headline and CTA wording.
-- [ ] Approve the vocabulary example.
-- [ ] Approve whether screenshots or illustrated mockups are needed.
-- [ ] Build the public landing route.
-- [ ] Add responsive behavior.
+- [x] Approve the section order. Design A, 2026-12-26.
+- [x] Approve the hero headline and CTA wording.
+- [x] Approve the vocabulary example: 犬.
+- [x] Approve whether screenshots or illustrated mockups are needed: painted
+      artwork and a working sample panel, no screenshots.
+- [x] Save the final artwork files in the project. They are in
+      `image-references/landing-page-artwork/`.
+- [x] Decide whether the word typed on the lake is kept after registration. Yes,
+      2026-12-26.
+- [ ] Approve the sign-up and log-in popup. The mockup is on the same canvas as
+      design A.
+- [ ] Write the real Privacy, Terms and Data sources pages.
+- [x] Build the public landing route. 2026-12-27.
+- [x] Add responsive behavior. 320 to 2560px.
 - [ ] Add keyboard and screen-reader testing.
 - [ ] Connect authentication CTAs.

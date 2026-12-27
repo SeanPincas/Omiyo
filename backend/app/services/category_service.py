@@ -8,18 +8,19 @@ from sqlalchemy.orm import Session
 from ..models.category import Category
 from ..schemas.category import CategoryCreate, CategoryUpdate
 
-DEFAULT_CATEGORY_NAMES = (
-    "Daily Life",
-    "Communication",
-    "Food & Drinks",
-    "Animals",
-    "Nature & Environment",
-    "Travel & Transportation",
-    "Home & Family",
-    "School & Work",
-    "Culture",
-    "Science & Technology",
-)
+# The icons are names in the website's categoryIcons.ts.
+DEFAULT_CATEGORIES = {
+    "Daily Life": "sun",
+    "Communication": "message-circle",
+    "Food & Drinks": "utensils",
+    "Animals": "paw-print",
+    "Nature & Environment": "leaf",
+    "Travel & Transportation": "train-front",
+    "Home & Family": "house",
+    "School & Work": "graduation-cap",
+    "Culture": "drama",
+    "Science & Technology": "telescope",
+}
 
 
 def make_slug(name: str) -> str:
@@ -68,8 +69,8 @@ def create_category(db: Session, user_id: int, payload: CategoryCreate) -> Categ
 def create_default_categories(db: Session, user_id: int) -> None:
     """Seed the ready-made categories for a newly registered user."""
 
-    for name in DEFAULT_CATEGORY_NAMES:
-        db.add(Category(user_id=user_id, name=name, slug=make_slug(name)))
+    for name, icon in DEFAULT_CATEGORIES.items():
+        db.add(Category(user_id=user_id, name=name, slug=make_slug(name), icon=icon))
     db.commit()
 
 

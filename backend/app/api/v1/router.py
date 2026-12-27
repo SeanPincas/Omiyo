@@ -9,6 +9,8 @@ from .entries import router as entries_router
 from .games import router as games_router
 from .health import router as health_router
 from .japanese import router as japanese_router
+from .preferences import router as preferences_router
+from .progress import router as progress_router
 from .reviews import router as reviews_router
 
 router = APIRouter()
@@ -19,4 +21,6 @@ router.include_router(character_metadata_router, tags=["character-metadata"])
 router.include_router(entries_router, tags=["entries"])
 router.include_router(games_router, tags=["games"])
 router.include_router(japanese_router, tags=["japanese-text"])
+router.include_router(preferences_router, tags=["preferences"])
+router.include_router(progress_router, tags=["progress"])
 router.include_router(reviews_router, tags=["reviews"])

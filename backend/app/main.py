@@ -1,43 +1,64 @@
 """FastAPI application entry point."""
 
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .api.v1.router import router as api_router
 from .config import get_settings
+from .database import engine
 from .errors import register_error_handlers
 from .logging_config import configure_logging
-from .middleware import RequestContextMiddleware, RequestSizeLimitMiddleware, SecurityHeadersMiddleware, SharedRateLimitMiddleware
+from .middleware import (
+    RateLimitMiddleware,
+    RequestContextMiddleware,
+    RequestSizeLimitMiddleware,
+    SecurityHeadersMiddleware,
+    UnhandledErrorMiddleware,
+)
+from .rate_limit import RateLimiter
+from .startup import log_startup
 
 settings = get_settings()
 configure_logging(settings.app_debug)
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncGenerator[None, None]:
+    log_startup(engine, settings.app_url, settings.clerk_publishable_key)
+    yield
+
 
 app = FastAPI(
     title="Omiyo API",
     version="0.1.0",
     description="API for Japanese vocabulary journaling and review.",
+    lifespan=lifespan,
 )
 
-# Browser access is limited to explicitly configured SvelteKit origins.
+app.state.limiter = RateLimiter(settings.redis_url)
+
+# The last layer added is the first to see a request and the last to see a response.
+app.add_middleware(UnhandledErrorMiddleware)
+app.add_middleware(
+    RateLimitMiddleware,
+    requests=settings.rate_limit_requests,
+    window_seconds=settings.rate_limit_window_seconds,
+)
+app.add_middleware(RequestSizeLimitMiddleware, max_bytes=settings.max_request_body_bytes)
+if settings.security_headers_enabled:
+    app.add_middleware(SecurityHeadersMiddleware)
+app.add_middleware(RequestContextMiddleware)
+# CORS stays outermost: every response gets its headers, errors included, and
+# preflight requests are answered before they reach the request limit.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
-)
-# These middleware layers add observability and basic HTTP abuse protection.
-app.add_middleware(RequestContextMiddleware)
-if settings.security_headers_enabled:
-    app.add_middleware(SecurityHeadersMiddleware)
-app.add_middleware(RequestSizeLimitMiddleware, max_bytes=settings.max_request_body_bytes)
-app.add_middleware(
-    SharedRateLimitMiddleware,
-    redis_url=settings.redis_url,
-    requests=settings.rate_limit_requests,
-    window_seconds=settings.rate_limit_window_seconds,
-    auth_requests=settings.auth_rate_limit_requests,
-    auth_window_seconds=settings.auth_rate_limit_window_seconds,
 )
 
 app.include_router(api_router, prefix=settings.api_prefix)

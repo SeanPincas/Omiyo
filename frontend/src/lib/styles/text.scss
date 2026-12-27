@@ -1,0 +1,93 @@
+// Text styles. h1 to h3 and p look right on their own. The classes are for the rest.
+
+:root {
+	--text-title: clamp(40px, 5.4vw, 68px);
+	--text-section: clamp(32px, 3.4vw, 48px); // Large headings on the landing page
+	--text-heading: clamp(28px, 2.8vw, 36px);
+	--text-subheading: 24px;
+	--text-lead: 20px;
+	--text-body: 17px;
+	--text-small: 15px; // The smallest text in Omiyo
+	--text-japanese: 19px;
+	--text-japanese-word: 24px;
+	--text-japanese-display: clamp(64px, 9vw, 112px);
+}
+
+body {
+	font-size: var(--text-body);
+	line-height: 1.6;
+}
+
+h1,
+h2,
+h3 {
+	margin: 0;
+	font-weight: 500;
+	letter-spacing: -0.02em;
+	text-wrap: balance;
+}
+
+h1 {
+	font-size: var(--text-title);
+	line-height: 1.08;
+}
+
+h2 {
+	font-size: var(--text-heading);
+	line-height: 1.2;
+}
+
+h3 {
+	font-size: var(--text-subheading);
+	line-height: 1.3;
+}
+
+.text-section {
+	font-size: var(--text-section);
+	line-height: 1.12;
+}
+
+p {
+	margin: 0;
+	max-width: var(--width-reading);
+	text-wrap: pretty;
+}
+
+.text-lead {
+	font-size: var(--text-lead);
+	line-height: 1.55;
+	color: var(--color-soft-ink);
+}
+
+.text-small {
+	font-size: var(--text-small);
+	line-height: 1.5;
+	color: var(--color-faded-ink);
+}
+
+// Japanese is set by the lang="ja" attribute, so a page cannot forget the right font.
+:lang(ja) {
+	letter-spacing: normal;
+	line-break: strict;
+	overflow-wrap: anywhere;
+}
+
+// Sentences and readings
+.japanese {
+	font-size: var(--text-japanese);
+	line-height: 1.7;
+}
+
+// A saved word in a list or form
+.japanese-word {
+	font-size: var(--text-japanese-word);
+	line-height: 1.4;
+}
+
+// One large word. The light weight stays clear only at this size.
+.japanese-display {
+	max-width: none;
+	font-size: var(--text-japanese-display);
+	font-weight: 300;
+	line-height: 1.15;
+}

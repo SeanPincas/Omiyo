@@ -87,7 +87,7 @@ Reference data should be documented in:
 docs/DATA_SOURCES_AND_LICENSES.md
 ```
 
-The backend will eventually provide import commands such as:
+The backend will eventually provide import commands such as these. They do not exist yet:
 
 ```bash
 python -m app.commands.import_jmdict
@@ -119,77 +119,89 @@ Omiyo/
 
 The previous React/Vite starter project was removed because it only contained an early scaffold with basic pages and components. The project is now starting cleanly with the confirmed SvelteKit and FastAPI architecture.
 
-## Backend focus
+## Current state
 
-The backend will provide:
+| Part | State |
+|---|---|
+| Sign-in | Clerk, on both the website and the API |
+| Backend | Built and tested: categories, vocabulary, search, memory game, review activity, romaji |
+| Frontend | Connected to the backend and Clerk. Designed pages are not built yet |
+| AI chatbot, dictionary and stroke-order data | Planned, not started |
 
-- Vocabulary entry CRUD
-- Category management
-- Search and filtering
-- PostgreSQL persistence
-- Review history
-- Memory-game data
-- Japanese text processing
-- AI chatbot integration through Claude API
-- Future authentication and synchronization
+The next step is always at the top of the backend and frontend plans below.
 
-## Local development
+## Run it
 
-Docker Compose is prepared for local PostgreSQL development:
+You need Docker Desktop. Everything else runs inside the containers.
 
-```bash
-docker compose up --build
-```
-
-The development Compose setup mounts `backend/` into the API container and runs Uvicorn with `--reload`. Python changes are therefore picked up automatically without rebuilding the image or manually restarting the API. PostgreSQL data is stored in a named Docker volume.
-
-Rebuild is only needed when changing `requirements.txt`, `backend/Dockerfile`, or other image-level configuration. Database model changes still require an Alembic migration, and some environment changes may require recreating the containers.
-
-Useful commands:
-
-```bash
-docker compose up --build       # first run or dependency/image changes
-docker compose up               # normal development run
-docker compose logs -f api      # follow FastAPI logs
-docker compose ps               # view service status
-docker compose down             # stop services; keeps database volume
-```
-
-The backend requires Python 3.12 or newer:
-
-```bash
-cd backend
-python -m venv .venv
-
-# Windows PowerShell
-.\.venv\Scripts\Activate.ps1
-
-pip install -r requirements.txt
-uvicorn app.main:app --reload
-```
-
-Health endpoint:
+First, make a file named `.env` in this folder with your two Clerk keys. They are in
+the [Clerk dashboard](https://dashboard.clerk.com) under Omiyo > API keys. Git ignores
+this file. Never commit or share it.
 
 ```text
-GET http://localhost:8000/api/v1/health
+PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_...
+CLERK_SECRET_KEY=sk_test_...
 ```
+
+```bash
+docker compose up --build -d                     # 1. start the website, API, PostgreSQL and Redis
+docker compose exec api alembic upgrade head     # 2. create or update the tables
+docker compose exec api pytest                   # 3. check that everything works
+```
+
+Then open:
+
+- http://localhost:5173 for the website
+- http://localhost:8000/docs to see and try every API route
+
+Run step 2 again whenever a new file appears in `backend/migrations/versions/`.
+
+### Everyday commands
+
+```bash
+docker compose up                # start and show the logs
+docker compose logs -f api       # follow the API logs
+docker compose logs -f frontend  # follow the website logs
+docker compose ps                # see what is running
+docker compose down              # stop, and keep the database
+docker compose exec api python -m app.commands.check_entries   # list saved words that break the rules
+```
+
+Changes in `backend/` and `frontend/src/` load by themselves. Run
+`docker compose up --build -d` again after changing `requirements.txt`, `package.json`,
+a frontend settings file, a `Dockerfile` or `docker-compose.yml`.
+
+Tests use their own temporary database, so your saved words are safe.
+
+### Frontend tests and checks
+
+These run on your computer and need Node 22.18 or newer. The browser tests use a pretend
+backend and pretend sign-ins, so they need no Docker and no keys.
+
+```bash
+cd frontend
+npm install
+npm run check                    # find mistakes in types
+npm run lint                     # check code style
+npm run test:unit -- --run       # test the logic files
+npm run test:e2e                 # test in a real browser
+npm run types:backend            # update the data types after changing the backend
+```
+
+To run the website without Docker, copy `.env.example` to `.env` inside `frontend/`,
+then run `npm run dev`.
+
+### Settings
+
+The development settings are in `docker-compose.yml`. [.env.example](.env.example)
+lists every setting. In production, the API only starts with a live Clerk key
+(`pk_live_`) and an `INTERNAL_API_KEY` of at least 32 random characters.
 
 ## Planning documents
 
 - [Backend implementation plan](context/BACKEND_IMPLEMENTATION_PLAN.md)
+- [Frontend implementation plan](context/FRONTEND_IMPLEMENTATION_PLAN.md)
 - [Frontend design handoff for Claude Code](context/FRONTEND_DESIGN_HANDOFF.md)
 - [Landing page design handoff](context/LANDING_PAGE_DESIGN_HANDOFF.md)
+- [Memory game rules](context/MEMORY_GAME_FEATURE.md)
 - [AI chatbot implementation plan](context/AI_CHATBOT_IMPLEMENTATION_PLAN.md)
-
-## Current phase
-
-The project is in Phase 0: foundation and preparation.
-
-The next backend steps are:
-
-1. Confirm Python installation.
-2. Start the local PostgreSQL container.
-3. Create the FastAPI configuration and database connection.
-4. Add SQLAlchemy base configuration.
-5. Create the first Alembic migration.
-6. Implement the initial User, Category, and Entry models.

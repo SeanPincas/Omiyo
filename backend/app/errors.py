@@ -1,41 +1,51 @@
-"""Application-wide error handlers."""
+"""One error shape for the whole API.
 
-import logging
+    {"error": {"code": "NOT_FOUND", "message": "...", "details": [...]}}
+
+"details" appears only when single fields are wrong.
+"""
+
+from http import HTTPStatus
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException
 
-logger = logging.getLogger(__name__)
+# These names are fixed here because Python renames them between versions.
+ERROR_CODES = {413: "REQUEST_TOO_LARGE", 422: "VALIDATION_ERROR"}
+
+
+def error_response(
+    status_code: int,
+    message: str,
+    details: list[dict[str, str | None]] | None = None,
+    headers: dict[str, str] | None = None,
+) -> JSONResponse:
+    """Build an error response in the shared shape."""
+
+    error = {"code": ERROR_CODES.get(status_code) or HTTPStatus(status_code).name, "message": message}
+    if details:
+        error["details"] = details
+    return JSONResponse(status_code=status_code, content={"error": error}, headers=headers)
+
+
+def _field_problem(error: dict) -> dict[str, str | None]:
+    # Only the field name and the message go back. The submitted value, which may
+    # be a password, is left out.
+    location = [str(part) for part in error["loc"][1:]]
+    return {"field": ".".join(location) or None, "message": error["msg"].removeprefix("Value error, ")}
 
 
 def register_error_handlers(app: FastAPI) -> None:
-    """Register consistent JSON responses for common API errors."""
+    """Send every expected error in the shared shape."""
+
+    @app.exception_handler(HTTPException)
+    async def http_error_handler(_: Request, exc: HTTPException) -> JSONResponse:
+        return error_response(exc.status_code, str(exc.detail), headers=exc.headers)
 
     @app.exception_handler(RequestValidationError)
-    async def validation_error_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
-        del request
-        return JSONResponse(
-            status_code=422,
-            content={
-                "error": {
-                    "code": "VALIDATION_ERROR",
-                    "message": "The request contains invalid data.",
-                    "details": jsonable_encoder(exc.errors()),
-                }
-            },
-        )
-
-    @app.exception_handler(Exception)
-    async def unhandled_error_handler(request: Request, exc: Exception) -> JSONResponse:
-        logger.exception("Unhandled error while processing %s", request.url.path, exc_info=exc)
-        return JSONResponse(
-            status_code=500,
-            content={
-                "error": {
-                    "code": "INTERNAL_SERVER_ERROR",
-                    "message": "An unexpected error occurred.",
-                }
-            },
+    async def validation_error_handler(_: Request, exc: RequestValidationError) -> JSONResponse:
+        return error_response(
+            422, "The request contains invalid data.", [_field_problem(error) for error in exc.errors()]
         )

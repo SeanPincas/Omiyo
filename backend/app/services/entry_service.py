@@ -9,9 +9,18 @@ from ..schemas.entry import EntryCreate, EntryUpdate
 from .japanese_text_service import has_japanese_text, normalize_japanese_text, suggest_entry_type
 
 
+WRITING_COLUMNS = {"kanji": Entry.kanji, "hiragana": Entry.hiragana, "katakana": Entry.katakana}
+
+
+def _literal(text: str) -> str:
+    """Escape the symbols that would otherwise mean "anything" in a database search."""
+
+    return text.replace("\\", r"\\").replace("%", r"\%").replace("_", r"\_")
+
+
 def create_entry(db: Session, user_id: int, payload: EntryCreate) -> Entry:
     values = payload.model_dump()
-    for field in ("kanji", "hiragana", "katakana", "romaji", "meaning", "notes", "example_sentence"):
+    for field in ("kanji", "hiragana", "katakana", "romaji", "meaning", "notes", "example_sentence", "example_meaning"):
         values[field] = normalize_japanese_text(values.get(field))
     if not has_japanese_text(values.get("kanji"), values.get("hiragana"), values.get("katakana")):
         raise ValueError("At least one writing field must contain Japanese text.")
@@ -41,7 +50,7 @@ def list_entries(
 ) -> tuple[list[Entry], int]:
     query = select(Entry).where(Entry.user_id == user_id)
     if search:
-        term = f"%{search.strip()}%"
+        term = f"%{_literal(search.strip())}%"
         query = query.where(
             or_(
                 Entry.kanji.ilike(term),
@@ -51,11 +60,15 @@ def list_entries(
                 Entry.meaning.ilike(term),
                 Entry.notes.ilike(term),
                 Entry.example_sentence.ilike(term),
+                Entry.example_meaning.ilike(term),
             )
         )
     if category_id is not None:
         query = query.where(Entry.category_id == category_id)
-    if entry_type is not None:
+    if entry_type in WRITING_COLUMNS:
+        # 犬 saved with いぬ has both writings, so it belongs under both filters.
+        query = query.where(WRITING_COLUMNS[entry_type].is_not(None))
+    elif entry_type is not None:
         query = query.where(Entry.entry_type == entry_type)
 
     total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
@@ -83,7 +96,7 @@ def find_duplicates(
     values = [value.strip() for value in (kanji, hiragana, katakana, romaji, meaning) if value and value.strip()]
     if not values:
         return []
-    conditions = [field.ilike(value) for field, value in (
+    conditions = [field.ilike(_literal(value)) for field, value in (
         (Entry.kanji, kanji),
         (Entry.hiragana, hiragana),
         (Entry.katakana, katakana),

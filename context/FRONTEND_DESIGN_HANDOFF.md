@@ -37,7 +37,7 @@ Use a quiet two-tone background rather than a single pure white surface:
   --color-old-white: #f3f0e8;
   --color-old-white-gray: #e8e8e3;
   --color-ink: #242321;
-  --color-faded-ink: #6d6b66;
+  --color-faded-ink: #66635d;
   --color-sun-red: #b83232;
 }
 ```
@@ -58,53 +58,59 @@ heavy use of torii gates, samurai, geisha, and similar symbols.
 
 ## Typography
 
-Use separate font families for English and Japanese text:
+Chosen by Sean on 2026-12-27, replacing Plus Jakarta Sans, Noto Sans JP and
+Shippori Mincho. Use separate font families for English and Japanese text:
 
 ```css
 :root {
-  --font-english: "Plus Jakarta Sans", sans-serif;
-  --font-japanese: "Noto Sans JP", sans-serif;
-  --font-display-japanese: "Shippori Mincho", serif;
+  --font-english: "Literata Variable", serif;
+  --font-japanese: "IBM Plex Sans JP", sans-serif;
 }
 ```
 
 Usage rules:
 
-- `Plus Jakarta Sans`: English interface text, buttons, labels, navigation,
-  descriptions, and system messages.
-- `Noto Sans JP`: Japanese vocabulary, kana readings, kanji explanations, and
-  Japanese input fields.
-- `Shippori Mincho`: occasional large kanji, page display headings, or subtle
-  decorative emphasis only.
+- `Literata`: all English text. It gives Omiyo the feel of an old book.
+- `IBM Plex Sans JP`: all Japanese text, small and large. Its plain shapes are
+  easier to see and learn from than decorated ones.
 
-Keep body text highly readable. Do not use the display serif font for dense
-forms, tables, or small labels.
+Do not add a decorative font for large kanji. Text sizes are in
+`frontend/src/lib/styles/text.scss`.
 
 ## Icon system
 
-Use Lucide Icons for the interface. Keep icons monochrome and consistent in
-stroke weight.
+**Final. Chosen by Sean on 2026-12-27: animated Lucide icons.** He picked
+https://lucide-animated.com, which works only with React. Omiyo uses its Svelte version,
+`@jis3r/icons` (moving icons, MIT license).
 
-Suggested icons:
+- Show every icon with `components/ui/Icon.svelte`. Never import one directly in a page.
+- `components/ui/appIcons.ts` is the full list of which icon means what. One meaning, one
+  icon.
+- Size 20px, line thickness 1.75.
+- An icon plays once when its button or link is pointed at, tapped or reached with the
+  keyboard. It never loops, and stays still when the device asks for less motion.
+- If the animated set lacks an icon, use the still one from `@lucide/svelte`. The
+  drawings match. The menu icon is one of these.
+- Google, Facebook and X logos come from Clerk.
 
-| Feature | Icon choices |
-|---|---|
-| Vocabulary | `BookOpen`, `Library`, `NotebookPen` |
-| Add entry | `Plus`, `PenLine` |
-| Search | `Search` |
-| Categories | `Tags`, `Layers3` |
-| Memory game | `Brain`, `Puzzle`, `RefreshCw` |
-| Review history | `History`, `CalendarDays` |
-| Writing | `PenTool`, `Feather`, `Brush` |
-| Translation | `Languages` |
-| Settings | `Settings` |
-| Edit/delete | `Pencil`, `Trash2` |
+Try them here: https://claude.ai/artifact/5GvtPTVdQVnJzBaFwukyE4
 
 Use custom SVG only for Omiyo identity elements such as an ink stroke, ink
 drop, enso-like circle, or red sun mark. Decorative SVGs must not replace
 important labels or accessible controls.
 
 ## Core screens
+
+### Landing page and Home page
+
+These are two different pages:
+
+| | Landing page | Home page |
+|---|---|---|
+| Who sees it | Visitors | Signed-in users |
+| Purpose | Explain Omiyo and lead to sign-up | Use Omiyo |
+| Content | Sample words only | The user's own words, and the way into every feature |
+| Design | Design A, chosen 2026-12-26. See [LANDING_PAGE_DESIGN_HANDOFF.md](./LANDING_PAGE_DESIGN_HANDOFF.md) | Not designed yet. Needs mockups and approval first |
 
 ### Authentication
 
@@ -231,8 +237,8 @@ Japanese text should be rendered through reusable typography classes or a
 
 ## Handoff completion checklist
 
-- [ ] Load the three approved font families.
-- [ ] Install and configure Lucide Icons.
+- [ ] Load the two approved font families.
+- [x] Install the animated Lucide icons.
 - [ ] Create shared SCSS design tokens.
 - [ ] Build the app shell and navigation.
 - [ ] Build authentication screens.

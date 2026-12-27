@@ -1,17 +1,11 @@
 """Tests for Japanese text normalization and script analysis."""
 
-from fastapi.testclient import TestClient
-
-from app.main import app
 from app.services.japanese_text_service import (
     detect_script,
     detect_scripts,
     normalize_japanese_text,
     suggest_entry_type,
 )
-
-
-client = TestClient(app)
 
 
 def test_detects_japanese_scripts() -> None:
@@ -37,7 +31,7 @@ def test_suggests_entry_type_from_fields() -> None:
     assert suggest_entry_type("犬", "いぬ", "イヌ") == "mixed"
 
 
-def test_japanese_analysis_endpoint() -> None:
+def test_japanese_analysis_endpoint(client) -> None:
     response = client.post("/api/v1/japanese/analyze", json={"text": "  犬・いぬ  "})
 
     assert response.status_code == 200
@@ -45,7 +39,7 @@ def test_japanese_analysis_endpoint() -> None:
     assert response.json()["script"] == "mixed"
 
 
-def test_character_metadata_is_explicitly_not_found_until_imported() -> None:
+def test_character_metadata_is_explicitly_not_found_until_imported(client) -> None:
     response = client.get("/api/v1/japanese/characters/犬")
 
     assert response.status_code == 404

@@ -6,6 +6,5 @@ psycopg[binary]
 alembic
 pytest
 httpx
-PyJWT
-pwdlib[argon2]
+PyJWT[crypto]
 redis

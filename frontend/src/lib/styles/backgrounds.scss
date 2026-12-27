@@ -1,0 +1,51 @@
+// Section backgrounds. Two neighbouring sections never use the same one.
+// Plain washi white needs no class: it is the page itself.
+
+@use './screens.scss';
+
+$art: '../assets/backgrounds';
+
+// A light grey ink stain on washi white. Give it generous space at the top and bottom,
+// where its painted edge is.
+.background-stain,
+.background-stain-soft {
+	background: 0 0 / 100% 100% no-repeat;
+}
+
+.background-stain {
+	background-image: url('#{$art}/stain-1-phone.webp');
+
+	@media (min-width: screens.$tablet) {
+		background-image: url('#{$art}/stain-1.webp');
+	}
+}
+
+.background-stain-soft {
+	background-image: url('#{$art}/stain-2-phone.webp');
+
+	@media (min-width: screens.$tablet) {
+		background-image: url('#{$art}/stain-2.webp');
+	}
+}
+
+// Faint Japanese waves. Text on them needs a plain patch behind it.
+.background-waves {
+	position: relative;
+	isolation: isolate;
+
+	&::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		background: url('#{$art}/waves.svg');
+		opacity: 0.09;
+		mask-image: linear-gradient(transparent, #000 170px);
+	}
+}
+
+// Ink black. Use it for one section on a page, or a footer.
+.background-ink {
+	background-color: var(--color-ink);
+	color: var(--color-on-ink);
+}

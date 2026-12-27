@@ -22,6 +22,9 @@ Users should be able to:
 
 The assistant should encourage learning and explanation rather than only returning answers.
 
+**No saved scores.** Tests follow the same rule as the memory game: answers, results
+and scores are temporary. Only the fact that a word was practiced is saved.
+
 ## Confirmed integration stack
 
 ```text
@@ -181,12 +184,12 @@ User selects Test mode
   → Backend requests a question from Claude or generates one using rules
   → User submits an answer
   → Backend evaluates the answer
-  → Review attempt is saved
+  → Backend records that the word was practiced, without the result
   → Assistant explains the result
   → Next question is presented
 ```
 
-For predictable scoring, the backend should prefer deterministic checks for simple questions and use Claude for explanations or open-ended answers.
+For predictable answer checking, the backend should prefer deterministic checks for simple questions and use Claude for explanations or open-ended answers.
 
 ## Suggested backend folder structure
 
@@ -200,8 +203,7 @@ backend/app/
 │
 ├── models/
 │   ├── ai_conversation.py
-│   ├── ai_message.py
-│   └── ai_test_session.py
+│   └── ai_message.py
 │
 ├── schemas/
 │   ├── ai_chat.py
@@ -303,37 +305,13 @@ system
 
 System prompts should generally not be displayed as normal user conversation messages.
 
-## AI test session model
+## AI test session
 
-```text
-ai_test_sessions
-----------------
-id
-user_id
-category_id
-difficulty
-question_type
-total_questions
-correct_answers
-started_at
-completed_at
-```
+A test in progress lives in Redis and expires, like a memory game. It holds the user,
+the questions and which ones were answered. It is deleted when the test ends.
 
-Questions and answers can be stored in a separate table if detailed history is needed:
-
-```text
-ai_test_questions
------------------
-id
-session_id
-entry_id
-question_text
-expected_answer
-user_answer
-is_correct
-feedback
-created_at
-```
+PostgreSQL gets one `review_events` row per practiced word, with the source `ai_test`.
+There is no table for test answers, results or scores.
 
 ## API endpoints
 
@@ -560,12 +538,11 @@ Suggested order:
 
 ### AI Phase 5: testing and personalized review
 
-- [ ] Add test-session model.
+- [ ] Add temporary test sessions in Redis.
 - [ ] Add category-based test generation.
 - [ ] Add answer checking.
-- [ ] Add review history integration.
+- [ ] Record practiced words as review activity.
 - [ ] Add explanations for missed answers.
-- [ ] Add progress statistics.
 
 ### AI Phase 6: advanced features
 
@@ -605,6 +582,6 @@ The first AI MVP is complete when an authenticated user can:
 5. Select saved vocabulary for a basic test.
 6. Submit an answer.
 7. Receive feedback.
-8. Have the result saved as a review attempt.
+8. Have the word recorded as practiced, without a score.
 
 Persistent chat history, streaming, advanced grammar analysis, stroke-order assistance, and spaced repetition can be added after the basic AI flow is reliable.

@@ -3,40 +3,45 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+from .text import Hiragana, Kanji, Katakana, Meaning, reject_null
 
 EntryType = Literal["kanji", "hiragana", "katakana", "mixed"]
 
 
 class EntryCreate(BaseModel):
     category_id: int
-    kanji: str | None = Field(default=None, max_length=100)
-    hiragana: str | None = Field(default=None, max_length=100)
-    katakana: str | None = Field(default=None, max_length=100)
+    kanji: Kanji = None
+    hiragana: Hiragana = None
+    katakana: Katakana = None
     romaji: str | None = Field(default=None, max_length=160)
-    meaning: str = Field(min_length=1, max_length=300)
+    meaning: Meaning
     notes: str | None = None
     example_sentence: str | None = None
+    example_meaning: str | None = None
     entry_type: EntryType | None = None
 
     @model_validator(mode="after")
     def require_japanese_text(self) -> "EntryCreate":
         if not any((self.kanji, self.hiragana, self.katakana)):
             raise ValueError("At least one of kanji, hiragana, or katakana is required.")
-        self.meaning = self.meaning.strip()
         return self
 
 
 class EntryUpdate(BaseModel):
     category_id: int | None = None
-    kanji: str | None = Field(default=None, max_length=100)
-    hiragana: str | None = Field(default=None, max_length=100)
-    katakana: str | None = Field(default=None, max_length=100)
+    kanji: Kanji = None
+    hiragana: Hiragana = None
+    katakana: Katakana = None
     romaji: str | None = Field(default=None, max_length=160)
-    meaning: str | None = Field(default=None, min_length=1, max_length=300)
+    meaning: Meaning | None = None
     notes: str | None = None
     example_sentence: str | None = None
+    example_meaning: str | None = None
     entry_type: EntryType | None = None
+
+    _reject_null = field_validator("category_id", "meaning", "entry_type", mode="before")(reject_null)
 
 
 class EntryResponse(BaseModel):
@@ -52,6 +57,7 @@ class EntryResponse(BaseModel):
     meaning: str
     notes: str | None
     example_sentence: str | None
+    example_meaning: str | None
     entry_type: str
     created_at: datetime
     updated_at: datetime

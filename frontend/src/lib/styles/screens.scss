@@ -1,0 +1,8 @@
+// Screen sizes. Browsers cannot read CSS variables inside @media, so these are SCSS.
+// Phone styles come first. Each size below adds to the one before it.
+// Use: @use './screens.scss'; then @media (min-width: screens.$tablet). Only for the files in
+// this folder. Pages write the numbers themselves, see README.md.
+
+$tablet: 768px; // Tablets, up to 1023px
+$laptop: 1024px; // Small laptops, up to 1399px
+$desktop: 1400px; // Large laptops and external monitors

@@ -1,0 +1,105 @@
+<!-- The words that were added last: meaning, writing, kana and English sound. -->
+<script lang="ts">
+	import { kanaToRomaji } from '#lib/japanese/kana.ts';
+	import { kanaOf, writingOf } from '#lib/features/words/wordText.ts';
+	import type { Word } from '#lib/types/backend.ts';
+
+	let { words }: { words: Word[] } = $props();
+</script>
+
+<section aria-labelledby="newest-title">
+	<h2 id="newest-title">Newest words</h2>
+	{#if words.length}
+		<ul class={{ many: words.length > 5 }} style:--amount={words.length}>
+			{#each words as word (word.id)}
+				<li style:--letters={writingOf(word).length}>
+					<span class="meaning">{word.meaning}</span>
+					<span class="writing" lang="ja">{writingOf(word)}</span>
+					<span class="kana" lang="ja">{kanaOf(word)}</span>
+					<span class="sound">{kanaToRomaji(kanaOf(word))}</span>
+				</li>
+			{/each}
+		</ul>
+	{:else}
+		<p>The words you add will show up here first.</p>
+	{/if}
+</section>
+
+<style>
+	ul {
+		--big: calc(60 * var(--u, 1px));
+
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+		row-gap: var(--space-4);
+		margin: calc(10 * var(--u, 1px)) 0 0;
+		padding: 0;
+		list-style: none;
+
+		@media (min-width: 1024px) {
+			grid-template-columns: repeat(var(--amount), minmax(0, 1fr));
+
+			&.many {
+				--big: calc(48 * var(--u, 1px));
+			}
+		}
+	}
+
+	li {
+		container-type: inline-size;
+		display: grid;
+		align-content: start;
+		justify-items: center;
+		min-width: 0;
+		padding: 0 4px;
+		line-height: 1.35;
+		text-align: center;
+
+		+ li {
+			border-left: 1px solid var(--color-line);
+		}
+	}
+
+	span {
+		max-width: 100%;
+	}
+
+	.meaning {
+		overflow: hidden;
+		font-size: max(15px, calc(18 * var(--u, 1px)));
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.writing {
+		display: grid;
+		align-items: center;
+		height: calc(var(--big) * 1.12);
+		font-size: clamp(16px, 88cqi / var(--letters), var(--big));
+		font-weight: 300;
+		line-height: 1.1;
+	}
+
+	.kana {
+		color: var(--color-sun-red);
+		font-size: max(15px, calc(16 * var(--u, 1px)));
+	}
+
+	.sound {
+		color: var(--color-soft-ink);
+		font-size: max(15px, calc(15 * var(--u, 1px)));
+		line-height: 1.2;
+		overflow-wrap: anywhere;
+	}
+
+	@media (min-width: 1024px) {
+		.many :is(.meaning, .kana) {
+			font-size: 15px;
+		}
+	}
+
+	p {
+		margin-top: var(--space-3);
+		color: var(--color-soft-ink);
+	}
+</style>

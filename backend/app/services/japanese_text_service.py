@@ -6,6 +6,7 @@ from typing import Literal
 
 ScriptType = Literal["kanji", "hiragana", "katakana", "latin", "number", "punctuation", "mixed", "other"]
 EntryType = Literal["kanji", "hiragana", "katakana", "mixed"]
+Writing = Literal["kanji", "hiragana", "katakana"]
 
 KANJI_PATTERN = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
 HIRAGANA_PATTERN = re.compile(r"[\u3040-\u309f]")
@@ -62,6 +63,22 @@ def detect_script(value: str | None) -> ScriptType:
     if "punctuation" in scripts:
         return "punctuation"
     return "other"
+
+
+def check_writing(text: str, writing: Writing) -> None:
+    """Raise ValueError when text does not belong in the given writing field.
+
+    A field must contain its own script. Kanji may be mixed with kana, as in 食べる.
+    Letters, numbers and punctuation are fine beside it, as in Tシャツ.
+    """
+
+    # The long-vowel mark counts as Katakana, but Hiragana words use it too: らーめん.
+    found = detect_scripts(text.replace("ー", ""))
+    allowed = {"kanji", "hiragana", "katakana"} if writing == "kanji" else {writing}
+    if writing not in found:
+        raise ValueError(f"This field needs {writing}.")
+    if found & ({"kanji", "hiragana", "katakana"} - allowed):
+        raise ValueError(f"Use only {writing} here. Other writings have their own field.")
 
 
 def suggest_entry_type(kanji: str | None, hiragana: str | None, katakana: str | None) -> EntryType:

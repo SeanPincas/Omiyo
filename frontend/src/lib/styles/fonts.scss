@@ -1,0 +1,16 @@
+// The approved font families. Only this file names them.
+
+:root {
+	--font-english: 'Literata Variable', serif;
+	--font-japanese: 'IBM Plex Sans JP', sans-serif;
+}
+
+body {
+	font-family: var(--font-english);
+	// Uses Literata's finer shapes for headings and sturdier ones for small text.
+	font-optical-sizing: auto;
+}
+
+:lang(ja) {
+	font-family: var(--font-japanese);
+}

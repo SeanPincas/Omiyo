@@ -1,0 +1,291 @@
+// Buttons. Use the Button and IconButton parts, not these classes.
+//
+// At rest, main and secondary buttons are full of waves, but only a slow, liquid light
+// shows them. Every other button, and every hover, not
+// ready and saving look, is an old paper label with cut-in corners.
+
+@use './liquid.scss' as *;
+
+$art: '../assets/buttons';
+$label-edge: 14px;
+
+// The label is a picture stretched around the button, so its corners keep their shape.
+@mixin label($name) {
+	border-image: url('#{$art}/label-#{$name}.svg') 16 fill;
+}
+
+@mixin waves($name, $strength, $glow) {
+	&::before {
+		content: '';
+		position: absolute;
+		inset: calc(-1 * #{$label-edge});
+		z-index: -1;
+		border-radius: inherit;
+		background:
+			url('#{$art}/waves-#{$name}.webp') 0 100% / 32px 16px,
+			$glow;
+		opacity: $strength;
+		@include liquid-light;
+	}
+}
+
+// Main and secondary turn into a label. The waves shrink to stay inside its inner line.
+@mixin become-label($name) {
+	border-radius: 0;
+	background: none;
+	@include label($name);
+
+	&::before {
+		inset: -8px;
+	}
+}
+
+.button {
+	position: relative;
+	isolation: isolate;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	min-height: 52px;
+	padding: 0 10px;
+	border: $label-edge solid transparent;
+	border-radius: 12px;
+	background: none;
+	color: var(--color-ink);
+	font: 600 var(--text-body) / 1.3 var(--font-english);
+	text-align: center;
+	text-decoration: none;
+	text-wrap: balance; // Long text may take two lines on the smallest phones
+	cursor: pointer;
+	transition: transform 120ms ease-out;
+
+	&:active {
+		transform: scale(0.98);
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--color-sun-red);
+		outline-offset: 3px;
+	}
+
+	&:disabled,
+	&[aria-busy='true'] {
+		transform: none;
+		cursor: not-allowed;
+	}
+}
+
+// For tight places, such as the bar at the top of a page
+.button-small {
+	min-height: 44px;
+	font-size: var(--text-small);
+}
+
+.button-large {
+	min-height: 58px;
+	padding: 0 14px;
+}
+
+// The one main action on a screen
+.button-main {
+	padding: 0 15px;
+	background-color: var(--color-sun-red);
+	color: var(--color-on-sun-red);
+	@include waves('light', 0.34, rgb(255 255 255 / 12%));
+
+	&.button-large {
+		padding: 0 20px;
+	}
+
+	&[aria-busy='true'] {
+		@include become-label('red');
+	}
+
+	&:disabled {
+		color: var(--color-faded-ink);
+		@include become-label('not-ready');
+
+		&::before {
+			display: none;
+		}
+	}
+}
+
+// Another way forward, or a way back
+.button-secondary {
+	padding: 0 14px;
+	@include waves('ink', 0.27, rgb(36 35 33 / 5%));
+
+	// The button's own border is reserved for the label, so this layer draws the line.
+	&.button-large {
+		padding: 0 16px;
+	}
+
+	&::after {
+		content: '';
+		position: absolute;
+		inset: calc(-1 * #{$label-edge});
+		border: 1.5px solid var(--color-ink);
+		border-radius: inherit;
+		pointer-events: none;
+	}
+
+	&:disabled {
+		color: var(--color-faded-ink);
+		@include become-label('not-ready');
+
+		&::before,
+		&::after {
+			display: none;
+		}
+	}
+}
+
+// A small extra, such as "Add a note"
+.button-quiet {
+	min-height: 48px;
+	border: 0;
+
+	&::before {
+		content: '';
+		width: 7px;
+		height: 7px;
+		border: 1.5px solid var(--color-sun-red);
+		transform: rotate(45deg);
+	}
+
+	&:disabled {
+		color: var(--color-faded-ink);
+	}
+}
+
+// Only when something is lost for good
+.button-delete {
+	min-height: 54px;
+	border-radius: 0;
+	color: var(--color-sun-red-dark);
+	@include label('delete');
+
+	&:disabled {
+		color: var(--color-faded-ink);
+		@include label('not-ready');
+	}
+}
+
+.button-icon {
+	width: 54px;
+	height: 54px;
+	padding: 0;
+	border-radius: 0;
+	@include label('thin');
+
+	&:disabled {
+		color: var(--color-faded-ink);
+		@include label('not-ready');
+	}
+}
+
+.button-spinner {
+	width: 16px;
+	height: 16px;
+	border: 2px solid currentColor;
+	border-right-color: transparent;
+	border-radius: 50%;
+	animation: button-spin 900ms linear infinite;
+}
+
+@keyframes button-spin {
+	to {
+		transform: rotate(1turn);
+	}
+}
+
+// Phones keep a hover look stuck after a tap, so only a real pointer gets it.
+@media (hover: hover) {
+	.button:hover:not(:disabled, [aria-busy='true']) {
+		&.button-main {
+			@include become-label('red-dark');
+		}
+
+		&.button-secondary {
+			@include become-label('tan');
+
+			&::after {
+				display: none;
+			}
+		}
+
+		&.button-quiet {
+			color: var(--color-sun-red);
+		}
+
+		&.button-delete {
+			color: var(--color-on-sun-red);
+			@include label('red');
+		}
+
+		&.button-icon {
+			@include label('tan');
+		}
+	}
+}
+
+// Put this class on an ink black section.
+.on-ink {
+	.button:focus-visible {
+		outline-color: var(--color-on-ink);
+	}
+
+	.button-secondary,
+	.button-quiet,
+	.button-icon {
+		color: var(--color-on-ink);
+	}
+
+	.button-quiet::before {
+		border-color: var(--color-sun-red-pale);
+	}
+
+	.button-secondary {
+		@include waves('light', 0.29, rgb(255 255 255 / 10%));
+
+		&::after {
+			border-color: var(--color-on-ink-faded);
+		}
+	}
+
+	.button-delete {
+		color: var(--color-sun-red-pale);
+	}
+
+	.button-icon {
+		@include label('light');
+	}
+
+	@media (hover: hover) {
+		.button:hover:not(:disabled, [aria-busy='true']) {
+			&.button-quiet {
+				color: var(--color-sun-red-pale);
+			}
+
+			&.button-secondary {
+				@include become-label('light');
+			}
+
+			&.button-icon {
+				color: var(--color-ink);
+			}
+		}
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.button {
+		transition: none;
+	}
+
+	.button-spinner {
+		animation-duration: 4s;
+	}
+}

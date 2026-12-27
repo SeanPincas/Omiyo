@@ -54,6 +54,8 @@ class Entry(TimestampMixin, Base):
     meaning: Mapped[str] = mapped_column(String(300), nullable=False)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
     example_sentence: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # What the example says in English.
+    example_meaning: Mapped[str | None] = mapped_column(Text, nullable=True)
     entry_type: Mapped[str] = mapped_column(String(20), nullable=False, default="mixed")
 
     user: Mapped["User"] = relationship(back_populates="entries")

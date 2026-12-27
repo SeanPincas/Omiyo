@@ -6,6 +6,7 @@ from .character_metadata import CharacterMetadata
 from .entry import Entry
 from .review_event import ReviewEvent
 from .user import User
+from .user_preferences import UserPreferences
 
 __all__ = [
     "Category",
@@ -14,4 +15,5 @@ __all__ = [
     "ReviewEvent",
     "TimestampMixin",
     "User",
+    "UserPreferences",
 ]

@@ -1,0 +1,210 @@
+// Clerk's sign-in form, only what our own classes do not cover. features/auth/clerkLook.ts puts
+// those on its buttons and fields. The names that start with cl- are Clerk's.
+
+.clerk-form {
+	// Laptops often have less than 700px of height, and the whole form should fit
+	--form-gap: clamp(8px, 1.8svh, 22px);
+	--form-row: clamp(44px, 7.4svh, 62px);
+
+	// The first step of logging in has one field less than registering, and fills the same paper
+	&:has(.cl-signIn-start) {
+		--form-gap: clamp(14px, 4svh, 38px);
+	}
+
+	width: 100%;
+	animation: clerk-appear 400ms ease-out;
+
+	.cl-cardBox,
+	.cl-card {
+		width: 100%;
+		max-width: none;
+		overflow: visible;
+		border: 0;
+		border-radius: 0;
+		background: none;
+		box-shadow: none;
+	}
+
+	.cl-card,
+	.cl-main,
+	.cl-form,
+	.cl-form > div {
+		gap: var(--form-gap);
+	}
+
+	.cl-card {
+		padding: 0;
+	}
+
+	// Our own title and tabs do this on the first step
+	.cl-signIn-start .cl-header,
+	.cl-signUp-start .cl-header,
+	.cl-footerAction {
+		display: none;
+	}
+
+	.cl-headerTitle {
+		font-size: var(--text-subheading);
+		font-weight: 500;
+		letter-spacing: -0.02em;
+	}
+
+	.cl-headerSubtitle,
+	.cl-dividerText,
+	.cl-identityPreviewText,
+	.cl-formFieldHintText {
+		color: var(--color-faded-ink);
+		font-size: var(--text-small);
+	}
+
+	.cl-dividerRow {
+		gap: var(--space-4);
+	}
+
+	.cl-dividerLine {
+		background-color: var(--color-tile-line);
+	}
+
+	// Clerk adds its own shine and shadow to buttons
+	.button {
+		box-shadow: none;
+	}
+
+	.button-main::after {
+		content: none;
+	}
+
+	.cl-formButtonPrimary {
+		width: 100%;
+		min-height: var(--form-row);
+		border-image-outset: 0;
+	}
+
+	.cl-socialButtons {
+		gap: var(--space-3);
+	}
+
+	.cl-socialButtonsIconButton {
+		flex: 1;
+		min-height: var(--form-row);
+	}
+
+	.cl-socialButtonsProviderIcon {
+		width: 20px;
+		height: 20px;
+	}
+
+	.cl-formFieldInput {
+		width: 100%;
+		border-radius: 0;
+		color: inherit;
+		font: 400 var(--text-body) / 1.6 var(--font-english);
+		min-height: var(--form-row);
+		transition: none;
+
+		&[aria-invalid='true'] {
+			--paper: var(--color-error-paper);
+
+			border-color: var(--color-sun-red);
+		}
+	}
+
+	// The button that shows the password stands inside the same paper
+	.cl-formFieldInputGroup {
+		border: 0;
+		box-shadow: none;
+
+		.cl-formFieldInput {
+			padding-right: 48px;
+		}
+	}
+
+	// The code from an email: one number in each practice square
+	.cl-otpCodeFieldInputs {
+		width: 100%;
+		gap: 0;
+	}
+
+	.cl-otpCodeFieldInput {
+		flex: 0 1 46px;
+		width: 46px;
+		min-width: 0;
+		height: 48px;
+		margin-left: -1px;
+		border: 1px solid var(--color-practice-edge);
+		border-radius: 0;
+		background-color: var(--color-practice-paper);
+		box-shadow: none;
+		font: 400 22px / 1 var(--font-english);
+
+		&:focus,
+		&[data-focus-within='true'] {
+			z-index: 1;
+			border-color: var(--color-sun-red);
+			outline: 1.5px solid var(--color-sun-red);
+		}
+	}
+
+	// The space under a label comes from the label itself
+	.cl-formField > div {
+		gap: 0;
+	}
+
+	.cl-formFieldLabelRow {
+		align-items: baseline;
+
+		.field-label {
+			margin-bottom: 6px;
+		}
+	}
+
+	// Clerk's name, and "Development mode" while testing, on one line
+	.cl-footer,
+	.cl-footerItem {
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: none;
+	}
+
+	.cl-footer {
+		margin-top: var(--form-gap);
+	}
+
+	.cl-footerItem > div:last-child,
+	.cl-footerItem > div:last-child > div {
+		display: flex;
+		flex-flow: row wrap;
+		align-items: center;
+		justify-content: center;
+		gap: 0 var(--space-4);
+		padding: 0;
+	}
+
+	a,
+	.cl-formFieldAction,
+	.cl-formResendCodeLink,
+	.cl-footerActionLink,
+	.cl-headerBackLink {
+		color: var(--color-ink);
+		font-size: var(--text-small);
+		font-weight: 500;
+		text-decoration: underline;
+		text-underline-offset: 4px;
+
+		&:hover {
+			color: var(--color-sun-red-dark);
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--color-sun-red);
+			outline-offset: 3px;
+		}
+	}
+}
+
+@keyframes clerk-appear {
+	from {
+		opacity: 0;
+	}
+}

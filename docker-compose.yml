@@ -44,7 +44,9 @@ services:
       APP_DEBUG: "true"
       API_PREFIX: /api/v1
       DATABASE_URL: postgresql+psycopg://omiyo:omiyo@postgres:5432/omiyo
-      SECRET_KEY: omiyo-development-secret-change-me
+      # Read from the .env file beside this one.
+      CLERK_PUBLISHABLE_KEY: ${PUBLIC_CLERK_PUBLISHABLE_KEY:-}
+      INTERNAL_API_KEY: omiyo-development-internal-key
       REDIS_URL: redis://redis:6379/0
     volumes:
       - ./backend:/app
@@ -56,6 +58,30 @@ services:
       redis:
         condition: service_healthy
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  # Hot-reloading SvelteKit server; source folders and the Vite settings are mounted from ./frontend.
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: omiyo-frontend
+    restart: unless-stopped
+    environment:
+      API_URL: http://api:8000
+      INTERNAL_API_KEY: omiyo-development-internal-key
+      # Read from the .env file beside this one.
+      PUBLIC_CLERK_PUBLISHABLE_KEY: ${PUBLIC_CLERK_PUBLISHABLE_KEY:-}
+      CLERK_SECRET_KEY: ${CLERK_SECRET_KEY:-}
+      # Windows does not report file changes to containers, so check for them instead.
+      CHOKIDAR_USEPOLLING: "true"
+    volumes:
+      - ./frontend/src:/app/src
+      - ./frontend/static:/app/static
+      - ./frontend/vite.config.ts:/app/vite.config.ts
+    ports:
+      - "5173:5173"
+    depends_on:
+      - api
 
 volumes:
   omiyo-postgres-data:

@@ -1,0 +1,50 @@
+// Spacing, corners, shadow and widths. Pages use these names, not their own numbers.
+
+:root {
+	// Spacing
+	--space-1: 4px;
+	--space-2: 8px;
+	--space-3: 12px;
+	--space-4: 16px;
+	--space-5: 24px;
+	--space-6: 32px;
+	--space-7: 48px;
+	--space-8: 72px;
+	--space-9: 96px;
+
+	// Space at the left and right edge of a page
+	--page-edge: clamp(24px, 6.25vw, 80px);
+
+	// Widths
+	--width-page: 1280px;
+	--width-reading: 640px; // Longest comfortable line of text
+
+	// Corners
+	--radius: 8px; // Buttons and fields
+	--radius-large: 16px; // Dialogs and panels
+
+	// Only for things that float above the page, such as a dialog
+	--shadow-floating: 0 16px 48px rgb(36 35 33 / 18%);
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+}
+
+// Signed-in pages are wider, because Home has three columns
+.app {
+	--page-edge: clamp(24px, 2.7vw, 72px);
+	--width-page: 2280px;
+}
+
+// Keeps the content of a page or section in the middle, with space at both edges
+.page-width {
+	width: min(100% - 2 * var(--page-edge), var(--width-page));
+	margin-inline: auto;
+}

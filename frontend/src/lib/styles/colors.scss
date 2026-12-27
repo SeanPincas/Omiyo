@@ -1,0 +1,43 @@
+// The approved landing page colors. Only this file holds color values.
+
+:root {
+	// Backgrounds
+	--color-old-white: #f3f0e8; // Washi white: the main page background
+	--color-paper: #fbfaf6; // Lighter paper: lists, forms and panels
+	--color-old-white-gray: #e8e8e3; // Grey paper. Do not use it as a large flat area
+	--color-selected: #efe9dc; // The chosen row in a list
+
+	// Text
+	--color-ink: #242321; // Main text, and the ink black background
+	--color-soft-ink: #45433f; // Longer supporting text
+	--color-faded-ink: #66635d; // Labels and hints
+	--color-on-ink: #f3f0e8; // Main text on ink black
+	--color-on-ink-faded: #d9d5ca; // Supporting text on ink black
+
+	// Accent: main actions, the current choice and focus
+	--color-sun-red: #b83232;
+	--color-sun-red-dark: #9c2828; // Hover
+	--color-on-sun-red: #ffffff;
+	--color-sun-red-pale: #f3c1b8; // Red text on ink black
+
+	// Lines
+	--color-line: #d8d4c9; // Thin dividers. Too light for field borders
+	--color-tile-line: #bdb8ab; // Borders of word tiles
+	--color-field-line: #8f8b81; // Empty circles in choices
+
+	// Writing practice paper: fields, dropdowns and switches
+	--color-practice-paper: #ffffff;
+	--color-practice-edge: #c07a73; // Borders
+	--color-practice-line: #e6bdb7; // Squares
+	--color-practice-line-pale: #f1dcd8; // The cross inside a square, and ruled lines
+	--color-practice-pointed: #fbf3f1; // The row being pointed at
+	--color-error-paper: #fbece8;
+	--color-error-line: #e3a69e;
+	--color-not-ready: #e2ded3;
+}
+
+body {
+	background-color: var(--color-old-white);
+	color: var(--color-ink);
+	accent-color: var(--color-sun-red);
+}

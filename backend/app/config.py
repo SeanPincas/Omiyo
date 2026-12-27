@@ -12,8 +12,12 @@ class Settings(BaseSettings):
     app_env: str = "development"
     app_debug: bool = True
     api_prefix: str = "/api/v1"
+    app_url: str = "http://localhost:8000"
     database_url: str = "postgresql+psycopg://omiyo:omiyo@localhost:5432/omiyo"
-    secret_key: str = "omiyo-development-secret-change-me"
+    # Public by design. It contains the address of our Clerk app.
+    clerk_publishable_key: str | None = None
+    # Shared with the SvelteKit server only. It proves a request came from there.
+    internal_api_key: str | None = None
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
     db_pool_size: int = 5
     db_max_overflow: int = 10
@@ -23,8 +27,6 @@ class Settings(BaseSettings):
     max_request_body_bytes: int = 1_000_000
     security_headers_enabled: bool = True
     redis_url: str | None = None
-    auth_rate_limit_requests: int = 10
-    auth_rate_limit_window_seconds: int = 60
 
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -44,8 +46,10 @@ class Settings(BaseSettings):
     def validate_runtime_safety(self) -> "Settings":
         # Production must fail fast rather than boot with development secrets or debug mode.
         if self.app_env.lower() in {"production", "prod"}:
-            if self.secret_key == "omiyo-development-secret-change-me" or len(self.secret_key) < 32:
-                raise ValueError("SECRET_KEY must be a unique value of at least 32 characters in production.")
+            if not (self.clerk_publishable_key or "").startswith("pk_live_"):
+                raise ValueError("CLERK_PUBLISHABLE_KEY must be a live key in production.")
+            if len(self.internal_api_key or "") < 32:
+                raise ValueError("INTERNAL_API_KEY must be at least 32 characters in production.")
             if "*" in self.cors_origin_list:
                 raise ValueError("Wildcard CORS origins are not allowed in production.")
             if self.app_debug:

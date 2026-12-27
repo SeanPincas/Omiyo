@@ -1,14 +1,7 @@
 """Tests for the public API health endpoint."""
 
-from fastapi.testclient import TestClient
 
-from app.main import app
-
-
-client = TestClient(app)
-
-
-def test_health_check() -> None:
+def test_health_check(client) -> None:
     # Health is intentionally unauthenticated so containers can be probed safely.
     response = client.get("/api/v1/health")
 

@@ -37,6 +37,15 @@ The frontend never owns the expected answers or rating calculation.
 8. The backend calculates a temporary `E`–`S` rating, returns words to review,
    records lightweight review events, and deletes the Redis session.
 
+## Which answers count
+
+The rules are in `backend/app/services/game_answer_service.py`.
+
+- Capitals, extra spaces and full-width letters never matter.
+- **Meaning:** any one meaning from a list split by `,` `;` or `/` is enough. A
+  leading `a`, `an`, `the` or `to` is ignored. `hound` is correct for `a dog, hound`.
+- **Reading, romaji and category:** must match exactly.
+
 ## Security rules
 
 - Sessions are bound to the authenticated user.
@@ -65,5 +74,5 @@ that need another look.
 - The selected question count is limited to 1–20.
 - Redis is required for game integrity; the game does not fall back to a
   client-controlled or signed client-visible answer payload.
-- Tests cover public-answer privacy and rating logic; API tests should also
-  cover cross-user access, early completion, replay, and expiry.
+- Tests cover a full game, answer privacy, ratings, cross-user access, early
+  completion and replay. Expiry after 30 minutes is not tested yet.
