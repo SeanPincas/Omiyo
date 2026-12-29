@@ -93,12 +93,12 @@
 	.open {
 		position: absolute;
 		z-index: 15;
-		top: var(--space-5);
+		top: var(--top, var(--space-5));
 		left: 0;
 	}
 
-	/* The button in the middle needs the room */
-	@media (max-width: 359px) {
+	/* Phones: only the icon. Screen readers still get the word. */
+	@media (max-width: 767px) {
 		.open span {
 			position: absolute;
 			clip-path: inset(50%);

@@ -1,6 +1,7 @@
 <!-- All categories with how many words they have. The same modal adds and changes them. -->
 <script lang="ts">
 	import { AddIcon } from '#lib/components/ui/appIcons.ts';
+	import Button from '#lib/components/ui/Button.svelte';
 	import { categoryIcon } from '#lib/components/ui/categoryIcons.ts';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import type { Category } from '#lib/types/backend.ts';
@@ -24,9 +25,7 @@
 <section aria-labelledby="categories-title">
 	<div class="top">
 		<h2 id="categories-title">Categories</h2>
-		<button type="button" class="add" onclick={() => (editing = 'new')}>
-			<span><Icon icon={AddIcon} size={20} /></span>Add category
-		</button>
+		<Button small low icon={AddIcon} onclick={() => (editing = 'new')}>Add Category</Button>
 	</div>
 	<ul>
 		{#each categories as category (category.id)}
@@ -52,42 +51,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-	}
-
-	button {
-		border: 0;
-		border-radius: var(--radius);
-		background: none;
-		color: inherit;
-		font: inherit;
-		cursor: pointer;
-
-		&:focus-visible {
-			outline: 2px solid var(--color-sun-red);
-			outline-offset: 2px;
-		}
-	}
-
-	.add {
-		display: flex;
-		align-items: center;
-		gap: 7px;
-		padding: 0;
-		color: var(--color-sun-red);
-		font-weight: 600;
-
-		&:hover {
-			color: var(--color-sun-red-dark);
-		}
-
-		span {
-			display: grid;
-			place-items: center;
-			width: 30px;
-			height: 30px;
-			border: 1.5px dashed;
-			border-radius: 50%;
-		}
+		gap: var(--space-2);
 	}
 
 	/* The columns are as wide as their longest name, so all lines start neatly under each other */
@@ -108,9 +72,20 @@
 		width: 100%;
 		min-height: var(--category-row, calc(32 * var(--u, 1px)));
 		padding: 0;
+		border: 0;
+		border-radius: var(--radius);
+		background: none;
+		color: inherit;
+		font: inherit;
 		font-size: 15px;
 		line-height: 1.2;
 		text-align: left;
+		cursor: pointer;
+
+		&:focus-visible {
+			outline: 2px solid var(--color-sun-red);
+			outline-offset: 2px;
+		}
 
 		&:hover {
 			color: var(--color-sun-red-dark);

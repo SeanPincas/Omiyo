@@ -179,6 +179,25 @@ test('the practice on Home has its own amount', async ({ page }) => {
 		.toMatchObject([{ path: '/preferences', body: { questions_on_home: 'intense' } }]);
 });
 
+test('the plus in the category field adds a category and chooses it', async ({ page }) => {
+	const form = page.locator('form.glass');
+	await form.getByRole('button', { name: 'Add a category' }).click();
+	const modal = page.getByRole('dialog', { name: 'Add a category' });
+	await modal.getByRole('textbox', { name: 'Name' }).fill('Songs');
+	await modal.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(modal).toHaveCount(0);
+	await expect(form.getByRole('combobox', { name: 'Category' })).toContainText('Songs');
+});
+
+test('on a phone the button of the categories is only a plus', async ({ page }) => {
+	await page.setViewportSize({ width: 320, height: 640 });
+	const box = (await page
+		.getByRole('button', { name: 'Add Category', exact: true })
+		.boundingBox())!;
+	expect(box.width).toBeLessThanOrEqual(52);
+	expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+});
+
 test('one modal adds and changes a category', async ({ page }) => {
 	await page.getByRole('button', { name: 'Add category' }).click();
 	await page.getByRole('textbox', { name: 'Name' }).fill('Songs');
@@ -307,8 +326,10 @@ for (const [width, height] of [
 	[1920, 911]
 ]) {
 	test(`Home needs no scrolling at ${width} by ${height}`, async ({ page }) => {
+		await fetch(`${BACKEND}/test/all-categories`);
 		await page.setViewportSize({ width, height });
-		await expect(page.getByRole('heading', { name: 'Word of the day' })).toBeVisible();
+		await page.reload();
+		await expect(page.getByRole('button', { name: /^Edit Work/ })).toBeVisible();
 		expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(height);
 	});
 }
@@ -356,3 +377,27 @@ for (const [width, height] of [
 		await expect(sound).toBeHidden();
 	});
 }
+
+test('the categories open as wide as their field, and in the middle of a phone', async ({
+	page
+}) => {
+	const field = page.getByRole('combobox', { name: 'Category' });
+	const list = page.getByRole('listbox', { name: 'Category' });
+	const box = async (thing: typeof field) => (await thing.boundingBox())!;
+
+	await field.click();
+	const paper = await box(page.locator('.field-box', { has: field }));
+	expect(Math.abs((await box(list)).width - paper.width)).toBeLessThan(2);
+	await page.keyboard.press('Escape');
+
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.getByRole('button', { name: 'Add a word' }).click();
+	await field.click();
+	const { x, y, width, height } = await box(list);
+	expect(x + width / 2).toBeCloseTo(195, 0);
+	expect(y + height / 2).toBeCloseTo(422, 0);
+	// A tap beside it only closes the list
+	await page.mouse.click(195, 10);
+	await expect(list).toBeHidden();
+	await expect(page.getByRole('textbox', { name: 'Meaning' })).toBeVisible();
+});

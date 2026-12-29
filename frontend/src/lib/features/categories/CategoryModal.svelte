@@ -13,9 +13,11 @@
 		editing: Category | 'new' | undefined;
 		action: string;
 		onclose: () => void;
+		/** The new category is saved, and in the lists of the page */
+		onadded?: () => void;
 	}
 
-	let { editing, action, onclose }: Props = $props();
+	let { editing, action, onclose, onadded }: Props = $props();
 
 	const category = $derived(typeof editing === 'object' ? editing : undefined);
 	let saving = $state(false);
@@ -38,9 +40,11 @@
 			return async ({ result, update }) => {
 				saving = false;
 				if (result.type === 'success') {
-					toast.show(category ? 'Category changed' : 'Category added');
+					const isNew = !category;
+					toast.show(isNew ? 'Category added' : 'Category changed');
 					close();
 					await update({ reset: false });
+					if (isNew) onadded?.();
 				} else {
 					problem =
 						(result.type === 'failure' && (result.data?.message as string)) ||

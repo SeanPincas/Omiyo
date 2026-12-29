@@ -82,6 +82,7 @@
 							categories={data.categories}
 							savedWords={data.newest}
 							action="?/addWord"
+							categoryAction="?/saveCategory"
 							finder={tutorial.guiding ? tutorial.finder : undefined}
 							writing={tutorial.guiding ? tutorial.writing : undefined}
 							onstep={(next: AddWordStep) => (step = next)}
@@ -239,6 +240,15 @@
 			--u: 0.86px;
 		}
 
+		/* The mountains stay where they are, and the cards slide over them */
+		.hills {
+			position: fixed;
+			bottom: 0;
+			height: 52svh;
+			object-fit: cover;
+			object-position: 68% 100%;
+		}
+
 		.add {
 			--form-gap: 10px;
 			--form-padding: 14px;
@@ -253,12 +263,19 @@
 
 	/* A small phone, or one with the bars of its browser: the whole card still fits */
 	@media (max-width: 767px) and (max-height: 640px) {
+		.scene {
+			--top: 10px;
+
+			padding-top: var(--top);
+		}
+
 		.add {
 			--u: 0.7px;
 			--form-gap: 5px;
 			--form-padding: 8px;
-			--field-height: 40px;
-			--button-height: 40px;
+			--field-height: 36px;
+			--button-height: 36px;
+			--row-height: 40px;
 		}
 	}
 
@@ -366,7 +383,7 @@
 			--form-gap: 7px;
 			--form-padding: 10px;
 			--button-height: 44px;
-			--category-row: 23px;
+			--category-row: 22px;
 		}
 
 		.glass {

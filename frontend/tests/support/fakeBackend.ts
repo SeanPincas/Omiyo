@@ -31,7 +31,7 @@ let lastHeaders: Record<string, unknown> = {};
 let saved: { method: string; path: string; body: unknown }[] = [];
 
 const TODAY = '2026-12-27';
-const categories = [
+const firstCategories = [
 	{ id: 1, name: 'Daily Life', icon: 'sun' },
 	{ id: 2, name: 'Animals', icon: 'paw-print' }
 ];
@@ -53,12 +53,14 @@ const firstWords = [
 	word(1, null, 'すごい', 'amazing')
 ];
 let words = [...firstWords];
+let categories = [...firstCategories];
 let preferences: Record<string, unknown> = {};
 
 function startAgain() {
 	failWith = null;
 	saved = [];
 	words = [...firstWords];
+	categories = [...firstCategories];
 	preferences = {
 		words_on_home: 'steady',
 		words_of_the_day: 'steady',
@@ -105,6 +107,9 @@ function answerFor(method: string, path: string, url: URL, body: Record<string, 
 		const id = 9 + saved.length;
 		words = [{ id, created_at: `${TODAY}T09:00:00Z`, ...body } as never, ...words];
 	}
+	if (method === 'POST' && path === '/categories') {
+		categories = [...categories, { id: 9 + saved.length, ...body } as never];
+	}
 	const id = Number(/^\/entries\/(\d+)$/.exec(path)?.[1]);
 	if (method === 'PATCH' && id) words = words.map((w) => (w.id === id ? { ...w, ...body } : w));
 	if (method === 'DELETE' && id) words = words.filter((w) => w.id !== id);
@@ -149,6 +154,14 @@ createServer((request, response) => {
 		startAgain();
 		words = [];
 		preferences.tutorial_done = false;
+		return answer(200, {});
+	}
+	// As many as a real account starts with
+	if (url.pathname === '/test/all-categories') {
+		const names =
+			'Communication,Culture,Drinks,Environment,Family,Food,Home,Nature,School,Science,Technology,Transportation,Travel,Work';
+		const others = names.split(',').map((name, index) => ({ id: 3 + index, name, icon: 'tag' }));
+		categories = [...firstCategories, ...others];
 		return answer(200, {});
 	}
 	if (url.pathname === '/test/last-headers') return answer(200, lastHeaders);

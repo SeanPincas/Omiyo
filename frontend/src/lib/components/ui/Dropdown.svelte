@@ -1,9 +1,14 @@
-<!-- Picking one from a list that opens. For a few short choices, use Choices instead. -->
+<!--
+	Picking one from a list that opens under the field, or in the middle of the screen on a phone. For a
+	few short choices, use Choices instead. With `onadd` there is a red plus at the end of the field, to
+	make a choice that is not in the list yet.
+-->
 <script lang="ts">
-	import { OpenIcon } from './appIcons.ts';
+	import { AddIcon, OpenIcon } from './appIcons.ts';
 	import Field from './Field.svelte';
 	import Icon from './Icon.svelte';
 	import { jumpToLetter, keepInSight, moveInList } from './listKeys.ts';
+	import { placeList } from './placeList.ts';
 
 	interface Props {
 		label: string;
@@ -17,6 +22,9 @@
 		hint?: string;
 		error?: string;
 		disabled?: boolean;
+		onadd?: () => void;
+		/** What the plus does, for screen readers */
+		addLabel?: string;
 	}
 
 	let {
@@ -28,7 +36,9 @@
 		note,
 		hint,
 		error,
-		disabled = false
+		disabled = false,
+		onadd,
+		addLabel = 'Add'
 	}: Props = $props();
 
 	const id = $props.id();
@@ -87,29 +97,49 @@
 				onkeydown={press}
 				onblur={() => (open = false)}
 			>
-				{choices[chosen]?.text ?? placeholder}
+				<span class="dropdown-text">{choices[chosen]?.text ?? placeholder}</span>
 				<span class="open-arrow"><Icon icon={OpenIcon} /></span>
 			</button>
+			{#if onadd}
+				<button
+					type="button"
+					class="field-add"
+					aria-label={addLabel}
+					title={addLabel}
+					{disabled}
+					onclick={onadd}
+				>
+					<Icon icon={AddIcon} size={22} />
+				</button>
+			{/if}
 			{#if name}<input type="hidden" {name} {value} />{/if}
 			{#if open}
-				<ul class="menu" id="{id}-list" role="listbox" aria-label={label}>
-					{#each choices as choice, index (choice.value)}
-						<!-- The keyboard is handled by the button, which keeps the focus. -->
-						<!-- svelte-ignore a11y_click_events_have_key_events -->
-						<li
-							id="{id}-{index}"
-							class={['menu-option', index === active && 'active']}
-							role="option"
-							aria-selected={index === chosen}
-							onpointerdown={(event) => event.preventDefault()}
-							onpointermove={() => (active = index)}
-							onclick={() => pick(index)}
-							{@attach keepInSight(index === active)}
-						>
-							<span class="menu-mark"></span>{choice.text}
-						</li>
-					{/each}
-				</ul>
+				<!-- On phones a tap beside the list closes it, and never reaches what is behind it -->
+				<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+				<div
+					class="menu-sheet"
+					{@attach placeList}
+					onpointerdown={(event) => event.preventDefault()}
+					onclick={(event) => event.target === event.currentTarget && (open = false)}
+				>
+					<ul class="menu" id="{id}-list" role="listbox" aria-label={label}>
+						{#each choices as choice, index (choice.value)}
+							<!-- The keyboard is handled by the button, which keeps the focus. -->
+							<!-- svelte-ignore a11y_click_events_have_key_events -->
+							<li
+								id="{id}-{index}"
+								class={['menu-option', index === active && 'active']}
+								role="option"
+								aria-selected={index === chosen}
+								onpointermove={() => (active = index)}
+								onclick={() => pick(index)}
+								{@attach keepInSight(index === active)}
+							>
+								<span class="menu-mark"></span>{choice.text}
+							</li>
+						{/each}
+					</ul>
+				</div>
 			{/if}
 		</div>
 	{/snippet}

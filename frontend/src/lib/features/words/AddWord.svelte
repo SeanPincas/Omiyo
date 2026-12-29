@@ -4,7 +4,7 @@
 	newWord.ts.
 -->
 <script lang="ts">
-	import { onMount, untrack } from 'svelte';
+	import { onMount, tick, untrack } from 'svelte';
 	import { enhance } from '$app/forms';
 	import Button from '#lib/components/ui/Button.svelte';
 	import Dropdown from '#lib/components/ui/Dropdown.svelte';
@@ -12,6 +12,7 @@
 	import SquaresBox from '#lib/components/ui/SquaresBox.svelte';
 	import TextField from '#lib/components/ui/TextField.svelte';
 	import { toast } from '#lib/components/ui/toast.svelte.ts';
+	import CategoryModal from '#lib/features/categories/CategoryModal.svelte';
 	import { toKatakana } from '#lib/japanese/kana.ts';
 	import { hasKanji } from '#lib/japanese/scripts.ts';
 	import { kanaLabels } from '#lib/japanese/practiceSquares.ts';
@@ -37,6 +38,8 @@
 		savedWords: Word[];
 		/** The address of the form action. */
 		action: string;
+		/** The one that saves a new category */
+		categoryAction: string;
 		/** Where the kanji choices come from. The tutorial has its own. */
 		finder?: WordFinder;
 		/** The writing to start with. Without it, the last one they used. */
@@ -45,7 +48,15 @@
 		onstep?: (step: AddWordStep) => void;
 	}
 
-	let { categories, savedWords, action, finder = dictionary, writing, onstep }: Props = $props();
+	let {
+		categories,
+		savedWords,
+		action,
+		categoryAction,
+		finder = dictionary,
+		writing,
+		onstep
+	}: Props = $props();
 
 	const id = $props.id();
 
@@ -54,6 +65,7 @@
 	);
 	const form = $derived(word.writing as Writing);
 	let category = $state<string>();
+	let addsCategory = $state(false);
 	let example = $state.raw(new ExamplePair(translateHere));
 	let notes = $state('');
 	let problems = $state.raw<WordProblems>({});
@@ -120,6 +132,13 @@
 	/** Enter would send the word before its kanji have been found. */
 	function waitForKanji(event: KeyboardEvent) {
 		if (event.key === 'Enter' && word.looking) event.preventDefault();
+	}
+
+	/** The category they just added is the one they want for this word. The newest has the highest ID. */
+	async function chooseAdded() {
+		await tick();
+		category = String(Math.max(...categories.map(({ id }) => id)));
+		problems = { ...problems, category: undefined };
 	}
 
 	function startAgain() {
@@ -241,6 +260,8 @@
 			name="category"
 			choices={categories.map(({ id, name }) => ({ value: String(id), text: name }))}
 			error={problems.category}
+			addLabel="Add a category"
+			onadd={() => (addsCategory = true)}
 			bind:value={category}
 		/>
 	</div>
@@ -252,6 +273,14 @@
 		</div>
 	</div>
 </form>
+
+<!-- Outside the form, because it has its own -->
+<CategoryModal
+	editing={addsCategory ? 'new' : undefined}
+	action={categoryAction}
+	onclose={() => (addsCategory = false)}
+	onadded={chooseAdded}
+/>
 
 <style>
 	/* --u is set by the page around it, and makes the form follow the window. */
@@ -279,28 +308,24 @@
 		line-height: 1.12;
 	}
 
-	/* The button above the card says it already, and the card has to fit the screen */
+	/* Phones: the title in the middle, in the row of the X, and the three writings below it */
 	@media (max-width: 767px) {
-		h1 {
-			position: absolute;
-			clip-path: inset(50%);
-		}
-
 		.top {
 			justify-content: center;
+			row-gap: var(--form-gap, 8px);
 		}
-	}
 
-	/* Beside the X in the corner */
-	@media (max-width: 359px) {
-		.top {
-			justify-content: start;
+		h1 {
+			width: 100%;
+			padding: 0;
+			text-align: center;
 		}
 	}
 
 	@media (min-width: 768px) and (max-width: 1023px) {
+		/* Beside the Stats tab in front of the card, and the X */
 		.top {
-			padding-right: 36px;
+			padding-inline: 32px 36px;
 		}
 	}
 
@@ -340,14 +365,14 @@
 
 	.pair {
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); /* The category has two buttons more */
 		gap: var(--space-3);
 
 		@media (min-width: 768px) {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
 			gap: var(--space-4);
 		}
 
-		/* Half a phone is too narrow for the longest category */
 		@media (max-width: 767px) {
 			:global(.field-box) {
 				gap: 4px;
@@ -355,16 +380,8 @@
 			}
 
 			:global(.dropdown-button) {
-				min-width: 0;
-				overflow: hidden;
+				gap: 4px;
 				font-size: 16px;
-				text-overflow: ellipsis;
-				white-space: nowrap;
-			}
-
-			:global(.menu) {
-				left: auto;
-				width: 216px;
 			}
 		}
 	}

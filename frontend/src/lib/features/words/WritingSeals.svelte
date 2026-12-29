@@ -46,16 +46,6 @@
 		cursor: pointer;
 	}
 
-	@media (max-width: 359px) {
-		fieldset {
-			gap: 4px;
-		}
-
-		label {
-			min-width: 66px;
-		}
-	}
-
 	/* A low window: the name beside its seal */
 	@media (min-width: 1400px) and (max-height: 740px) {
 		label {

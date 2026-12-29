@@ -84,7 +84,9 @@
 					{/if}
 				</button>
 			{/each}
-			{#each { length: empty }, place (place)}<span class="empty"></span>{/each}
+			{#each { length: empty }, place (place)}
+				<span class="empty" style:--at={shown.length + place}></span>
+			{/each}
 		</div>
 	{/key}
 	<button
@@ -255,13 +257,21 @@
 		}
 	}
 
+	/* One quiet view runs behind all boxes. Each empty one is a window to its own part, --at. */
 	.empty {
+		--windows: 5;
+		--gap: 10px;
+
 		min-height: calc(46 * var(--u, 1px) + 50px);
 		border: 1px solid var(--color-line);
-		opacity: 0.7;
+		background: url('./artwork/quiet-mountains.webp') calc(var(--at) * 100% / (var(--windows) - 1))
+			34% / calc(var(--windows) * 100% + (var(--windows) - 1) * var(--gap)) auto no-repeat;
 
-		/* On phones one row of them is enough */
+		/* On phones three are in sight */
 		@media (max-width: 767px) {
+			--windows: 3;
+			--gap: 8px;
+
 			&:nth-child(n + 4) {
 				display: none;
 			}

@@ -1,6 +1,6 @@
 <!--
 	On phones and tablets the add-word card is folded away behind a button in the middle, and slides
-	down in its place. An X in its corner folds it away again. On wider screens there is no button, and the card is always open.
+	down in its place, under the Stats tab. An X in its corner folds it away again. On wider screens there is no button, and the card is always open.
 -->
 <script lang="ts">
 	import { tick, type Snippet } from 'svelte';
@@ -29,13 +29,9 @@
 	}
 </script>
 
-{#if !always}
+{#if !always && !open}
 	<div class="row" bind:this={row}>
-		{#if open}
-			<span class="title" aria-hidden="true">Add a word</span>
-		{:else}
-			<Button onclick={() => void fold(true)}>Add a word</Button>
-		{/if}
+		<Button onclick={() => void fold(true)}>Add a word</Button>
 	</div>
 {/if}
 <div class={['fold', { open: open || always, always }]}>
@@ -61,16 +57,6 @@
 		place-content: center;
 	}
 
-	/* On phones the card has no room for its title */
-	.title {
-		font-size: 24px;
-		font-weight: 500;
-
-		@media (min-width: 768px) {
-			display: none;
-		}
-	}
-
 	.fold,
 	.card {
 		display: grid;
@@ -87,13 +73,13 @@
 
 	@media (max-width: 1023px) {
 		.row {
-			min-height: 48px;
+			min-height: var(--row-height, 48px); /* Of the Stats tab beside it */
 		}
 
 		.close {
 			position: absolute;
 			z-index: 1;
-			top: calc(var(--space-3) + 4px);
+			top: 4px;
 			right: 4px;
 			display: grid;
 			place-items: center;
@@ -124,7 +110,7 @@
 				visibility 250ms;
 		}
 
-		/* It hangs at its lower edge, so it comes down from behind the row above */
+		/* It hangs at its lower edge, so it comes down from the top */
 		.card {
 			position: relative;
 			align-content: end;
@@ -139,7 +125,6 @@
 
 			/* Open, the shadow and the list of categories may go over the edge */
 			.card {
-				padding-top: var(--space-3);
 				clip-path: inset(0 -40px -600px);
 				transition: clip-path 0s 400ms;
 			}

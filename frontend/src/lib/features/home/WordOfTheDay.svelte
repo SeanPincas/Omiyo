@@ -110,16 +110,20 @@
 		margin-top: 4px; /* Under the rod of the scroll */
 	}
 
-	/* Phones and tablets: a smaller scroll */
+	/* Phones and tablets: a wide scroll, but the word beside it keeps more than half of the card */
 	@media (max-width: 1023px) {
 		section {
-			--scroll: 104px;
+			--scroll: min(152px, 46cqi);
 			--between: 16px;
+
+			/* The scroll and the word are only as wide as they need, and stand in the middle together */
+			grid-template-columns: min(152px, 46%) minmax(0, max-content); /* First as --scroll */
+			justify-content: center;
 		}
 
 		.character {
-			height: 128px;
-			font-size: min(70px, 78px / var(--letters));
+			height: 146px;
+			font-size: min(var(--scroll) * 0.66, var(--scroll) * 0.72 / var(--letters));
 		}
 	}
 

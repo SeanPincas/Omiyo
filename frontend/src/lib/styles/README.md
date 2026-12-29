@@ -77,16 +77,16 @@ Use the parts in `components/ui/`. Never write a `<button>` with its own look in
 They look like Japanese writing practice paper. Every one has a `label`, and can have a
 `hint` and an `error`. An error takes the place of the hint.
 
-| Part                | Use it for                                                         |
-| ------------------- | ------------------------------------------------------------------ |
-| `TextField`         | One line. `type="search"` for a search box                         |
-| `LongTextField`     | Notes and sentences. Grows as you write                            |
-| `Dropdown`          | Picking one from a longer list. For a few short ones use `Choices` |
-| `Checkbox`          | A small extra to tick, such as "Don't show again"                  |
-| `Switch`            | On or off, when it works right away                                |
-| `WordWritingFields` | A Japanese word: the sound box and the kanji box                   |
-| `Field`             | Only to build a new kind of field                                  |
-| `SquaresBox`        | Only to build a new box with practice squares                      |
+| Part                | Use it for                                                                                        |
+| ------------------- | ------------------------------------------------------------------------------------------------- |
+| `TextField`         | One line. `type="search"` for a search box                                                        |
+| `LongTextField`     | Notes and sentences. Grows as you write                                                           |
+| `Dropdown`          | Picking one from a longer list. For a few short ones use `Choices`. `onadd` puts a red plus in it |
+| `Checkbox`          | A small extra to tick, such as "Don't show again"                                                 |
+| `Switch`            | On or off, when it works right away                                                               |
+| `WordWritingFields` | A Japanese word: the sound box and the kanji box                                                  |
+| `Field`             | Only to build a new kind of field                                                                 |
+| `SquaresBox`        | Only to build a new box with practice squares                                                     |
 
 - An error says what to do: "Write a meaning before saving."
 - `WordWritingFields` is in `features/words/`. Its rules are in `wordWriting.svelte.ts`,

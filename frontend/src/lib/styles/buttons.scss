@@ -112,6 +112,28 @@ $label-edge: 14px;
 	}
 }
 
+// Beside a title, where a mouse is used. Its text is taller than its line, so the border can stay.
+.button-low {
+	white-space: nowrap;
+
+	@media (min-width: 1024px) {
+		min-height: 32px;
+		line-height: 4px;
+
+		> * {
+			margin-block: -8px;
+		}
+	}
+
+	// Phones: only the icon. The text stays for screen readers.
+	@media (max-width: 767px) {
+		gap: 0;
+		min-width: 44px;
+		padding-inline: 0;
+		font-size: 0;
+	}
+}
+
 // Another way forward, or a way back
 .button-secondary {
 	padding: 0 14px;

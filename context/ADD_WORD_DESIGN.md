@@ -28,3 +28,18 @@ sentences are typed by hand. It can be wrong, and the dialog says so.
 `features/words/`: `AddWord.svelte` (the form), `WritingSeals.svelte`, `KanjiChoices.svelte`,
 `WordExtras.svelte`, `wordWriting.svelte.ts` (what typing and picking do), `examplePair.svelte.ts`,
 `dictionaryFinder.ts` (asks `/dictionary`, which asks the backend). Tests: `tests/home.e2e.ts`.
+
+## Empty boxes (Sean, 2026-12-30)
+
+Boxes without a word are windows to one quiet ink painting, in the style of the landing page but calmer:
+one dark mountain, two pale ones, two slopes in front, seven pines, a red sun and three clouds. Each box
+shows its own part, five on wide screens and three on phones. The picture is
+`words/artwork/quiet-mountains.webp`. The sun and the clouds stand clear of the gaps between the boxes.
+A flat, drawn version was too simple for Sean.
+
+## Adding a category from the form
+
+- The Category field ends with a red plus. The arrow sits just left of it.
+- The plus opens the same "Add a category" window as the Categories card.
+- After saving, the new category is chosen for the word right away. What was typed stays.
+- The Categories card uses the shared red button, "+ Add Category". On laptops it is lower, so Home still fits without scrolling with 16 categories. On phones it is only the plus.

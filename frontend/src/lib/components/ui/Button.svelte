@@ -14,6 +14,8 @@
 		large?: boolean;
 		/** For tight places, such as the bar at the top of a page */
 		small?: boolean;
+		/** For beside a title: lower on laptops, and only its icon on phones. */
+		low?: boolean;
 		icon?: AppIcon;
 		/** Makes it a link. Pass a resolved address, such as resolve('/(public)/signin'). */
 		href?: string;
@@ -29,6 +31,7 @@
 		kind = 'main',
 		large = false,
 		small = false,
+		low = false,
 		icon,
 		href,
 		type = 'button',
@@ -41,7 +44,8 @@
 		'button',
 		`button-${kind}`,
 		large && 'button-large',
-		small && 'button-small'
+		small && 'button-small',
+		low && 'button-low'
 	]);
 
 	// Not `disabled` while saving: that would drop the keyboard's place on the page.
