@@ -11,16 +11,16 @@ test('a visitor is sent to the sign-in page, and the page is remembered', async 
 	baseURL
 }) => {
 	await beVisitor(context, baseURL!);
-	await page.goto('/words?page=2');
+	await page.goto('/words?sort=oldest');
 
-	await expect(page).toHaveURL(`/signin?next=${encodeURIComponent('/words?page=2')}`);
+	await expect(page).toHaveURL(`/signin?next=${encodeURIComponent('/words?sort=oldest')}`);
 	await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible();
 	await expect(page.getByText('Log in to continue.')).toBeVisible();
 
 	// After signing in, the login page leads back to where they wanted to go.
 	await signIn(context, baseURL!, 'user_test');
 	await page.reload();
-	await expect(page).toHaveURL('/words?page=2');
+	await expect(page).toHaveURL('/words?sort=oldest');
 });
 
 test('logging in and creating an account share one page', async ({ page, context, baseURL }) => {
@@ -28,6 +28,8 @@ test('logging in and creating an account share one page', async ({ page, context
 	await page.goto('/signin?next=%2Fwords');
 	const tabs = page.getByRole('navigation', { name: 'Log in or register' });
 	await expect(tabs.getByRole('link', { name: 'Log in' })).toHaveAttribute('aria-current', 'page');
+
+	await expect(page.locator('.hanging.rolled')).toHaveCount(0); // It opened
 
 	// Only the form changes: the painting is not made again, and glides down to the lake
 	const painting = await page.locator('.tall-picture').elementHandle();
@@ -37,6 +39,11 @@ test('logging in and creating an account share one page', async ({ page, context
 	await expect(page.locator('.hanging.rolled')).toHaveCount(1);
 	await expect(page.getByRole('heading', { name: 'Start your journal' })).toBeVisible();
 	await expect(page.locator('.hanging.rolled')).toHaveCount(0);
+	// It only opens when the painting has settled
+	const moving = await page
+		.locator('.tall-picture')
+		.evaluate((picture) => picture.getAnimations().length);
+	expect(moving).toBe(0);
 	await expect(page.getByText('Your journal begins with one word.')).toBeInViewport();
 	expect(await painting.evaluate((element) => element.isConnected)).toBe(true);
 	await expect(page.locator('.lower')).toBeInViewport();
@@ -45,6 +52,43 @@ test('logging in and creating an account share one page', async ({ page, context
 	await tabs.getByRole('link', { name: 'Log in' }).click();
 	await expect(page).toHaveURL('/signin?next=%2Fwords');
 	await expect(page.locator('.upper')).toBeInViewport();
+});
+
+for (const [address, title] of [
+	['/signin', 'Log in to your journal'],
+	['/signin?register', 'Start your journal']
+]) {
+	test(`the scroll at ${address} is closed first, then opens`, async ({
+		page,
+		context,
+		baseURL
+	}) => {
+		await beVisitor(context, baseURL!);
+		// Closed in the page the server sends, so it never flashes open
+		const html = await (await context.request.get(address)).text();
+		expect(html).toMatch(/class="hanging[^"]* rolled/);
+		await page.goto(address);
+		await expect(page.locator('.hanging.rolled')).toHaveCount(0);
+		await expect(page.getByRole('heading', { name: title })).toBeVisible();
+	});
+}
+
+test('the name ripples into Japanese and back, and nothing below it moves', async ({
+	page,
+	context,
+	baseURL
+}) => {
+	await beVisitor(context, baseURL!);
+	await page.setViewportSize({ width: 1536, height: 695 });
+	await page.goto('/signin?register');
+	const words = page.locator('.lower .words');
+	const below = await words.locator('.subtitle').boundingBox();
+	const japanese = words.locator('.other');
+	// While it ripples, every strip has its own copy
+	await expect(japanese).toHaveCount(1, { timeout: 12_000 });
+	await expect(japanese).toHaveText('お美代 おみよ — omiyo');
+	expect(await words.locator('.subtitle').boundingBox()).toEqual(below);
+	await expect(japanese).toHaveCount(0, { timeout: 12_000 });
 });
 
 for (const [button, title] of [

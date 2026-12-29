@@ -711,6 +711,11 @@ export interface components {
 			 * @default 10
 			 */
 			weekly_goal: number;
+			/**
+			 * Tutorial Done
+			 * @default false
+			 */
+			tutorial_done: boolean;
 			/** Time Zone */
 			time_zone?: string | null;
 		};
@@ -729,6 +734,8 @@ export interface components {
 			words_view?: ('list' | 'grid') | null;
 			/** Weekly Goal */
 			weekly_goal?: number | null;
+			/** Tutorial Done */
+			tutorial_done?: boolean | null;
 			/** Time Zone */
 			time_zone?: string | null;
 		};

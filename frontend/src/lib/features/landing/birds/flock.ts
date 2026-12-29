@@ -7,6 +7,8 @@ export type Flock = {
 	birds: Bird[];
 	/** Any number. Two flocks with their own number never fly alike. */
 	seed: number;
+	/** Below 1 is slower, for large birds */
+	pace?: number;
 };
 
 /** The hero's birds are measured from the middle of the sun. This many units are its whole picture. */
@@ -67,6 +69,18 @@ export const rightOfTheWords: Flock = {
 	seed: 50
 };
 
+/** Three cranes over the lake, where the steps are explained */
+export const cranesOverTheLake: Flock = {
+	area: { left: 0, top: 0, width: 590, height: 220 },
+	birds: [
+		{ x: 134, y: 100, size: 42, tilt: -0.1 },
+		{ x: 300, y: 118, size: 54, tilt: -0.14 },
+		{ x: 452, y: 102, size: 46, tilt: 0.08 }
+	],
+	seed: 70,
+	pace: 0.8
+};
+
 /** No bird ever goes further than this from its own place. */
 export const FARTHEST = 80;
 
@@ -74,6 +88,8 @@ export type Pose = Bird & {
 	/** How high the middle of the wing is, and its tip, which follows a moment later. -1 to 1. */
 	wing: number;
 	tip: number;
+	/** Where it is on its ring, as an angle. It flies along the ring. */
+	turn: number;
 };
 
 const FULL_TURN = Math.PI * 2;
@@ -130,7 +146,8 @@ export function wingsOf(bird: number, seconds: number) {
 }
 
 /** Where one bird is and what its wings do at a moment. */
-export function poseOf({ birds, seed }: Flock, index: number, seconds: number): Pose {
+export function poseOf({ birds, seed, pace = 1 }: Flock, index: number, time: number): Pose {
+	const seconds = time * pace;
 	const { x, y, size, tilt } = birds[index];
 	const bird = seed + index;
 	const pick = (question: number) => chance(bird, question);
@@ -152,11 +169,12 @@ export function poseOf({ birds, seed }: Flock, index: number, seconds: number): 
 		// Leans into the turn
 		tilt: tilt * 0.4 + Math.cos(angle) * 0.2 + wander(seconds, pick(11) + 3) * 0.14,
 		wing,
-		tip
+		tip,
+		turn: angle
 	};
 }
 
-type Pen = Pick<
+export type Pen = Pick<
 	CanvasRenderingContext2D,
 	'save' | 'restore' | 'translate' | 'rotate' | 'beginPath' | 'moveTo' | 'bezierCurveTo' | 'fill'
 >;

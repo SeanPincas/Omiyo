@@ -36,6 +36,7 @@ class PreferencesUpdate(BaseModel):
     words_per_practice: Amount | None = None
     words_view: WordsView | None = None
     weekly_goal: WeeklyGoal | None = None
+    tutorial_done: bool | None = None
     time_zone: TimeZone | None = None
 
     _reject_null = field_validator("*", mode="before")(reject_null)
@@ -51,4 +52,5 @@ class PreferencesResponse(BaseModel):
     words_per_practice: Amount = DEFAULT_AMOUNT
     words_view: WordsView = DEFAULT_WORDS_VIEW
     weekly_goal: int = DEFAULT_WEEKLY_GOAL
+    tutorial_done: bool = False
     time_zone: str | None = None

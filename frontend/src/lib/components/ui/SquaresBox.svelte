@@ -100,7 +100,7 @@
 		<div style:translate="{-scrolled}px">
 			{#each labels as label, index (index)}
 				<span style:width="{label.squares * SQUARE}px">
-					{#if label.kana}<span lang="ja">{label.kana}</span>{/if}
+					{#if label.kana}<span class="kana" lang="ja">{label.kana}</span>{/if}
 					{#if label.romaji}<span>{label.romaji}</span>{/if}
 				</span>
 			{/each}
@@ -108,7 +108,7 @@
 	</div>
 {:else}
 	<div class="sounds sounds-line">
-		<span lang="ja">{labels.map((label) => label.kana).join('')}</span>
+		<span class="kana" lang="ja">{labels.map((label) => label.kana).join('')}</span>
 		<span>{labels.map((label) => label.romaji).join('')}</span>
 	</div>
 {/if}

@@ -1,6 +1,8 @@
 <!-- One word on the hanging scroll. It changes by itself. The times are in wordOfTheDay.ts. -->
 <script lang="ts">
+	import Japanese from '#lib/components/ui/Japanese.svelte';
 	import HangingScroll from '#lib/components/ui/HangingScroll.svelte';
+	import { hasKanji } from '#lib/japanese/scripts.ts';
 	import { splitSounds } from '#lib/japanese/kana.ts';
 	import { wordOfTheDay } from './wordOfTheDay.ts';
 
@@ -19,12 +21,14 @@
 <section aria-labelledby="day-title">
 	<div class="scroll" lang="ja">
 		<HangingScroll>
-			<p class="character" style:--letters={word.written.length}>{word.written}</p>
+			<p class="character" style:--letters={word.written.length}>
+				<Japanese text={word.written} />
+			</p>
 		</HangingScroll>
 	</div>
 	<div class="about">
 		<h2 id="day-title">Word of the day</h2>
-		<div class="reading">
+		<div class={['reading', !hasKanji(word.written) && 'no-kanji']}>
 			<p class="kana" lang="ja">{word.kana}</p>
 			<p class="sound">
 				{splitSounds(word.kana)
@@ -46,6 +50,10 @@
 </section>
 
 <style>
+	section {
+		container-type: inline-size;
+	}
+
 	section {
 		display: grid;
 		grid-template-columns: calc(150 * var(--u, 1px)) minmax(0, 1fr);
@@ -77,7 +85,6 @@
 	}
 
 	.sound {
-		color: var(--color-sun-red);
 		font-size: calc(18 * var(--u, 1px));
 		line-height: 1.4;
 	}
@@ -111,16 +118,18 @@
 		}
 
 		.scroll {
-			width: calc(124 * var(--u, 1px));
+			width: calc(112 * var(--u, 1px));
 		}
 
 		.character {
-			height: calc(102 * var(--u, 1px));
-			font-size: min(calc(80 * var(--u, 1px)), calc(94 * var(--u, 1px)) / var(--letters));
+			height: calc(88 * var(--u, 1px));
+			font-size: min(calc(72 * var(--u, 1px)), calc(84 * var(--u, 1px)) / var(--letters));
 		}
 
 		h2 {
 			order: -1;
+			font-size: min(calc(21 * var(--u, 1px)), 12.4cqi);
+			white-space: nowrap;
 		}
 
 		.kana {
@@ -136,7 +145,15 @@
 		}
 
 		.meaning {
-			font-size: calc(22 * var(--u, 1px));
+			font-size: calc(21 * var(--u, 1px));
+		}
+
+		.next {
+			flex-wrap: wrap;
+			justify-content: center;
+			gap: 2px 6px;
+			font-size: 15px;
+			letter-spacing: -0.01em;
 		}
 	}
 
@@ -146,13 +163,25 @@
 	}
 
 	i {
-		width: 9px;
-		height: 9px;
+		width: 8px;
+		height: 8px;
 		border-radius: 50%;
 		background-color: var(--color-tile-line);
 
 		&.now {
 			background-color: var(--color-sun-red);
+		}
+	}
+
+	/* The narrowest column */
+	@container (max-width: 160px) {
+		.scroll {
+			width: calc(100 * var(--u, 1px));
+		}
+
+		.character {
+			height: calc(74 * var(--u, 1px));
+			font-size: min(calc(62 * var(--u, 1px)), calc(74 * var(--u, 1px)) / var(--letters));
 		}
 	}
 </style>

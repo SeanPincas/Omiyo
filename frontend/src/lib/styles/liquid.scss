@@ -2,6 +2,7 @@
 // visible where the light is. Use it on the layer that holds the waves.
 
 @mixin liquid-light($size: 100%) {
+	will-change: transform; // A layer of its own, so the words around it are not drawn again
 	mask: url('../assets/buttons/liquid-light.svg') center / #{$size} 100% no-repeat;
 
 	// A picture cannot be paused, so people who want less motion get still waves instead.

@@ -36,7 +36,7 @@ export const sampleEntries: SampleEntry[] = [
 		meaning: 'rain',
 		hiragana: 'あめ',
 		romaji: 'ame',
-		category: 'Nature & Environment',
+		category: 'Nature',
 		categoryIcon: 'leaf',
 		example: [
 			[{ text: '今日', kana: 'きょう' }],
@@ -51,7 +51,7 @@ export const sampleEntries: SampleEntry[] = [
 		meaning: 'station',
 		hiragana: 'えき',
 		romaji: 'eki',
-		category: 'Travel & Transportation',
+		category: 'Transportation',
 		categoryIcon: 'train-front',
 		example: [
 			[{ text: '駅', kana: 'えき' }],
@@ -67,8 +67,8 @@ export const sampleEntries: SampleEntry[] = [
 		meaning: 'water',
 		hiragana: 'みず',
 		romaji: 'mizu',
-		category: 'Food & Drinks',
-		categoryIcon: 'utensils',
+		category: 'Drinks',
+		categoryIcon: 'cup-soda',
 		example: [
 			[{ text: '水', kana: 'みず' }],
 			[{ text: 'を', kana: 'お' }],
@@ -81,7 +81,7 @@ export const sampleEntries: SampleEntry[] = [
 		meaning: 'book',
 		hiragana: 'ほん',
 		romaji: 'hon',
-		category: 'School & Work',
+		category: 'School',
 		categoryIcon: 'graduation-cap',
 		example: [
 			[{ text: 'これ' }],
@@ -98,7 +98,7 @@ export const sampleEntries: SampleEntry[] = [
 		meaning: 'house, home',
 		hiragana: 'いえ',
 		romaji: 'ie',
-		category: 'Home & Family',
+		category: 'Home',
 		categoryIcon: 'house',
 		example: [
 			[{ text: '家', kana: 'いえ' }],
@@ -120,12 +120,18 @@ export function searchEntries(search: string): SampleEntry[] {
 export const categories = [
 	{ name: 'Daily Life', word: '朝', reading: 'あさ', icon: 'sun' },
 	{ name: 'Communication', word: '言葉', reading: 'ことば', icon: 'message-circle' },
-	{ name: 'Food & Drinks', word: '水', reading: 'みず', icon: 'utensils' },
+	{ name: 'Food', word: '米', reading: 'こめ', icon: 'utensils' },
+	{ name: 'Drinks', word: '水', reading: 'みず', icon: 'cup-soda' },
 	{ name: 'Animals', word: '犬', reading: 'いぬ', icon: 'paw-print' },
-	{ name: 'Nature & Environment', word: '雨', reading: 'あめ', icon: 'leaf' },
-	{ name: 'Travel & Transportation', word: '駅', reading: 'えき', icon: 'train-front' },
-	{ name: 'Home & Family', word: '家', reading: 'いえ', icon: 'house' },
-	{ name: 'School & Work', word: '本', reading: 'ほん', icon: 'graduation-cap' },
+	{ name: 'Nature', word: '森', reading: 'もり', icon: 'leaf' },
+	{ name: 'Environment', word: '地球', reading: 'ちきゅう', icon: 'earth' },
+	{ name: 'Travel', word: '旅', reading: 'たび', icon: 'plane' },
+	{ name: 'Transportation', word: '駅', reading: 'えき', icon: 'train-front' },
+	{ name: 'Home', word: '家', reading: 'いえ', icon: 'house' },
+	{ name: 'Family', word: '母', reading: 'はは', icon: 'users' },
+	{ name: 'School', word: '本', reading: 'ほん', icon: 'graduation-cap' },
+	{ name: 'Work', word: '仕事', reading: 'しごと', icon: 'briefcase' },
 	{ name: 'Culture', word: '祭り', reading: 'まつり', icon: 'drama' },
-	{ name: 'Science & Technology', word: '星', reading: 'ほし', icon: 'telescope' }
+	{ name: 'Science', word: '星', reading: 'ほし', icon: 'telescope' },
+	{ name: 'Technology', word: '電話', reading: 'でんわ', icon: 'laptop' }
 ];

@@ -1,23 +1,35 @@
-<!-- The add-word form: type the sound, pick the kanji, and add what helps you remember it.
-	What the writing does is in wordWriting.svelte.ts, and what is sent in newWord.ts. -->
+<!--
+	The add-word form, on frosted glass: choose the writing, type the sound, pick the word, and add what
+	helps you remember it. What the writing does is in wordWriting.svelte.ts, and what is sent in
+	newWord.ts.
+-->
 <script lang="ts">
+	import { onMount, untrack } from 'svelte';
 	import { enhance } from '$app/forms';
 	import Button from '#lib/components/ui/Button.svelte';
-	import Choices from '#lib/components/ui/Choices.svelte';
 	import Dropdown from '#lib/components/ui/Dropdown.svelte';
 	import Field from '#lib/components/ui/Field.svelte';
 	import SquaresBox from '#lib/components/ui/SquaresBox.svelte';
 	import TextField from '#lib/components/ui/TextField.svelte';
 	import { toast } from '#lib/components/ui/toast.svelte.ts';
+	import { toKatakana } from '#lib/japanese/kana.ts';
+	import { hasKanji } from '#lib/japanese/scripts.ts';
 	import { kanaLabels } from '#lib/japanese/practiceSquares.ts';
 	import type { Category, Word } from '#lib/types/backend.ts';
-	import { FIRST_WORD } from '#lib/features/landing/firstWord.ts';
-	import ExampleFields from './ExampleFields.svelte';
+	import { nextStep, type AddWordStep } from './addWordStep.ts';
+	import type { WordFinder } from './wordFinder.ts';
+	import { takeWord } from './waitingWord.ts';
+	import { dictionary } from './dictionaryFinder.ts';
+	import { ExamplePair } from './examplePair.svelte.ts';
 	import KanjiChoices from './KanjiChoices.svelte';
 	import { readNewWord, type WordProblems } from './newWord.ts';
-	import { knownWords } from './sampleWords.ts';
-	import { kanaOf } from './wordText.ts';
+	import { translateHere } from './translator.ts';
+	import WordExtras from './WordExtras.svelte';
+	import type { KnownWord } from './wordFinder.ts';
+	import { kanaOf, writingOf } from './wordText.ts';
 	import { WordWriting } from './wordWriting.svelte.ts';
+	import { keepWriting, lastWriting, type Writing } from './writing.ts';
+	import WritingSeals from './WritingSeals.svelte';
 
 	interface Props {
 		categories: Category[];
@@ -25,33 +37,73 @@
 		savedWords: Word[];
 		/** The address of the form action. */
 		action: string;
+		/** Where the kanji choices come from. The tutorial has its own. */
+		finder?: WordFinder;
+		/** The writing to start with. Without it, the last one they used. */
+		writing?: Writing;
+		/** Tells what the user can do next, for the tutorial. */
+		onstep?: (step: AddWordStep) => void;
 	}
 
-	let { categories, savedWords, action }: Props = $props();
+	let { categories, savedWords, action, finder = dictionary, writing, onstep }: Props = $props();
 
 	const id = $props.id();
 
-	let word = $state.raw(new WordWriting(knownWords));
+	let word = $state.raw(
+		new WordWriting(...untrack(() => [finder, writing ?? 'hiragana'] as const))
+	);
+	const form = $derived(word.writing as Writing);
 	let category = $state<string>();
-	let extra = $state('example');
-	let example = $state({ japanese: '', english: '' });
+	let example = $state.raw(new ExamplePair(translateHere));
 	let notes = $state('');
 	let problems = $state.raw<WordProblems>({});
 	let saving = $state(false);
 	/** They typed the kanji themselves, so the field for it stays. */
 	let byHand = $state(false);
 
-	const typesKanji = $derived(byHand || word.result === 'not found' || word.result === 'failed');
+	const typesKanji = $derived(
+		form === 'kanji' && (byHand || word.result === 'not found' || word.result === 'failed')
+	);
+	/** The other kana, to compare while they look for a kanji */
+	const inKatakana = $derived.by(() => {
+		const katakana = toKatakana(word.kana);
+		return form === 'kanji' && katakana !== word.kana && !/[a-z]/i.test(katakana) && katakana;
+	});
 	const soundsOfWords = $derived([
 		{ written: word.kanji, kana: word.kana },
 		...savedWords.map((saved) => ({ written: saved.kanji ?? '', kana: kanaOf(saved) }))
 	]);
 
-	$effect(() => {
-		const first = sessionStorage.getItem(FIRST_WORD);
-		sessionStorage.removeItem(FIRST_WORD);
-		if (first) word.typeKana(first);
+	$effect(() =>
+		onstep?.(
+			nextStep({
+				sound: word.kana,
+				hasChoices: word.suggestions.length > 0,
+				picked: !!word.choice,
+				meaning: word.meaning,
+				category
+			})
+		)
+	);
+
+	onMount(() => {
+		if (!writing) word.writeIn(lastWriting());
+		const waiting = takeWord();
+		if (waiting) word.startWith(waiting);
 	});
+
+	function writeIn(writing: Writing) {
+		byHand = false;
+		problems = {};
+		keepWriting(writing);
+		word.writeIn(writing);
+	}
+
+	/** In kana a word can look like another one, so there the meaning counts too. */
+	const isSaved = ({ written, meaning }: KnownWord) =>
+		savedWords.some(
+			(saved) => writingOf(saved) === written && (hasKanji(written) || saved.meaning === meaning)
+		);
 
 	function type(event: Event & { currentTarget: HTMLInputElement }) {
 		const input = event.currentTarget;
@@ -71,8 +123,8 @@
 	}
 
 	function startAgain() {
-		word = new WordWriting(knownWords);
-		example = { japanese: '', english: '' };
+		word = new WordWriting(finder, form);
+		example = new ExamplePair(translateHere);
 		notes = '';
 		problems = {};
 		byHand = false;
@@ -80,6 +132,7 @@
 </script>
 
 <form
+	class="glass"
 	method="POST"
 	{action}
 	{@attach enhance(({ formData, cancel }) => {
@@ -105,7 +158,11 @@
 		};
 	})}
 >
-	<h1>Add a word</h1>
+	<div class="top">
+		<h1>Add a word</h1>
+		<WritingSeals bind:value={() => form, (writing) => writeIn(writing)} />
+	</div>
+	<input type="hidden" name="writing" value={form} />
 
 	<div class="sound">
 		<Field id="{id}-sound" label="How it sounds" error={problems.sound}>
@@ -114,6 +171,7 @@
 					<input
 						{...message}
 						id="{id}-sound"
+						class="kana"
 						name="kana"
 						type="text"
 						lang="ja"
@@ -130,28 +188,41 @@
 				</SquaresBox>
 			{/snippet}
 		</Field>
+		{#if inKatakana}
+			<p class="in-katakana">
+				<span class="kana" lang="ja">{inKatakana}</span> in katakana
+			</p>
+		{/if}
 	</div>
 
 	<div class="kanji">
-		{#if word.suggestions.length}
-			<KanjiChoices
-				{word}
-				isSaved={(written) => savedWords.some(({ kanji }) => kanji === written)}
-			/>
-		{:else if typesKanji}
+		{#if typesKanji && !word.suggestions.length}
 			<TextField
 				label="Kanji"
-				note="if it has one"
 				lang="ja"
 				maxlength={100}
 				autocomplete="off"
-				hint="Omiyo does not know this word yet. You can still save it."
+				hint={word.result === 'failed'
+					? 'The dictionary is not available right now. You can still type the kanji.'
+					: 'Omiyo knows no kanji for this. Type it, or choose Hiragana.'}
+				error={problems.kanji}
 				bind:value={() => word.kanji, (text) => ((byHand = true), word.typeKanji(text))}
 			/>
 		{:else}
-			<p class="hint">
-				Type in kana, or in English letters like <b>hashi</b>. Then pick the kanji.
-			</p>
+			<KanjiChoices {word} {isSaved}>
+				{#snippet hint()}
+					{#if word.kana && word.result === 'failed'}
+						The dictionary is not ready yet. You can still save it.
+					{:else if word.kana && word.result === 'not found'}
+						Omiyo does not know this word. You can still save it.
+					{:else if form === 'kanji'}
+						Type how it sounds, like <b>hashi</b>. Then pick the kanji.
+					{:else}
+						Type it in English letters, like <b>{form === 'hiragana' ? 'neko' : 'koohii'}</b>.
+					{/if}
+				{/snippet}
+			</KanjiChoices>
+			{#if problems.kanji}<p class="field-error">{problems.kanji}</p>{/if}
 		{/if}
 		<input type="hidden" name="kanji" value={word.kanji} />
 	</div>
@@ -175,36 +246,7 @@
 	</div>
 
 	<div class="end">
-		<div class="extra">
-			<Choices
-				legend="Add an example or a note"
-				look="words"
-				choices={[
-					{ value: 'example', text: 'Example' },
-					{ value: 'note', text: 'Note' }
-				]}
-				bind:value={extra}
-			/>
-			<!-- Both are sent, so switching between them loses nothing -->
-			<div hidden={extra !== 'example'}>
-				<ExampleFields
-					bind:japanese={example.japanese}
-					bind:english={example.english}
-					knownWords={soundsOfWords}
-				/>
-			</div>
-			<div hidden={extra !== 'note'}>
-				<div class="field-box note">
-					<textarea
-						name="notes"
-						aria-label="Note"
-						placeholder="Anything that helps you remember it"
-						maxlength="2000"
-						bind:value={notes}></textarea>
-				</div>
-			</div>
-		</div>
-
+		<WordExtras bind:notes {example} knownWords={soundsOfWords} />
 		<div class="save">
 			<Button type="submit" {saving}>{saving ? 'Saving' : 'Save word'}</Button>
 		</div>
@@ -212,42 +254,59 @@
 </form>
 
 <style>
-	/* A sheet of practice paper, the only big box on the page. --u is set by the page around it, and
-	   makes the sheet follow the window. */
+	/* --u is set by the page around it, and makes the form follow the window. */
 	form {
-		--sheet: #fffefb;
+		--side: clamp(16px, 2.2vw, 44px);
 
 		display: flex;
 		flex-direction: column;
-		gap: calc(10 * var(--u, 1px));
-		padding: calc(20 * var(--u, 1px)) clamp(16px, 2.2vw, 48px);
-		border: 1.5px solid var(--color-practice-edge);
-		background-color: var(--sheet);
-		box-shadow:
-			inset 0 0 0 5px var(--sheet),
-			inset 0 0 0 6px var(--color-practice-line-pale),
-			0 18px 44px rgb(42 28 11 / 13%);
+		justify-content: space-between;
+		gap: calc(12 * var(--u, 1px));
+		padding: calc(20 * var(--u, 1px)) var(--side) calc(24 * var(--u, 1px));
+	}
+
+	.top {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: start;
+		justify-content: space-between;
+		gap: var(--space-3);
 	}
 
 	h1 {
+		padding-top: calc(8 * var(--u, 1px));
 		font-size: calc(33 * var(--u, 1px));
 		line-height: 1.12;
 	}
 
+	.sound {
+		position: relative;
+
+		/* The title and the hint say the same, so only screen readers need this label */
+		:global(.field-label) {
+			position: absolute;
+			clip-path: inset(50%);
+		}
+	}
+
+	/* On the line with the sounds, at the end of the paper */
+	.in-katakana {
+		position: absolute;
+		right: 0;
+		bottom: 0;
+		color: var(--color-faded-ink);
+		font-size: var(--text-small);
+
+		span {
+			margin-right: 4px;
+			font-size: calc(22 * var(--u, 1px));
+			line-height: 1;
+		}
+	}
+
 	/* Keeps the room of one row of choices, so the page does not jump while typing */
 	.kanji {
-		min-height: calc(114 * var(--u, 1px));
-	}
-
-	/* The title and the hint say the same, so only screen readers need this label */
-	.sound :global(.field-label) {
-		position: absolute;
-		clip-path: inset(50%);
-	}
-
-	.hint {
-		padding-top: var(--space-2);
-		color: var(--color-faded-ink);
+		min-height: calc(46 * var(--u, 1px) + 76px);
 	}
 
 	.pair {
@@ -259,58 +318,21 @@
 		}
 	}
 
-	/* On a wide paper the button stands beside the last field */
 	.end {
-		flex: 1;
 		display: grid;
-		gap: calc(10 * var(--u, 1px));
+		align-items: end;
+		gap: var(--space-4);
 
-		@media (min-width: 1400px) {
+		@media (min-width: 768px) {
 			grid-template-columns: minmax(0, 1fr) auto;
-			column-gap: var(--space-5);
-		}
-	}
-
-	.extra {
-		display: grid;
-		grid-template-rows: auto 1fr;
-		gap: calc(8 * var(--u, 1px));
-
-		:global(.choice) {
-			height: 42px;
-		}
-
-		/* The buttons say enough by themselves. Screen readers still get the question. */
-		:global(legend) {
-			position: absolute;
-			clip-path: inset(50%);
-		}
-
-		> div:not([hidden]) {
-			display: grid;
-		}
-	}
-
-	.note {
-		min-height: calc(76 * var(--u, 1px));
-		padding-block: 10px;
-
-		textarea {
-			resize: none;
 		}
 	}
 
 	.save {
 		display: grid;
-		align-content: end;
-		justify-content: end;
 
 		:global(.button) {
 			min-width: 200px;
-		}
-
-		@media (max-width: 479px) {
-			justify-content: stretch;
 		}
 	}
 </style>

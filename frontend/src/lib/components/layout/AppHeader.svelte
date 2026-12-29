@@ -107,6 +107,7 @@
 		display: grid;
 		grid-template-columns: 1fr auto 1fr;
 		align-items: center;
+		column-gap: var(--space-4);
 		min-height: 64px;
 	}
 
@@ -172,8 +173,13 @@
 		display: none;
 		max-width: 9em;
 		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+		line-height: 1.22;
+		text-align: left;
+		overflow-wrap: anywhere;
+		/* A long name goes on in a second and third row */
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 3;
+		line-clamp: 3;
 	}
 
 	/* A red ring, like the sun in the logo */
@@ -284,7 +290,7 @@
 		}
 
 		.name {
-			display: block;
+			display: -webkit-box;
 		}
 	}
 

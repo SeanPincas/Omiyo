@@ -26,6 +26,9 @@ export const clerkLook = {
 		rootBox: 'clerk-form',
 		formButtonPrimary: 'button button-main',
 		socialButtonsIconButton: 'button button-secondary',
+		// The one that was used last time is a wide button above the others
+		socialButtonsBlockButton: 'button button-secondary',
+		lastAuthenticationStrategyBadge: 'last-used',
 		alternativeMethodsBlockButton: 'button button-secondary',
 		formFieldLabel: 'field-label',
 		formFieldInput: 'field-box',

@@ -110,7 +110,7 @@ These are two different pages:
 | Who sees it | Visitors | Signed-in users |
 | Purpose | Explain Omiyo and lead to sign-up | Use Omiyo |
 | Content | Sample words only | The user's own words, and the way into every feature |
-| Design | Design A, chosen 2026-12-26. See [LANDING_PAGE_DESIGN_HANDOFF.md](./LANDING_PAGE_DESIGN_HANDOFF.md) | Not designed yet. Needs mockups and approval first |
+| Design | Design A, chosen 2026-12-26. See [LANDING_PAGE_DESIGN_HANDOFF.md](./LANDING_PAGE_DESIGN_HANDOFF.md) | See [FRONTEND_IMPLEMENTATION_PLAN.md](./FRONTEND_IMPLEMENTATION_PLAN.md), Phase 5. The Words page: [WORDS_PAGE_DESIGN.md](./WORDS_PAGE_DESIGN.md) |
 
 ### Authentication
 

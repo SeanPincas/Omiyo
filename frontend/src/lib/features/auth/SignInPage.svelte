@@ -1,11 +1,13 @@
 <!--
 	The sign-in page. The painting is one tall picture: logging in looks at the valley, and creating
-	an account glides down to the lake that mirrors it. The form hangs in front of it on a scroll and
-	stays in its place. The words beside it are part of the painting and move with it.
+	an account glides down to the lake that mirrors it. The form hangs in front of it on a scroll,
+	which stays in its place and is rolled up while the painting moves. The words beside it are part of the painting and move with it.
 -->
 <script lang="ts">
 	import LakePicture from '#lib/features/landing/LakePicture.svelte';
 	import ValleyPicture from '#lib/features/landing/ValleyPicture.svelte';
+	import { ROLL_TIME } from '#lib/components/ui/rollTime.ts';
+	import { GLIDE_TIME } from './rollingForm.svelte.ts';
 	import SignInCard from './SignInCard.svelte';
 	import SignInWords from './SignInWords.svelte';
 
@@ -20,7 +22,7 @@
 	let { creating, next, askedToSignIn, onswitch }: Props = $props();
 </script>
 
-<div class="page scenery">
+<div class="page scenery" style:--roll="{ROLL_TIME}ms" style:--glide="{GLIDE_TIME}ms">
 	<div class="window">
 		<div class={['tall-picture', { creating }]}>
 			<div class="upper">
@@ -39,7 +41,7 @@
 	</div>
 
 	<main class="page-width">
-		<SignInCard {creating} {next} {askedToSignIn} {onswitch} />
+		<SignInCard {creating} {next} {askedToSignIn} {onswitch} glide={GLIDE_TIME} />
 	</main>
 </div>
 
@@ -60,7 +62,8 @@
 	/* The valley above and the lake below it, each as tall as the window */
 	.tall-picture {
 		height: 200%;
-		transition: transform 1.7s cubic-bezier(0.62, 0.02, 0.2, 1);
+		/* First the scroll rolls up, then the painting moves */
+		transition: transform var(--glide) var(--roll) cubic-bezier(0.62, 0.02, 0.2, 1);
 
 		&.creating {
 			transform: translateY(-50%);

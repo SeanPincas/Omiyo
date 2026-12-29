@@ -5,6 +5,7 @@ from fastapi import APIRouter
 from .auth import router as auth_router
 from .categories import router as categories_router
 from .character_metadata import router as character_metadata_router
+from .dictionary import router as dictionary_router
 from .entries import router as entries_router
 from .games import router as games_router
 from .health import router as health_router
@@ -18,6 +19,7 @@ router.include_router(health_router, tags=["health"])
 router.include_router(auth_router, tags=["authentication"])
 router.include_router(categories_router, tags=["categories"])
 router.include_router(character_metadata_router, tags=["character-metadata"])
+router.include_router(dictionary_router, tags=["dictionary"])
 router.include_router(entries_router, tags=["entries"])
 router.include_router(games_router, tags=["games"])
 router.include_router(japanese_router, tags=["japanese-text"])

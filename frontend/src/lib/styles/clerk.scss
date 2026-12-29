@@ -86,12 +86,86 @@
 
 	.cl-socialButtonsIconButton {
 		flex: 1;
-		min-height: var(--form-row);
+		height: clamp(44px, 6.6svh, 50px);
+		min-height: 0;
 	}
 
-	.cl-socialButtonsProviderIcon {
-		width: 20px;
-		height: 20px;
+	// The way they signed in last time. The same button as the others, only slim.
+	.cl-socialButtonsBlockButton {
+		width: 100%;
+		height: 44px;
+		min-height: 0;
+		overflow: visible;
+		color: inherit;
+
+		> span:not(.last-used) {
+			width: auto;
+			overflow: visible;
+		}
+	}
+
+	// The name moves a little to the left to make room for the note
+	.cl-socialButtonsBlockButton:has(.last-used) > span:not(.last-used) {
+		@media (min-width: 480px) {
+			margin-right: 28px;
+		}
+	}
+
+	.cl-socialButtonsBlockButtonText {
+		overflow: visible;
+		font-size: var(--text-body);
+	}
+
+	// A red dot and a few words, in place of Clerk's white label
+	.last-used {
+		position: static;
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 0;
+		border: 0;
+		background: none;
+		box-shadow: none;
+		color: var(--color-faded-ink);
+		font: 400 var(--text-small) / 1 var(--font-english);
+
+		&::before {
+			content: '';
+			width: 8px;
+			height: 8px;
+			border-radius: 50%;
+			background-color: var(--color-sun-red);
+		}
+	}
+
+	.cl-socialButtonsBlockButton .last-used {
+		position: absolute;
+		inset: 0 2px 0 auto;
+		height: auto;
+		margin: 0;
+		transform: none;
+
+		// No room beside the name on a phone, so only the dot stays
+		@media (max-width: 479px) {
+			font-size: 0;
+		}
+	}
+
+	// Clerk's box around the picture is smaller than the picture
+	.cl-socialButtonsProviderIcon,
+	span:has(> .cl-socialButtonsProviderIcon) {
+		flex: none;
+		width: 27px;
+		height: 27px;
+		overflow: visible;
+	}
+
+	.cl-socialButtonsBlockButton {
+		.cl-socialButtonsProviderIcon,
+		span:has(> .cl-socialButtonsProviderIcon) {
+			width: 23px;
+			height: 23px;
+		}
 	}
 
 	.cl-formFieldInput {

@@ -1,6 +1,7 @@
 <!-- The landing page. Design A, "The valley": context/LANDING_PAGE_DESIGN_HANDOFF.md -->
 <script lang="ts">
 	import { page } from '$app/state';
+	import PageEnd from '#lib/components/layout/PageEnd.svelte';
 	import SiteFooter from '#lib/components/layout/SiteFooter.svelte';
 	import SiteHeader from '#lib/components/layout/SiteHeader.svelte';
 	import SignInPopup from '#lib/features/auth/SignInPopup.svelte';
@@ -42,6 +43,7 @@
 		</div>
 	</main>
 	<SiteFooter />
+	<PageEnd />
 	<SignInPopup />
 </div>
 

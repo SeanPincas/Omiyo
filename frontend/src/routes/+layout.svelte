@@ -7,6 +7,7 @@
 	import { PUBLIC_CLERK_PUBLISHABLE_KEY } from '$app/env/public';
 	import favicon from '#lib/assets/favicon.svg';
 	import BrushScrollbar from '#lib/components/layout/brushScrollbar/BrushScrollbar.svelte';
+	import OnScreenKeyboard from '#lib/features/keyboard/OnScreenKeyboard.svelte';
 	import { clerkLook } from '#lib/features/auth/clerkLook.ts';
 	import type { LayoutProps } from './$types';
 
@@ -28,4 +29,5 @@
 >
 	{@render children()}
 	<BrushScrollbar />
+	<OnScreenKeyboard />
 </ClerkProvider>

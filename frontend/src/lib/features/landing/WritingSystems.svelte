@@ -1,5 +1,6 @@
 <!-- The one ink black section -->
 <script lang="ts">
+	import Japanese from '#lib/components/ui/Japanese.svelte';
 	import Reading from '#lib/components/ui/Reading.svelte';
 
 	/** A kanji also needs its kana */
@@ -25,12 +26,12 @@
 					<span class="sample">
 						{#each script.sample as { text, kana } (text)}
 							<span class="character">
-								<span lang="ja">{text}</span>
+								<Japanese {text} />
 								<span class="reading"><Reading of={kana ?? text} soundOnly={!kana} /></span>
 							</span>
 						{/each}
 					</span>
-					{script.name}
+					<span class="name">{script.name}</span>
 				</li>
 			{/each}
 		</ul>
@@ -57,10 +58,10 @@
 	}
 
 	li {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		padding: 14px 0;
+		display: grid;
+		justify-items: center;
+		gap: var(--space-2);
+		padding: 14px 0 18px;
 		border-bottom: 1px solid var(--color-soft-ink);
 	}
 
@@ -81,8 +82,6 @@
 	}
 
 	.reading {
-		--sound-color: var(--color-on-ink-faded);
-
 		font-size: clamp(15px, 0.2em, 22px);
 		font-weight: 400;
 		text-align: center;
@@ -92,6 +91,11 @@
 			flex-direction: column;
 			align-items: center;
 		}
+	}
+
+	.name {
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
 	}
 
 	h2 {
@@ -114,9 +118,8 @@
 		}
 
 		li {
-			display: grid;
+			justify-content: start; /* As wide as the characters, so the name is centered under them */
 			align-content: space-between;
-			gap: var(--space-2);
 			padding: 0;
 			border: 0;
 		}

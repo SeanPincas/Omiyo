@@ -4,6 +4,7 @@
 -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import RipplingName from './RipplingName.svelte';
 
 	interface Props {
 		/** This part of the painting is in view */
@@ -17,7 +18,7 @@
 </script>
 
 <div class={['words', { low }]} aria-hidden={!current}>
-	<p class="name">Omiyo</p>
+	<RipplingName inView={current} />
 	<p class="subtitle">{subtitle}</p>
 	<p class="text">{@render children()}</p>
 </div>
@@ -43,13 +44,6 @@
 				bottom: 9svh;
 			}
 		}
-	}
-
-	.name {
-		font-size: clamp(56px, min(6.4vw, 12svh), 124px);
-		font-weight: 500;
-		line-height: 1;
-		letter-spacing: -0.03em;
 	}
 
 	.subtitle {

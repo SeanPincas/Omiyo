@@ -16,8 +16,8 @@ def meanings(client, headers, **params) -> list[str]:
 @pytest.fixture
 def three_words(user, add_entry) -> None:
     add_entry(user, meaning="dog", notes="Seen at the park")
-    add_entry(user, kanji="雨", hiragana="あめ", romaji="ame", meaning="rain", category="Nature & Environment")
-    add_entry(user, kanji=None, hiragana=None, katakana="コーヒー", romaji="koohii", meaning="coffee", category="Food & Drinks")
+    add_entry(user, kanji="雨", hiragana="あめ", romaji="ame", meaning="rain", category="Nature")
+    add_entry(user, kanji=None, hiragana=None, katakana="コーヒー", romaji="koohii", meaning="coffee", category="Drinks")
 
 
 def test_create_and_read_entry(client, user, add_entry) -> None:
@@ -115,7 +115,7 @@ def test_search_finds_a_word_by_any_part(client, user, three_words, term) -> Non
 
 
 def test_filter_by_category_and_writing(client, user, three_words, category_id) -> None:
-    assert meanings(client, user, category_id=category_id(user, "Nature & Environment")) == ["rain"]
+    assert meanings(client, user, category_id=category_id(user, "Nature")) == ["rain"]
     assert meanings(client, user, entry_type="katakana") == ["coffee"]
 
 
@@ -192,8 +192,8 @@ def test_stats_count_words_by_category(client, user, three_words) -> None:
     assert stats["total"] == 3
     assert {row["category_name"]: row["count"] for row in stats["by_category"]} == {
         "Animals": 1,
-        "Food & Drinks": 1,
-        "Nature & Environment": 1,
+        "Drinks": 1,
+        "Nature": 1,
     }
 
 

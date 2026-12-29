@@ -3,7 +3,7 @@
 Tests use their own PostgreSQL database and their own Redis database, so running
 them never touches development data. Start the containers, then run:
 
-    docker compose exec api pytest
+    docker compose exec backend pytest
 """
 
 import base64
@@ -34,6 +34,8 @@ os.environ["REDIS_URL"] = (
     .set(database=str(TEST_REDIS_DATABASE))
     .render_as_string(hide_password=False)
 )
+os.environ["FILL_EMPTY_DICTIONARY"] = "false"
+os.environ["UPDATE_TABLES_ON_START"] = "false"
 get_settings.cache_clear()
 
 from alembic import command  # noqa: E402

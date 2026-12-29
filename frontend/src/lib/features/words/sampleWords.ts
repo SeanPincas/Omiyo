@@ -44,7 +44,7 @@ const words: KnownWord[] = [
 	{ written: 'コーヒー', kana: 'コーヒー', meaning: 'coffee' }
 ];
 
-function finderFor(words: KnownWord[]): WordFinder {
+export function finderFor(words: KnownWord[]): WordFinder {
 	return {
 		// Compared as romaji, so "koohii" also finds コーヒー.
 		bySound(kana) {
@@ -60,7 +60,9 @@ function finderFor(words: KnownWord[]): WordFinder {
 export const sampleWords = finderFor(words);
 
 /** For real users: the same words and all common ones. */
-export const knownWords = finderFor([
+export const allKnownWords: KnownWord[] = [
 	...words,
 	...commonWords.filter(({ written }) => words.every((word) => word.written !== written))
-]);
+];
+
+export const knownWords = finderFor(allKnownWords);

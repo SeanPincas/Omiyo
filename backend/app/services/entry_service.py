@@ -72,12 +72,13 @@ def list_entries(
         query = query.where(Entry.entry_type == entry_type)
 
     total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
+    # The ID decides between equal words, so none is shown twice or skipped on the next page.
     if sort == "alphabetical":
-        query = query.order_by(Entry.meaning.asc())
+        query = query.order_by(func.lower(Entry.meaning), Entry.id)
     elif sort == "oldest":
-        query = query.order_by(Entry.created_at.asc())
+        query = query.order_by(Entry.created_at, Entry.id)
     else:
-        query = query.order_by(Entry.created_at.desc())
+        query = query.order_by(Entry.created_at.desc(), Entry.id.desc())
     entries = list(db.scalars(query.offset((page - 1) * page_size).limit(page_size)).all())
     return entries, total
 

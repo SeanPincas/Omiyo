@@ -6,11 +6,25 @@
 // --land            height of the mountains above the shore, and mirrored below it
 // --sun             height of the sun's picture
 // --sun-center      its place from the left
+// --boat            the boat's width, and with it the size of every ripple (landing/ripple.ts)
 // --sun-from-shore  the same distance above the shore and below it
 //
 // svh is the visible height of the window, so the forest and shore fit the first screen.
 
 @use './screens.scss';
+
+// Registered, so scripts can read it as a number of pixels
+@property --land {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 560px;
+}
+
+@property --boat {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 112px;
+}
 
 .scenery {
 	--header: 71px;
@@ -33,6 +47,7 @@
 		// The painting may be up to 18% flatter than drawn, never narrower than the page
 		--land: clamp(47.3vw, var(--hero), 57.7vw);
 		--sun: clamp(130px, 0.24 * var(--hero), 320px);
+		--boat: calc(0.8 * var(--sun));
 		--sun-center: 76.5%;
 		--sun-from-shore: calc(var(--hero) - 88px - var(--sun));
 	}

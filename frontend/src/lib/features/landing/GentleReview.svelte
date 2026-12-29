@@ -1,26 +1,28 @@
-<!-- The question sits straight on the red sun, with no box behind it. -->
+<!-- The question sits straight on the red sun, with no box behind it. The answers show below the
+	sun one after the other. When: answerShow.svelte.ts -->
 <script lang="ts">
 	import Reading from '#lib/components/ui/Reading.svelte';
+	import { AnswerShow } from './answerShow.svelte.ts';
+	import ReviewAnswer from './ReviewAnswer.svelte';
 	import sun from './artwork/sun.webp';
 
-	let shown = $state(false);
+	const word = { written: '猫', kana: 'ねこ', meaning: 'cat' };
+	const answer = new AnswerShow();
 </script>
 
 <section id="review" class="background-waves" aria-labelledby="review-title">
 	<div class="page-width content">
-		<div class="sun">
-			<img src={sun} alt="" loading="lazy" />
-			<div class="question">
-				<p class="character" lang="ja">猫</p>
-				<p class="reading"><Reading of="ねこ" /></p>
-				<div class="answer" aria-live="polite">
-					{#if shown}
-						<p class="meaning">cat</p>
-					{:else}
-						<button type="button" onclick={() => (shown = true)}>What does this mean?</button>
-					{/if}
+		<div class="review">
+			<div class="sun" {@attach answer.run}>
+				<img src={sun} alt="" loading="lazy" />
+				<div class="question">
+					<p class="character" lang="ja">{word.written}</p>
+					<!-- Without the English sound, because that is part of the answer -->
+					<p class="reading"><Reading of={word.kana} kanaOnly /></p>
+					<button type="button" onclick={answer.show}>What does this mean?</button>
 				</div>
 			</div>
+			<ReviewAnswer {word} shown={answer.shown} />
 		</div>
 
 		<div class="words">
@@ -47,6 +49,14 @@
 		display: grid;
 		gap: var(--space-6);
 		align-items: center;
+	}
+
+	/* Above the patch behind the words, which would cover the answer on a phone */
+	.review {
+		position: relative;
+		z-index: 1;
+		display: grid;
+		gap: var(--space-3);
 	}
 
 	.sun {
@@ -88,24 +98,16 @@
 	}
 
 	.reading {
-		--sound-color: currentColor;
+		--color-kana: currentColor; /* Red on the red sun cannot be read */
 
 		margin-top: var(--space-2);
 		font-size: clamp(18px, 5.4vw, 24px);
 		line-height: 1.3;
 	}
 
-	.answer {
-		min-height: 48px;
-		margin-top: var(--space-2);
-
-		p {
-			animation: appear 220ms ease-out;
-		}
-	}
-
 	button {
 		min-height: 48px;
+		margin-top: var(--space-2);
 		padding: var(--space-2) var(--space-4);
 		border: 0;
 		border-radius: var(--radius);
@@ -124,19 +126,6 @@
 		&:focus-visible {
 			outline: 2px solid currentColor;
 			outline-offset: 3px;
-		}
-	}
-
-	.meaning {
-		font-size: 30px;
-		font-weight: 600;
-		line-height: 1.2;
-	}
-
-	@keyframes appear {
-		from {
-			opacity: 0;
-			transform: translateY(6px);
 		}
 	}
 
@@ -171,18 +160,12 @@
 			}
 
 			.sun {
-				max-width: clamp(330px, 64svh, 580px);
+				max-width: clamp(330px, 60svh, 560px);
 			}
 
 			.character {
-				font-size: clamp(110px, 22svh, 200px);
+				font-size: clamp(110px, 20svh, 192px);
 			}
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.answer p {
-			animation: none;
 		}
 	}
 </style>

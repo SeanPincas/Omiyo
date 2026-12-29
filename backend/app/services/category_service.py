@@ -12,14 +12,20 @@ from ..schemas.category import CategoryCreate, CategoryUpdate
 DEFAULT_CATEGORIES = {
     "Daily Life": "sun",
     "Communication": "message-circle",
-    "Food & Drinks": "utensils",
+    "Food": "utensils",
+    "Drinks": "cup-soda",
     "Animals": "paw-print",
-    "Nature & Environment": "leaf",
-    "Travel & Transportation": "train-front",
-    "Home & Family": "house",
-    "School & Work": "graduation-cap",
+    "Nature": "leaf",
+    "Environment": "earth",
+    "Travel": "plane",
+    "Transportation": "train-front",
+    "Home": "house",
+    "Family": "users",
+    "School": "graduation-cap",
+    "Work": "briefcase",
     "Culture": "drama",
-    "Science & Technology": "telescope",
+    "Science": "telescope",
+    "Technology": "laptop",
 }
 
 

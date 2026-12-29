@@ -13,6 +13,7 @@ and never write their own.
 | `buttons.scss`     | Every button and its states                               |
 | `glass.scss`       | Frosted glass cards that show the painting behind them    |
 | `liquid.scss`      | The moving light on the waves                             |
+| `checkbox.scss`    | A square to tick                                          |
 | `choices.scss`     | Picking one of several                                    |
 | `fields.scss`      | Text boxes, dropdowns, labels, hints and errors           |
 | `squares.scss`     | Practice squares for Japanese, and the sounds under them  |
@@ -27,7 +28,15 @@ See them all at `/gold-reference`. The live site hides that page.
 
 ## Text
 
+**Japanese colors, on every page (Sean, 2026-12-29):** kanji black, kana red, English sound and meaning
+black. On a dark background: cream, pale red, cream. `Japanese` colors any Japanese text by itself, and
+`Reading` does a kana with its sound. For other kana use the class `.kana`. The red is `--color-kana`.
+A word without any kanji, such as コーヒー or すごい, is fully black: `Japanese` does it by itself, and the
+class `no-kanji` around a word does it for its reading.
+A text box can only have one color, so a box that also takes kanji stays black.
+
 - `h1`, `h2`, `h3` and `p` need no class.
+- `.on-painting` around words on a painting gives every letter a soft black shadow.
 - `.text-lead` is for one introduction line. `.text-small` is for hints and labels.
 - Put `lang="ja"` on all Japanese. It picks the Japanese font.
 - `.japanese` is for sentences, `.japanese-word` for a word in a list or form, and
@@ -56,12 +65,12 @@ Use the parts in `components/ui/`. Never write a `<button>` with its own look in
 
 ## Messages, dialogs and readings
 
-| Part       | Use it for                                                                             |
-| ---------- | -------------------------------------------------------------------------------------- |
-| `Modal`    | A form or a question over the page                                                     |
-| `Toast`    | A short message in the middle. Call `toast.show()` from `toast.svelte.ts`              |
-| `MoreLink` | A quiet red link with an arrow, such as "Open all words"                               |
-| `Reading`  | Kana with its English sound. `dash` writes it as あさ — asa. Kana is never shown alone |
+| Part       | Use it for                                                                                                                                                              |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Modal`    | A form or a question over the page                                                                                                                                      |
+| `Toast`    | A short message in the middle. Call `toast.show()` from `toast.svelte.ts`                                                                                               |
+| `MoreLink` | A quiet red link with an arrow, such as "Open all words"                                                                                                                |
+| `Reading`  | Kana with its English sound. `dash` writes it as あさ — asa. Kana is never shown alone, except in the category list and on the red sun of the landing page (`kanaOnly`) |
 
 ## Fields
 
@@ -73,6 +82,7 @@ They look like Japanese writing practice paper. Every one has a `label`, and can
 | `TextField`         | One line. `type="search"` for a search box                         |
 | `LongTextField`     | Notes and sentences. Grows as you write                            |
 | `Dropdown`          | Picking one from a longer list. For a few short ones use `Choices` |
+| `Checkbox`          | A small extra to tick, such as "Don't show again"                  |
 | `Switch`            | On or off, when it works right away                                |
 | `WordWritingFields` | A Japanese word: the sound box and the kanji box                   |
 | `Field`             | Only to build a new kind of field                                  |

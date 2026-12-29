@@ -7,7 +7,7 @@
 <section class="lake" aria-labelledby="first-word">
 	<LakePicture />
 
-	<div class="page-width">
+	<div class="page-width on-painting">
 		<div class="ask"><WordBox /></div>
 		<div class="about">
 			<h2>Your Japanese learning, organized your way.</h2>

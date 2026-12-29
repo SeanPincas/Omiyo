@@ -145,8 +145,7 @@ CLERK_SECRET_KEY=sk_test_...
 
 ```bash
 docker compose up --build -d                     # 1. start the website, API, PostgreSQL and Redis
-docker compose exec api alembic upgrade head     # 2. create or update the tables
-docker compose exec api pytest                   # 3. check that everything works
+docker compose exec backend pytest                   # 2. check that everything works
 ```
 
 Then open:
@@ -154,17 +153,19 @@ Then open:
 - http://localhost:5173 for the website
 - http://localhost:8000/docs to see and try every API route
 
-Run step 2 again whenever a new file appears in `backend/migrations/versions/`.
+In development the backend creates and updates its tables by itself when it starts
+(`backend/app/database_updates.py`). A live site never does: there, run
+`docker compose exec backend alembic upgrade head` after a backup.
 
 ### Everyday commands
 
 ```bash
 docker compose up                # start and show the logs
-docker compose logs -f api       # follow the API logs
+docker compose logs -f backend       # follow the API logs
 docker compose logs -f frontend  # follow the website logs
 docker compose ps                # see what is running
 docker compose down              # stop, and keep the database
-docker compose exec api python -m app.commands.check_entries   # list saved words that break the rules
+docker compose exec backend python -m app.commands.check_entries   # list saved words that break the rules
 ```
 
 Changes in `backend/` and `frontend/src/` load by themselves. Run

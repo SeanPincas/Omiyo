@@ -1,5 +1,7 @@
 <!-- A simple version from approved parts. Its own mockup comes in Phase 5, Step 2. -->
 <script lang="ts">
+	import { resolve } from '$app/paths';
+	import Button from '#lib/components/ui/Button.svelte';
 	import Choices from '#lib/components/ui/Choices.svelte';
 	import Dropdown from '#lib/components/ui/Dropdown.svelte';
 	import { toast } from '#lib/components/ui/toast.svelte.ts';
@@ -54,6 +56,11 @@
 				() => String(preferences.weekly_goal), (goal) => save({ weekly_goal: Number(goal) })
 			}
 		/>
+	</div>
+	<div>
+		<Button kind="secondary" href="{resolve('/(app)/home')}?tutorial">
+			Show the tutorial again
+		</Button>
 	</div>
 </main>
 

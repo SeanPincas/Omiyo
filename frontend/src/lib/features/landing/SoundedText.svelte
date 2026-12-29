@@ -1,6 +1,7 @@
 <!-- Japanese with each sound right under its characters, and the kana of a kanji above it. --size is the size of the Japanese,
 	and --place: flex-start puts it at the left. -->
 <script lang="ts">
+	import Japanese from '#lib/components/ui/Japanese.svelte';
 	import { dashShift, plainText, soundColumns, type Part } from './soundedText.ts';
 
 	let { words }: { words: Part[][] } = $props();
@@ -22,7 +23,7 @@
 			{#each columnsOf(word) as { text, reading, sound, dash }, part (part)}
 				<span class={['column', { silent: !sound }]} style:--dash="{dash}em">
 					{#if hasReadings}<span class="kana">{reading}</span>{/if}
-					<span>{text}</span>
+					<span><Japanese {text} /></span>
 					<span class="sound" lang="ja-Latn">{sound}</span>
 				</span>
 			{/each}
@@ -62,7 +63,6 @@
 		position: relative;
 		width: 100%;
 		padding: 0 0.42em;
-		color: var(--color-sun-red);
 		font-family: var(--font-english);
 		font-size: max(15px, calc(var(--size) * 0.54));
 		text-align: center;

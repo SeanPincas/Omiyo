@@ -99,8 +99,18 @@
 	.mirrored {
 		top: 0;
 		bottom: auto;
-		/* Fades into the page, with no hard edge */
-		mask-image: linear-gradient(#000 84%, transparent 99%);
+
+		/* Fades into the page, with no hard edge. Paper on top, because a mask over a moving
+		   picture is slow. */
+		&::after {
+			content: '';
+			position: absolute;
+			inset: 84% 0 -1px;
+			background: linear-gradient(
+				rgb(from var(--color-old-white) r g b / 0%),
+				var(--color-old-white) 94%
+			);
+		}
 	}
 
 	img,

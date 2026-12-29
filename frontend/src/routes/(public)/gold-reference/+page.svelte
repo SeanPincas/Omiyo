@@ -30,9 +30,10 @@
 		{ value: 'ie', text: '家', meaning: 'house, home' }
 	].map((word) => ({ ...word, lang: 'ja' as const }));
 
-	const categories = ['General', 'Animals', 'Daily Life', 'Food & Drinks', 'Culture'].map(
-		(text) => ({ value: text, text })
-	);
+	const categories = ['General', 'Animals', 'Daily Life', 'Food', 'Culture'].map((text) => ({
+		value: text,
+		text
+	}));
 
 	const soundChoices = [
 		{ value: 'kana', text: 'Hiragana or katakana' },

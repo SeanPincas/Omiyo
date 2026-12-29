@@ -1,5 +1,7 @@
 // Spacing, corners, shadow and widths. Pages use these names, not their own numbers.
 
+@use './screens.scss';
+
 :root {
 	// Spacing
 	--space-1: 4px;
@@ -37,10 +39,12 @@ body {
 	margin: 0;
 }
 
-// Signed-in pages are wider, because Home has three columns
+// Around the signed-in pages
 .app {
-	--page-edge: clamp(24px, 2.7vw, 72px);
-	--width-page: 2280px;
+	@media (min-width: screens.$laptop) {
+		// Wider than the landing page, because Home has three columns
+		--width-page: clamp(1200px, 80vw, 1800px);
+	}
 }
 
 // Keeps the content of a page or section in the middle, with space at both edges

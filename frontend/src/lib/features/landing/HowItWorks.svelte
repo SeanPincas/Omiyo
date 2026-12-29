@@ -1,57 +1,59 @@
-<!-- Three steps, each with a paper lantern that shows examples: words, categories, meanings. -->
+<!--
+	Three steps across a lake with a torii, each a black lily pad that shows examples: words, categories,
+	meanings. The pads go up from left to right, away from the viewer.
+-->
 <script lang="ts">
 	import { categoryIcon } from '#lib/components/ui/categoryIcons.ts';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import Reading from '#lib/components/ui/Reading.svelte';
-	import { LanternShow } from './lanternShow.svelte.ts';
-	import PaperLantern from './PaperLantern.svelte';
+	import padOne from './artwork/lily-pad-1.webp';
+	import padTwo from './artwork/lily-pad-2.webp';
+	import padThree from './artwork/lily-pad-3.webp';
+	import LilyPad from './LilyPad.svelte';
+	import ToriiScene from './ToriiScene.svelte';
+	import { StepShow } from './stepShow.svelte.ts';
 
-	const show = new LanternShow();
+	const show = new StepShow();
 </script>
 
 <section id="how-it-works" aria-labelledby="how-title">
-	<div class="page-width">
+	<ToriiScene />
+	<div class="page-width on-painting">
 		<h2 id="how-title" class="text-section">How Omiyo works</h2>
 
 		<ol {@attach show.run}>
 			<li>
-				<div class="lantern">
-					<PaperLantern lit={show.lit > 0} written={show.toAdd}>
+				<div class="pad">
+					<LilyPad picture={padOne} shown={show.shown > 0} written={show.toAdd}>
 						<p class="character" lang="ja">{show.toAdd.word}</p>
 						<p class="reading"><Reading of={show.toAdd.reading} /></p>
-					</PaperLantern>
+					</LilyPad>
 				</div>
-				<div>
-					<h3>Add a word</h3>
-					<p>Write it down with its reading and meaning while it is still fresh.</p>
-				</div>
+				<h3>Add a word</h3>
+				<p>Write it down with its reading and meaning while it is still fresh.</p>
 			</li>
 			<li>
-				<div class="lantern">
-					<PaperLantern lit={show.lit > 1} written={show.category}>
+				<div class="pad">
+					<LilyPad picture={padTwo} shown={show.shown > 1} written={show.category}>
 						<span class="category"><Icon icon={categoryIcon(show.category.icon)} size={48} /></span>
 						<p class="name">{show.category.name}</p>
-					</PaperLantern>
+					</LilyPad>
 				</div>
-				<div>
-					<h3>Organize it</h3>
-					<p>Put it in a ready-made category, or make one that fits how you think.</p>
-				</div>
+				<h3>Organize it</h3>
+				<p>Put it in a ready-made category, or make one that fits how you think.</p>
 			</li>
 			<li>
-				<div class="lantern">
-					<PaperLantern lit={show.lit > 2} written={show.toReview}>
-						<p class="meaning" style:--letters={show.toReview.meaning.length}>
-							{show.toReview.meaning}
+				<div class="pad">
+					<LilyPad picture={padThree} shown={show.shown > 2} written={show.toReview}>
+						<p class="meaning">{show.toReview.meaning}</p>
+						<p class="reading">
+							<span class="kanji" lang="ja">{show.toReview.word}</span>
+							<Reading of={show.toReview.reading} />
 						</p>
-						<p class="kanji" lang="ja">{show.toReview.word}</p>
-						<p class="reading"><Reading of={show.toReview.reading} /></p>
-					</PaperLantern>
+					</LilyPad>
 				</div>
-				<div>
-					<h3>Review gently</h3>
-					<p>Come back when you are ready. Nothing breaks if you skip a day.</p>
-				</div>
+				<h3>Review gently</h3>
+				<p>Come back when you are ready. Nothing breaks if you skip a day.</p>
 			</li>
 		</ol>
 	</div>
@@ -60,105 +62,164 @@
 <style>
 	section {
 		--section-height: auto;
+		--section-place: start;
 
+		/* From the top of the section: the title under the pine branch, then the start of the lake */
+		--title: 148px;
+		--horizon: 318px;
+
+		position: relative;
+		isolation: isolate;
 		overflow: clip;
-		padding: var(--space-8) 0;
+		padding: var(--title) 0 250px;
+	}
+
+	h2 {
+		height: calc(var(--horizon) - var(--title));
 	}
 
 	ol {
 		display: grid;
 		gap: var(--space-7);
-		margin: var(--space-6) 0 0;
-		padding: 0;
+		margin: 0;
+		padding: var(--space-5) 0 0;
 		list-style: none;
 	}
 
-	/* Phones: each lantern beside its words */
+	/* --near makes a pad larger the nearer it is to the viewer.
+	   Phones: the pads cross the water from side to side, and the last one is the nearest. */
 	li {
-		display: grid;
-		grid-template-columns: clamp(118px, 38vw, 190px) minmax(0, 1fr);
-		align-items: center;
-		gap: var(--space-5);
+		--near: 0.84;
+
+		width: min(100%, 300px);
+
+		&:nth-child(2) {
+			--near: 0.98;
+
+			justify-self: end;
+		}
+
+		&:last-child {
+			--near: 1.12;
+		}
+
+		> p {
+			margin-top: var(--space-1);
+			color: var(--color-soft-ink);
+		}
 	}
 
-	li p {
-		margin-top: var(--space-2);
-		color: var(--color-soft-ink);
-	}
+	.pad {
+		/* A pad at normal distance. The writing follows this size and not --near, so it is equally
+		   large on all three. */
+		--normal: 262px;
+		--part: calc(var(--normal) / 100);
 
-	/* Written on the paper, so it grows with the lantern */
-	.lantern {
+		width: min(100%, calc(var(--near) * var(--normal)));
+		margin-bottom: var(--space-5);
 		line-height: 1.1;
 
 		p {
 			margin: 0;
-			color: var(--color-ink);
 		}
 
 		.character {
-			font-size: 35cqi;
+			font-size: calc(18 * var(--part));
 			font-weight: 300;
 		}
 
 		.reading {
-			margin-top: 1cqi;
-			font-size: 9.5cqi;
+			display: flex;
+			align-items: baseline;
+			gap: 0.45em;
+			margin-top: calc(0.8 * var(--part));
+			font-size: max(15px, calc(6.4 * var(--part)));
 		}
 
 		.meaning {
-			/* A long word is written smaller, so it stays between the posts */
-			font-size: min(19cqi, 92cqi / var(--letters));
+			font-size: calc(13 * var(--part));
 			font-weight: 500;
 			letter-spacing: -0.02em;
 		}
 
-		.kanji {
-			margin-top: 2cqi;
-			font-size: 15cqi;
-			font-weight: 300;
-		}
-
 		.name {
-			margin-top: 2cqi;
-			font-size: 7.2cqi;
+			margin-top: calc(0.8 * var(--part));
+			font-size: max(15px, calc(6.4 * var(--part)));
 			font-weight: 500;
-			line-height: 1.2;
-			text-wrap: balance;
 		}
 
 		.category :global(svg) {
-			width: 27cqi;
-			height: 27cqi;
-			stroke-width: 1.1;
+			width: calc(17 * var(--part));
+			height: calc(17 * var(--part));
+			stroke-width: 1.2;
 		}
+	}
+
+	li:nth-child(2) .pad {
+		--float-delay: -2.6s;
+	}
+
+	li:nth-child(3) .pad {
+		--float-delay: -4.4s;
 	}
 
 	@media (min-width: 768px) {
 		section {
-			padding: clamp(28px, 5.4svh, 72px) 0;
-		}
+			--title: 122px;
+			--horizon: 240px;
 
-		h2 {
-			text-align: center;
+			padding-bottom: clamp(48px, 7.5svh, 92px);
 		}
 
 		ol {
-			grid-template-columns: repeat(3, minmax(0, 1fr));
-			gap: clamp(32px, 4.4vw, 64px);
-			margin-top: clamp(16px, 3svh, 36px);
+			/* How much higher each pad is than the one before it */
+			--rise: clamp(14px, 3.4svh, 34px);
+
+			/* A larger pad has more room */
+			grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr) minmax(0, 0.84fr);
+			align-items: start;
+			gap: clamp(24px, 4.4vw, 72px);
+			padding-top: clamp(10px, 2.4svh, 26px);
 		}
 
 		li {
-			grid-template-columns: minmax(0, 1fr);
-			align-content: start;
-			justify-items: center;
-			gap: clamp(8px, 1.8svh, 20px);
-			text-align: center;
+			width: auto;
+			--near: 0.97;
+
+			margin-top: var(--rise);
+
+			&:first-child {
+				--near: 1.18;
+
+				margin-top: calc(2 * var(--rise));
+			}
+
+			&:last-child {
+				--near: 0.77;
+
+				margin-top: 0;
+			}
 		}
 
 		/* Follows the height of the window too, so the words under it stay in view */
-		.lantern {
-			width: min(100%, clamp(190px, 38svh, 330px));
+		.pad {
+			--normal: min(clamp(210px, 42svh, 380px), 26vw);
+
+			margin-bottom: clamp(12px, 3svh, 28px);
+
+			.character {
+				font-size: calc(21 * var(--part));
+			}
+		}
+	}
+
+	/* The branch is beside the title here, so everything moves up */
+	@media (min-width: 1400px) {
+		section {
+			--title: clamp(48px, 8svh, 84px);
+			--horizon: clamp(172px, 28svh, 290px);
+
+			padding-bottom: clamp(36px, 7svh, 72px);
 		}
 	}
 </style>

@@ -23,8 +23,8 @@ Last updated: 2026-12-26
 ```
 
 Phases 1 to 7 and 8A are built, apart from the open items listed in each phase.
-Phase 9 fixes the problems found in the 2026-12-26 review. Phase 8B continues
-before launch. The SvelteKit frontend has not started.
+Phase 9 fixes the problems found in the 2026-12-26 review. Phase 12, Launch,
+comes last of all.
 
 ## Repository structure
 
@@ -317,7 +317,8 @@ DELETE /api/v1/entries/{entry_id}
 - Added search, category filter, entry-type filter, sorting, and pagination.
 - Added ownership checks for categories and entries.
 - Added Japanese-text validation and database check constraints.
-- Added ten ready-made categories for newly registered users.
+- Added ready-made categories for newly registered users. Since 2026-12-28 there are sixteen,
+  each with a single topic. Migration `0009` splits the old combined ones.
 - Verified the full category and vocabulary flow through the Docker API.
 - Verified invalid entries return `422 VALIDATION_ERROR`.
 
@@ -657,14 +658,8 @@ Alembic reports no new migration operations.
 - [x] Add stricter rate limits for login and registration.
 - [x] Add account lockout or cooldown after repeated failed logins. Clerk handles sign-in attempts.
 - [x] Add email verification and bot protection for registration. Clerk handles this. Check its settings before launch.
-- [ ] Add database backup strategy.
-- [ ] Add deployment configuration.
-- [ ] Add health and readiness checks.
-- [ ] Add error monitoring.
-- [ ] Add API documentation guidance.
-- [ ] Add CI test workflow.
-- [ ] Add production environment documentation.
-- [ ] Add database migration deployment process.
+
+The open steps moved to **Phase 12: Launch**, the last phase.
 
 Authentication is intentionally not delayed. It is part of the foundation and must be working before vocabulary creation is exposed.
 
@@ -739,7 +734,7 @@ Done when: `pytest` covers every main route and passes.
 
 **Done on 2026-12-26.** 74 tests pass, up from 19.
 
-- Run them with `docker compose exec api pytest` while the containers are up.
+- Run them with `docker compose exec backend pytest` while the containers are up.
 - Tests create a database called `omiyo_test`, use Redis database 15, and remove
   the test database at the end.
 - Sean ran them in his own Docker on 2026-12-26: 74 passed.
@@ -773,7 +768,7 @@ Done when: problems 1 to 7 have passing tests.
 
 **Done on 2026-12-26.** The field rules are in `schemas/text.py`. Hiragana words may use
 the long mark, as in らーめん. To list saved words that break the rules, run
-`docker compose exec api python -m app.commands.check_entries`. Sean still has to run it
+`docker compose exec backend python -m app.commands.check_entries`. Sean still has to run it
 on his own database.
 
 ### Step 3: Errors, CORS and limits
@@ -888,7 +883,7 @@ without Docker.
 ### Not included
 
 - Account lockout, email verification, backups, monitoring and deployment. These
-  stay in Phase 8B.
+  stay in Phase 12.
 - Dictionary data, stroke order and the chatbot.
 - Cleaning up code that works and is not part of a step.
 
@@ -902,13 +897,16 @@ finding a word, and playing one game once the frontend screens exist. Next is
 
 Goal: a typed sound offers its kanji and meanings. はし gives 橋, 箸 and 端.
 Needs: Phase 9. Build it before frontend Phase 6.
-Source: the common words of JMdict, kept in our own database. Approved by Sean on 2026-12-27.
+Source: JMdict, kept in our own database. Approved by Sean on 2026-12-27. Since 2026-12-29 the full
+English file, about 190,000 words, because the common one lacks words like ラムネ. Common words come first.
 
-- [ ] Step 1: Table and import command. Take the "common" English file from
+- [x] Step 1: Table (migration 0011) and file. An empty dictionary fills itself when the API starts
+      (`app/dictionary_startup.py`), from `backend/data/jmdict-eng.json.zip`, or from the internet when
+      that file is missing. `app/commands/import_dictionary.py` updates it. The English file is from
       https://github.com/scriptin/jmdict-simplified. Write the version and date in
       `docs/DATA_SOURCES_AND_LICENSES.md`, and count the words and the different kanji.
       Check: running it twice leaves no doubles.
-- [ ] Step 2: Find words by sound and by writing. Common words first.
+- [x] Step 2: Find words by sound and by writing. Common words first. `GET /dictionary/words`.
       Check: はし, hashi and 橋 each give the right words, and ひとけ and にんき both
       belong to 人気.
 - [ ] Step 3: Split the sound per kanji, such as 写 しゃ and 真 しん. JMdict does not do this.
@@ -939,6 +937,55 @@ Goal: everything the Home page and its stats card show. The design is in Phase 5
       icons for the ready-made categories. Migration `0008`.
 
 Done when: Home and the stats card use real numbers only.
+
+## Phase 12: Launch
+
+The last phase. It starts only when every other phase here and in
+`FRONTEND_IMPLEMENTATION_PLAN.md` is done. Replaces the open steps of Phase 8B.
+
+Already done on 2026-12-29: safety headers on every page
+(`frontend/src/lib/server/safetyHeaders.ts`), sign-ins made for another site are refused
+by the website too, and Docker opens the website and API to this computer only, and the database and Redis to nobody.
+
+### Step 1: Address and sign-in
+
+- [ ] Get Omiyo's own domain, with https.
+- [ ] Clerk production mode on that domain, with new keys. Development mode puts a
+      sign-in token in a link for a moment, so never launch with it.
+- [ ] Own Google, Facebook and X apps and keys for production.
+- [ ] Check Clerk's email verification and bot protection settings.
+- [ ] Check that Clerk shows no paid features before going live. Sean wants to stay on the free
+      plan, so Clerk's multi-factor options (Clerk Pro) stay off.
+- [ ] Check that Clerk's Device Trust is on in production too. It is free, and on in Development
+      mode: a password login on a new device also asks for a code from their email.
+- [ ] Set `ORIGIN` for the website to its real https address. Sign-in is refused without it.
+- [ ] Set `CORS_ORIGINS` for the backend to the same address.
+
+Sean pastes every key himself, into the server's settings. Never into chat or Git.
+
+### Step 2: Database and servers
+
+- [ ] A strong database password and a password for Redis. Neither is open to the internet.
+- [ ] Production images, without the development servers.
+- [ ] Deployment configuration, and how database migrations run on the server. They run by themselves in
+      development only, so on the server a person runs them after a backup.
+- [ ] Database backups, and one test that a backup can be restored.
+- [ ] Health and readiness checks, and error monitoring.
+- [ ] Tests run by themselves on GitHub before each deployment.
+
+### Step 3: Safety
+
+- [ ] A full content security policy for scripts, tested with Clerk.
+- [ ] Check the website's and the backend's packages for known security problems.
+      The backend's were not checked yet.
+- [ ] 2-step verification on Sean's Google, GitHub, Clerk and hosting accounts.
+- [ ] Decide: delete a user's words when they delete their account.
+- [ ] Privacy and Terms pages are online.
+
+### Step 4: Notes and last check
+
+- [ ] Write down the production settings and how to use the API.
+- [ ] Sign up, add a word, sign out and sign in on the real address, on a computer and a phone.
 
 ## Current decisions log
 

@@ -65,11 +65,35 @@ p {
 	color: var(--color-faded-ink);
 }
 
+// Words on a painting. A soft shadow of ink takes the shape of every letter and grows with its
+// size. Put the class on the element around them. Buttons and fields keep their own look.
+.on-painting {
+	--letter-shadow: var(--color-lily-black);
+
+	:is(h1, h2, h3, p, legend) {
+		text-shadow:
+			0 0 0.08em rgb(from var(--letter-shadow) r g b / 30%),
+			0 0 0.3em rgb(from var(--letter-shadow) r g b / 38%),
+			0 0.04em 0.75em rgb(from var(--letter-shadow) r g b / 32%);
+	}
+}
+
 // Japanese is set by the lang="ja" attribute, so a page cannot forget the right font.
 :lang(ja) {
 	letter-spacing: normal;
 	line-break: strict;
 	overflow-wrap: anywhere;
+}
+
+// The design standard, from Sean: kanji in ink, kana in red, English letters in ink. `Japanese` and
+// `Reading` do this by themselves. Use the class for kana that stands alone.
+.kana {
+	color: var(--color-kana);
+}
+
+// Around a word that has no kanji, hiragana or katakana: everything in ink.
+.no-kanji .kana {
+	color: inherit;
 }
 
 // Sentences and readings

@@ -1,6 +1,6 @@
-// What is written on the first and the third lantern, one after another. The second lantern shows
-// the ready-made categories from sampleEntries.ts. The three have nothing to do with each other, so
-// no word is on two lanterns. One character and one short meaning each, so they fit on the paper.
+// What is written on the first and the third lily pad, one after another. The second pad shows the
+// ready-made categories from sampleEntries.ts. The three have nothing to do with each other, so no
+// word is on two pads. One character and one short meaning each, so they fit.
 
 export const wordsToAdd = [
 	{ word: '雨', reading: 'あめ' },

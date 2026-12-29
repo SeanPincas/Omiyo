@@ -1,4 +1,4 @@
-<!-- A dialog over the page. Escape, the X and a click beside it close it. The content is only made
+<!-- A dialog over the page, on a sheet of practice paper with a double red edge. Escape, the X and a click beside it close it. The content is only made
 	while it is open, so a form always starts fresh. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
@@ -8,11 +8,15 @@
 	interface Props {
 		open: boolean;
 		title: string;
+		/** "open" is wide, without a title bar. The title is then only read aloud. */
+		look?: 'form' | 'open';
+		/** For keys beside Escape, such as the arrows */
+		onkeydown?: (event: KeyboardEvent) => void;
 		children: Snippet;
 		onclose: () => void;
 	}
 
-	let { open, title, children, onclose }: Props = $props();
+	let { open, title, look = 'form', children, onkeydown, onclose }: Props = $props();
 
 	const id = $props.id();
 	let dialog: HTMLDialogElement;
@@ -25,8 +29,10 @@
 
 <dialog
 	bind:this={dialog}
+	class={look}
 	aria-labelledby="{id}-title"
 	{onclose}
+	{onkeydown}
 	onpointerdown={(event) => event.target === dialog && onclose()}
 >
 	{#if open}
@@ -49,9 +55,12 @@
 		padding: 0;
 		overflow: auto;
 		border: 1.5px solid var(--color-practice-edge);
-		background-color: var(--color-paper);
+		background-color: var(--color-sheet);
 		color: inherit;
-		box-shadow: var(--shadow-floating);
+		box-shadow:
+			inset 0 0 0 5px var(--color-sheet),
+			inset 0 0 0 6px var(--color-practice-line-pale),
+			var(--shadow-floating);
 
 		&[open] {
 			animation: appear 250ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -59,6 +68,23 @@
 
 		&::backdrop {
 			background: rgb(36 35 33 / 48%);
+		}
+	}
+
+	.open {
+		width: min(1060px, 100vw - 32px);
+
+		.top {
+			position: absolute;
+			z-index: 1;
+			top: 14px;
+			right: 22px;
+			margin: 0;
+		}
+
+		h2 {
+			position: absolute;
+			clip-path: inset(50%);
 		}
 	}
 

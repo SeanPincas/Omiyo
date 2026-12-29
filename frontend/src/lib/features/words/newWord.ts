@@ -1,9 +1,10 @@
 // Turns the add-word form into what the backend expects.
 
 import { finishKana, kanaToRomaji, toHiragana } from '#lib/japanese/kana.ts';
+import { hasKanji } from '#lib/japanese/scripts.ts';
 import type { NewWord } from '#lib/types/backend.ts';
 
-export type WordProblems = Partial<Record<'sound' | 'meaning' | 'category', string>>;
+export type WordProblems = Partial<Record<'sound' | 'kanji' | 'meaning' | 'category', string>>;
 
 const onlyKatakana = (kana: string) => /^[ァ-ヺー・]+$/.test(kana);
 const onlyHiragana = (kana: string) => /^[ぁ-ゖー]+$/.test(kana);
@@ -27,6 +28,9 @@ export function readNewWord(form: FormData): { word: NewWord } | { problems: Wor
 		problems.sound = /^[ぁ-ヺー]+$/.test(kana)
 			? 'Use only hiragana or only katakana.'
 			: 'This is not a complete sound yet.';
+	}
+	if (kana && read('writing') === 'kanji' && !hasKanji(read('kanji'))) {
+		problems.kanji = 'Pick or type the kanji, or choose Hiragana.';
 	}
 	if (!meaning) problems.meaning = 'Type what it means.';
 	if (!category) problems.category = 'Choose a category.';
