@@ -21,6 +21,8 @@
 		disabled?: boolean;
 		/** Shows a spinner and ignores clicks. Change the text too, such as "Saving". */
 		saving?: boolean;
+		/** For a button that opens a part of the page: whether it is open now */
+		expanded?: boolean;
 		onclick?: (event: MouseEvent) => void;
 	}
 
@@ -34,6 +36,7 @@
 		type = 'button',
 		disabled = false,
 		saving = false,
+		expanded,
 		onclick
 	}: Props = $props();
 
@@ -64,7 +67,14 @@
 	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the page resolves it -->
 	<a class={look} {href} {onclick}>{@render content()}</a>
 {:else}
-	<button class={look} {type} {disabled} aria-busy={saving || undefined} onclick={click}>
+	<button
+		class={look}
+		{type}
+		{disabled}
+		aria-busy={saving || undefined}
+		aria-expanded={expanded}
+		onclick={click}
+	>
 		{@render content()}
 	</button>
 {/if}

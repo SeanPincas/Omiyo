@@ -92,6 +92,51 @@
 		overflow-wrap: anywhere;
 	}
 
+	/* Phones and tablets: one slim row that can be pushed sideways */
+	@media (max-width: 1023px) {
+		ul {
+			display: flex;
+			margin-top: var(--space-2);
+			overflow-x: auto;
+			scrollbar-width: none;
+		}
+
+		li {
+			container-type: normal;
+			flex: 1 0 auto;
+			grid-template-columns: auto auto;
+			justify-content: start;
+			align-items: center;
+			justify-items: start;
+			column-gap: 8px;
+			padding-inline: 12px;
+
+			&:first-child {
+				padding-left: 0;
+			}
+		}
+
+		.writing {
+			grid-row: 1 / 3;
+			height: auto;
+			font-size: 32px;
+			white-space: nowrap;
+		}
+
+		.meaning {
+			grid-column: 2 / -1;
+			max-width: 140px;
+			font-size: 15px;
+		}
+
+		.kana,
+		.sound {
+			grid-row: 2;
+			font-size: 15px;
+			white-space: nowrap;
+		}
+	}
+
 	@media (min-width: 1024px) {
 		.many :is(.meaning, .kana) {
 			font-size: 15px;
@@ -108,7 +153,7 @@
 	}
 
 	p {
-		margin-top: var(--space-3);
+		margin-top: var(--space-1);
 		color: var(--color-soft-ink);
 	}
 </style>

@@ -335,3 +335,24 @@ for (const [writing, chosen] of [
 		await expect(page.getByRole('dialog')).toHaveCount(0);
 	});
 }
+
+for (const [width, height] of [
+	[320, 568],
+	[375, 553],
+	[390, 664],
+	[768, 1024]
+]) {
+	test(`the add-word card slides down and fits ${width} by ${height}`, async ({ page }) => {
+		await page.setViewportSize({ width, height });
+		const sound = page.getByRole('textbox', { name: 'How it sounds' });
+		await expect(sound).toBeHidden();
+		await page.getByRole('button', { name: 'Add a word' }).click();
+		await expect(sound).toBeVisible();
+		const card = page.locator('form.glass');
+		await expect
+			.poll(() => card.evaluate((form) => Math.round(form.getBoundingClientRect().bottom)))
+			.toBeLessThanOrEqual(height);
+		await page.getByRole('button', { name: 'Close' }).click();
+		await expect(sound).toBeHidden();
+	});
+}

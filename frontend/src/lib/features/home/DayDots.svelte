@@ -56,6 +56,14 @@
 		white-space: nowrap;
 	}
 
+	/* Beside each other on phones the cards are narrow */
+	@container (max-width: 190px) {
+		.next {
+			flex-direction: column;
+			gap: 4px;
+		}
+	}
+
 	p {
 		white-space: nowrap;
 	}

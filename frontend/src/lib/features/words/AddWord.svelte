@@ -279,6 +279,18 @@
 		line-height: 1.12;
 	}
 
+	/* The button above the card says it already, and the card has to fit the screen */
+	@media (max-width: 767px) {
+		h1 {
+			position: absolute;
+			clip-path: inset(50%);
+		}
+
+		.top {
+			justify-content: center;
+		}
+	}
+
 	.sound {
 		position: relative;
 
@@ -315,28 +327,67 @@
 
 	.pair {
 		display: grid;
-		gap: var(--space-4);
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--space-3);
 
 		@media (min-width: 768px) {
-			grid-template-columns: 1fr 1fr;
+			gap: var(--space-4);
+		}
+
+		/* Half a phone is too narrow for the longest category */
+		@media (max-width: 767px) {
+			:global(.field-box) {
+				gap: 4px;
+				padding-inline: 10px;
+			}
+
+			:global(.dropdown-button) {
+				min-width: 0;
+				overflow: hidden;
+				font-size: 16px;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+
+			:global(.menu) {
+				left: auto;
+				width: 216px;
+			}
 		}
 	}
 
 	.end {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
 		align-items: end;
-		gap: var(--space-4);
+		gap: var(--space-2);
 
-		@media (min-width: 768px) {
-			grid-template-columns: minmax(0, 1fr) auto;
+		/* All three buttons in one row */
+		@media (max-width: 767px) {
+			:global(.button) {
+				padding-inline: 2px;
+				font-size: 16px;
+				white-space: nowrap;
+			}
+		}
+
+		@media (max-width: 359px) {
+			gap: 4px;
+
+			:global(.button) {
+				padding-inline: 0;
+				font-size: 13px;
+			}
 		}
 	}
 
 	.save {
 		display: grid;
 
-		:global(.button) {
-			min-width: 200px;
+		@media (min-width: 768px) {
+			:global(.button) {
+				min-width: 200px;
+			}
 		}
 	}
 </style>

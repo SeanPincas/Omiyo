@@ -130,8 +130,7 @@
 
 	.choices {
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 10px;
+		gap: 8px;
 		animation: turn 180ms cubic-bezier(0.22, 1, 0.36, 1);
 	}
 
@@ -139,6 +138,21 @@
 		from {
 			opacity: 0;
 			transform: translateX(calc(var(--turned) * 14px));
+		}
+	}
+
+	/* Phones: one row that can be pushed sideways, with three words in sight */
+	@media (max-width: 767px) {
+		.choices {
+			grid-auto-columns: calc((100% - 16px) / 3);
+			grid-auto-flow: column;
+			overflow-x: auto;
+			scroll-snap-type: x mandatory;
+			scrollbar-width: none;
+
+			> * {
+				scroll-snap-align: start;
+			}
 		}
 	}
 
@@ -177,14 +191,16 @@
 	}
 
 	@media (max-width: 767px) {
-		.count {
-			display: none;
+		.count,
+		.turn:disabled {
+			visibility: hidden;
 		}
 	}
 
 	@media (min-width: 768px) {
 		.choices {
 			grid-template-columns: repeat(5, minmax(0, 1fr));
+			gap: 10px;
 		}
 
 		/* As high as the words, and as wide as the padding of the form */
@@ -229,7 +245,7 @@
 
 		&:focus-visible {
 			outline: 2px solid var(--color-sun-red);
-			outline-offset: 2px;
+			outline-offset: -2px;
 		}
 
 		&[aria-pressed='true'] {
@@ -246,7 +262,7 @@
 
 		/* On phones one row of them is enough */
 		@media (max-width: 767px) {
-			&:nth-child(n + 3) {
+			&:nth-child(n + 4) {
 				display: none;
 			}
 		}
@@ -258,6 +274,8 @@
 		overflow: hidden;
 		-webkit-box-orient: vertical;
 		-webkit-line-clamp: 2;
+		max-width: 100%;
+		overflow-wrap: anywhere;
 		line-clamp: 2;
 	}
 

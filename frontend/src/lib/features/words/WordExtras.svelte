@@ -89,6 +89,10 @@
 	.buttons {
 		display: flex;
 		gap: var(--space-2);
+
+		@media (max-width: 359px) {
+			gap: 4px;
+		}
 	}
 
 	/* One line. The dialog shows all of it. */

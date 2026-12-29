@@ -1,7 +1,8 @@
 // Frosted glass, for a card that lets the painting behind it through: put the class `glass` on it.
 // It is blurred, with a fine grain and a bright edge, so writing on it stays easy to read.
+// `glass-small` is the same, but only on phones and tablets.
 
-.glass {
+@mixin frosted {
 	position: relative;
 	isolation: isolate;
 	border: 1px solid rgb(255 255 255 / 72%);
@@ -27,5 +28,15 @@
 		border-radius: inherit;
 		background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.5 -.55'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
 		opacity: 0.34;
+	}
+}
+
+.glass {
+	@include frosted;
+}
+
+@media (max-width: 1023px) {
+	.glass-small {
+		@include frosted;
 	}
 }

@@ -110,6 +110,52 @@
 		margin-top: 4px; /* Under the rod of the scroll */
 	}
 
+	/* Phones: a card of half the width, with the word under the scroll */
+	@media (max-width: 767px) {
+		section {
+			--scroll: 76px;
+			--beside: 94cqi;
+			--align: center;
+			--wrap: wrap;
+
+			grid-template-columns: minmax(0, 1fr);
+			align-content: space-between;
+			justify-items: center;
+			height: 100%;
+			text-align: center;
+		}
+
+		.about h2 {
+			font-size: min(18px, 12.4cqi);
+		}
+
+		.character {
+			height: 92px;
+			font-size: min(48px, 52px / var(--letters));
+		}
+
+		.word {
+			margin-top: 4px;
+		}
+
+		.meaning,
+		.short .meaning {
+			--largest: 25px;
+		}
+	}
+
+	@media (min-width: 768px) and (max-width: 1023px) {
+		section {
+			--scroll: 104px;
+			--between: 16px;
+		}
+
+		.character {
+			height: 128px;
+			font-size: min(70px, 78px / var(--letters));
+		}
+	}
+
 	/* A narrow column beside the paper: a smaller scroll */
 	@media (min-width: 1400px) {
 		section {

@@ -89,11 +89,20 @@
 		}
 	}
 
+	/* Phones and tablets: at the top of the page, on the line of the Add a word button */
 	.open {
-		position: fixed;
+		position: absolute;
 		z-index: 15;
-		bottom: 84px; /* Above the button of the on-screen keyboard */
+		top: var(--space-5);
 		left: 0;
+	}
+
+	/* The button in the middle needs the room */
+	@media (max-width: 359px) {
+		.open span {
+			position: absolute;
+			clip-path: inset(50%);
+		}
 	}
 
 	dialog {
@@ -194,8 +203,8 @@
 		}
 
 		.open {
+			position: fixed;
 			top: 50%;
-			bottom: auto;
 			translate: 0 -50%;
 		}
 

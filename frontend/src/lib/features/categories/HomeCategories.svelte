@@ -5,6 +5,7 @@
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import type { Category } from '#lib/types/backend.ts';
 	import CategoryModal from './CategoryModal.svelte';
+	import { withSoftHyphen } from './softHyphen.ts';
 
 	interface Props {
 		categories: Category[];
@@ -36,7 +37,7 @@
 					onclick={() => (editing = category)}
 				>
 					<Icon icon={categoryIcon(category.icon)} size={18} />
-					<span class="name">{category.name}</span>
+					<span class="name">{withSoftHyphen(category.name)}</span>
 					<span class="count">{counts[category.id] ?? 0}</span>
 				</button>
 			</li>
@@ -92,16 +93,12 @@
 	/* The columns are as wide as their longest name, so all lines start neatly under each other */
 	ul {
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, auto));
+		grid-template-columns: repeat(4, minmax(0, auto));
 		justify-content: space-between;
 		gap: 2px var(--space-2);
 		margin: calc(4 * var(--u, 1px)) 0 0;
 		padding: 0;
 		list-style: none;
-
-		@media (min-width: 560px) {
-			grid-template-columns: repeat(4, minmax(0, auto));
-		}
 	}
 
 	li button {
@@ -130,5 +127,52 @@
 
 	.count {
 		color: var(--color-soft-ink);
+	}
+
+	/* Phones and tablets: five tiles in a row, the icon and the count above the name */
+	@media (max-width: 1023px) {
+		section {
+			container-type: inline-size;
+		}
+
+		ul {
+			grid-template-columns: repeat(5, minmax(0, 1fr));
+			gap: var(--space-2) 4px;
+			margin-top: var(--space-2);
+		}
+
+		li button {
+			grid-template-columns: 1fr 1fr;
+			column-gap: 3px;
+			display: grid;
+			align-content: start;
+			height: 100%;
+			min-height: 48px;
+			padding: 6px 0;
+			text-align: center;
+		}
+
+		/* The smallest letters of the page, because "Transportation" has a fifth of a phone */
+		.name {
+			grid-column: 1 / -1;
+			grid-row: 2;
+			justify-self: center;
+			max-width: 100%;
+			font-size: clamp(10.5px, 3.35cqi, 15px);
+			letter-spacing: -0.02em;
+			line-height: 1.15;
+			hyphens: manual;
+			overflow-wrap: anywhere;
+			white-space: normal;
+		}
+
+		li button > :global(:first-child) {
+			justify-self: end;
+		}
+
+		.count {
+			justify-self: start;
+			font-size: 13px;
+		}
 	}
 </style>

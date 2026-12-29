@@ -8,6 +8,7 @@
 	import { page } from '$app/state';
 	import HomeCategories from '#lib/features/categories/HomeCategories.svelte';
 	import { questionsOnHome, wordsOfTheDay, wordsOnHome } from '#lib/features/home/amounts.ts';
+	import AddWordFold from '#lib/features/home/AddWordFold.svelte';
 	import HomeWords from '#lib/features/home/HomeWords.svelte';
 	import NewestWords from '#lib/features/home/NewestWords.svelte';
 	import QuickPractice from '#lib/features/home/QuickPractice.svelte';
@@ -31,9 +32,12 @@
 	const tutorial = new Tutorial(() => data.newest);
 	let step = $state<AddWordStep>('sound');
 	let form = $state<HTMLElement>();
+	/** Phones and tablets show the add-word card only after a tap on its button */
+	let adding = $state(false);
 
 	onMount(() => {
 		void keepTimeZone(data.preferences);
+		adding = bringsWord;
 		tutorial.begin({
 			over: data.preferences.tutorial_done || bringsWord,
 			asked: page.url.searchParams.has('tutorial')
@@ -65,32 +69,34 @@
 	<img class="hills" src={valley} alt="" />
 	{#if tutorial.guiding}<div class="dim"></div>{/if}
 	<main class="page-width">
-		<div class="words" inert={tutorial.guiding}>
+		<div class="words glass-small" inert={tutorial.guiding}>
 			<HomeWords words={data.listed} total={data.progress.total_words} {amount} />
 		</div>
 		<div class={['add', { guiding: tutorial.guiding }]}>
 			{#if tutorial.guiding && form}<TutorialNote {tutorial} {step} {form} />{/if}
 			<div class="form" bind:this={form}>
-				<!-- A new form for every word of the tutorial, so nothing is left from the one before -->
-				{#key tutorial.guiding && tutorial.word}
-					<AddWord
-						categories={data.categories}
-						savedWords={data.newest}
-						action="?/addWord"
-						finder={tutorial.guiding ? tutorial.finder : undefined}
-						writing={tutorial.guiding ? tutorial.writing : undefined}
-						onstep={(next: AddWordStep) => (step = next)}
-					/>
-				{/key}
+				<AddWordFold bind:open={adding} always={tutorial.guiding}>
+					<!-- A new form for every word of the tutorial, so nothing is left from the one before -->
+					{#key tutorial.guiding && tutorial.word}
+						<AddWord
+							categories={data.categories}
+							savedWords={data.newest}
+							action="?/addWord"
+							finder={tutorial.guiding ? tutorial.finder : undefined}
+							writing={tutorial.guiding ? tutorial.writing : undefined}
+							onstep={(next: AddWordStep) => (step = next)}
+						/>
+					{/key}
+				</AddWordFold>
 			</div>
 		</div>
-		<div class="day" inert={tutorial.guiding}>
+		<div class="day glass-small" inert={tutorial.guiding}>
 			<WordOfTheDay
 				timeZone={data.preferences.time_zone ?? 'UTC'}
 				perDay={wordsOfTheDay[data.preferences.words_of_the_day]}
 			/>
 		</div>
-		<div class="practice" inert={tutorial.guiding}>
+		<div class="practice glass-small" inert={tutorial.guiding}>
 			<QuickPractice
 				words={data.newest}
 				progress={data.progress}
@@ -109,16 +115,16 @@
 			/>
 		</div>
 	</main>
+	{#if !tutorial.guiding}
+		<StatsDrawer
+			progress={data.progress}
+			categories={data.categories}
+			counts={data.wordsPerCategory}
+		/>
+	{/if}
 </div>
 
 <TutorialDialog {tutorial} />
-{#if !tutorial.guiding}
-	<StatsDrawer
-		progress={data.progress}
-		categories={data.categories}
-		counts={data.wordsPerCategory}
-	/>
-{/if}
 
 <style>
 	/* --u is one pixel of the design, made for a window of 1536 by 911. From 1400px the page follows
@@ -146,12 +152,18 @@
 		mask-image: linear-gradient(transparent, #000 45%);
 	}
 
-	/* Phones: adding a word first, then everything else in one column */
+	/* Phones and tablets: a button to add a word, the two small things of today side by side, and then
+	   everything else */
 	main {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		grid-template-areas: 'add' 'day' 'practice' 'words' 'newest' 'categories';
-		gap: var(--space-6);
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-template-areas:
+			'add add'
+			'day practice'
+			'words words'
+			'newest newest'
+			'categories categories';
+		gap: var(--space-4) var(--space-3);
 
 		:global(h2) {
 			font-size: calc(21 * var(--u));
@@ -221,15 +233,45 @@
 		padding: var(--space-4) clamp(14px, 1.8vw, 26px) 18px;
 	}
 
-	@media (min-width: 768px) {
+	@media (max-width: 1023px) {
+		.scene {
+			--u: 0.86px;
+		}
+
+		.add {
+			--form-gap: 10px;
+			--form-padding: 14px;
+			--field-height: 46px;
+			--button-height: 46px;
+		}
+
+		.glass-small {
+			padding: 12px;
+		}
+	}
+
+	/* A small phone, or one with the bars of its browser: the whole card still fits */
+	@media (max-width: 767px) and (max-height: 640px) {
+		.add {
+			--u: 0.7px;
+			--form-gap: 5px;
+			--form-padding: 8px;
+			--field-height: 40px;
+			--button-height: 40px;
+		}
+	}
+
+	@media (min-width: 768px) and (max-width: 1023px) {
+		.scene {
+			--u: 1px;
+		}
+
 		main {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			grid-template-areas:
-				'add add'
-				'day practice'
-				'words words'
-				'newest newest'
-				'categories categories';
+			gap: var(--space-5) var(--space-4);
+		}
+
+		.glass-small {
+			padding: var(--space-4) var(--space-5);
 		}
 	}
 

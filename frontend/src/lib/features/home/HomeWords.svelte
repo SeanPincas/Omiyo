@@ -158,6 +158,12 @@
 		}
 	}
 
+	@media (max-width: 767px) {
+		ul {
+			--list: 300px;
+		}
+	}
+
 	li {
 		display: grid;
 		grid-template-columns: var(--column) minmax(0, 1fr);
