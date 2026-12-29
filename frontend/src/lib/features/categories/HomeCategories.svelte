@@ -35,11 +35,9 @@
 					aria-label="Edit {category.name}, {counts[category.id] ?? 0} words"
 					onclick={() => (editing = category)}
 				>
-					<span class="mark">
-						<Icon icon={categoryIcon(category.icon)} size={26} />
-						<span class="count">{counts[category.id] ?? 0}</span>
-					</span>
+					<Icon icon={categoryIcon(category.icon)} size={18} />
 					<span class="name">{category.name}</span>
+					<span class="count">{counts[category.id] ?? 0}</span>
 				</button>
 			</li>
 		{/each}
@@ -91,58 +89,46 @@
 		}
 	}
 
+	/* The columns are as wide as their longest name, so all lines start neatly under each other */
 	ul {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
-		gap: 2px 0;
-		margin: 2px 0 0;
+		grid-template-columns: repeat(2, minmax(0, auto));
+		justify-content: space-between;
+		gap: 2px var(--space-2);
+		margin: calc(4 * var(--u, 1px)) 0 0;
 		padding: 0;
 		list-style: none;
 
-		@media (min-width: 1024px) {
-			grid-template-columns: repeat(5, minmax(0, 1fr));
+		@media (min-width: 560px) {
+			grid-template-columns: repeat(4, minmax(0, auto));
 		}
 	}
 
 	li button {
-		display: grid;
-		justify-items: center;
-		align-content: start;
+		display: flex;
+		align-items: center;
+		gap: 4px;
 		width: 100%;
-		height: 100%;
-		padding: calc(5 * var(--u, 1px)) 0;
+		min-height: calc(32 * var(--u, 1px));
+		padding: 0;
+		font-size: 15px;
 		line-height: 1.2;
+		text-align: left;
 
 		&:hover {
-			background-color: rgb(255 255 255 / 70%);
+			color: var(--color-sun-red-dark);
 		}
 	}
 
 	.name {
-		max-width: 100%;
-		margin-top: 2px;
-		font-size: max(15px, calc(15 * var(--u, 1px)));
+		overflow: hidden;
 		font-weight: 500;
 		letter-spacing: -0.01em;
-		overflow-wrap: break-word;
-	}
-
-	/* The number stands beside the icon, and the icon stays in the middle */
-	.mark {
-		display: grid;
-		grid-template-columns: 1fr auto 1fr;
-		align-items: center;
-		gap: 6px;
-		width: 100%;
-	}
-
-	.mark > :global(.icon) {
-		grid-column: 2;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 
 	.count {
-		text-align: left;
 		color: var(--color-soft-ink);
-		font-size: 15px;
 	}
 </style>

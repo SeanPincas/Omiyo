@@ -76,9 +76,9 @@ def test_question_cannot_be_answered_twice(client, user, two_words) -> None:
 
 
 def test_game_uses_the_chosen_category(client, user, two_words, add_entry, category_id) -> None:
-    coffee = add_entry(user, kanji=None, hiragana=None, katakana="コーヒー", meaning="coffee", category="Food & Drinks")
+    coffee = add_entry(user, kanji=None, hiragana=None, katakana="コーヒー", meaning="coffee", category="Drinks")
 
-    game = start(client, user, category_id=category_id(user, "Food & Drinks"))
+    game = start(client, user, category_id=category_id(user, "Drinks"))
 
     assert [card["entry_id"] for card in game["cards"]] == [coffee["id"]]
 

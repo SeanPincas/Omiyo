@@ -1,6 +1,6 @@
 import { fail } from '@sveltejs/kit';
 import { readNewWord, textIn } from '#lib/features/words/newWord.ts';
-import { ApiError } from '#lib/server/api/apiError.ts';
+import { saved } from '#lib/server/api/saved.ts';
 import type { Category, Preferences, Progress, WordPage, WordStats } from '#lib/types/backend.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -48,13 +48,3 @@ export const actions: Actions = {
 		);
 	}
 };
-
-/** Shows the backend's own message when it refuses something. */
-async function saved(request: Promise<unknown>) {
-	try {
-		await request;
-	} catch (error) {
-		if (!(error instanceof ApiError)) throw error;
-		return fail(error.status, { message: error.details[0]?.message ?? error.message });
-	}
-}

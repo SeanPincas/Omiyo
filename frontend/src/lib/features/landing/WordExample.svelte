@@ -1,5 +1,6 @@
 <!-- A small working picture of the word list, with made-up entries. -->
 <script lang="ts">
+	import Japanese from '#lib/components/ui/Japanese.svelte';
 	import Reading from '#lib/components/ui/Reading.svelte';
 	import TextField from '#lib/components/ui/TextField.svelte';
 	import EntryScroll from './EntryScroll.svelte';
@@ -33,7 +34,7 @@
 							aria-label="{entry.kanji}, {entry.meaning}"
 							onclick={() => (chosen = entry)}
 						>
-							<span class="japanese-word" lang="ja">{entry.kanji}</span>
+							<span class="japanese-word"><Japanese text={entry.kanji} /></span>
 							<span class="about">
 								<span class="meaning">{entry.meaning}</span>
 								<span class="reading"><Reading of={entry.hiragana} /></span>
@@ -122,7 +123,6 @@
 
 	.meaning {
 		display: none;
-		color: var(--color-soft-ink);
 	}
 
 	.none {

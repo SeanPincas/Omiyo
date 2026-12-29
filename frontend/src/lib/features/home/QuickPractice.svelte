@@ -1,5 +1,6 @@
-<!-- One small question about the user's own words, and what they practiced lately. -->
+<!-- One small question about the user's own words, written on a paper lantern, and what they practiced lately. -->
 <script lang="ts">
+	import Japanese from '#lib/components/ui/Japanese.svelte';
 	import { invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import MoreLink from '#lib/components/ui/MoreLink.svelte';
@@ -7,6 +8,7 @@
 	import { kanaOf, writingOf } from '#lib/features/words/wordText.ts';
 	import type { Progress, Word } from '#lib/types/backend.ts';
 	import { dayName } from './dayName.ts';
+	import PaperLantern from './PaperLantern.svelte';
 	import { questionFor } from './practiceQuestion.ts';
 
 	let { words, progress }: { words: Word[]; progress: Progress } = $props();
@@ -16,6 +18,10 @@
 	const question = $derived(questionFor(words, progress.today, turn));
 	const word = $derived(question?.word);
 	const most = $derived(Math.max(...progress.practice_days.map(({ count }) => count), 1));
+
+	/** Up to three characters are in one row on the lantern. A longer word takes two rows. */
+	const lettersPerRow = (writing: string) =>
+		writing.length > 3 ? Math.ceil(writing.length / 2) : writing.length;
 
 	async function pick(choice: string) {
 		if (answer || !question) return;
@@ -41,17 +47,21 @@
 		{#if answer}<MoreLink onclick={next}>Next word</MoreLink>{/if}
 	</div>
 	{#if question && word}
-		<p role="status">
+		<p class="asked" role="status">
 			{#if !answer}What does this mean?
 			{:else if answer === word.meaning}Yes, that is it.
 			{:else}It means {word.meaning}.{/if}
 		</p>
 		<div class="question">
-			<div class="word" style:--letters={writingOf(word).length}>
-				<span class="writing" lang="ja">{writingOf(word)}</span>
-				<Reading of={kanaOf(word)} soundOnly={!word.kanji} />
+			<div class="lantern">
+				<PaperLantern lit written={word.id}>
+					<span class="writing" lang="ja" style:--letters={lettersPerRow(writingOf(word))}>
+						<Japanese text={writingOf(word)} />
+					</span>
+				</PaperLantern>
 			</div>
 			<div class="choices">
+				<Reading of={kanaOf(word)} soundOnly={!word.kanji} />
 				{#each question.choices as choice (choice)}
 					<button
 						type="button"
@@ -95,44 +105,31 @@
 	}
 
 	.question {
-		--word: calc(122 * var(--u, 1px));
+		--lantern: min(calc(132 * var(--u, 1px)), 46cqi);
 
 		display: grid;
-		grid-template-columns: var(--word) minmax(0, 1fr);
+		grid-template-columns: var(--lantern) minmax(0, 1fr);
 		gap: var(--space-4);
 		align-items: center;
 		margin: calc(4 * var(--u, 1px)) 0 calc(8 * var(--u, 1px));
 	}
 
-	/* The three answers need the room more than the word does */
-	@container (max-width: 270px) {
-		.question {
-			--word: calc(82 * var(--u, 1px));
-
-			gap: 10px;
-		}
-	}
-
-	.word {
-		display: grid;
-		justify-items: center;
-		font-size: calc(18 * var(--u, 1px));
-		line-height: 1.3;
-		text-align: center;
-	}
-
+	/* As large as the paper between the posts allows */
 	.writing {
-		display: grid;
-		align-items: center;
-		height: min(var(--word), calc(104 * var(--u, 1px)));
-		font-size: min(calc(104 * var(--u, 1px)), var(--word) / var(--letters));
+		width: calc(var(--letters) * 1em);
+		font-size: min(40cqi, 60cqi / var(--letters));
 		font-weight: 300;
-		line-height: 1.05;
+		line-height: 1.1;
+		word-break: break-all;
 	}
 
 	.choices {
 		display: grid;
 		gap: calc(6 * var(--u, 1px));
+
+		:global(.reading) {
+			justify-content: start;
+		}
 	}
 
 	button {
@@ -204,5 +201,35 @@
 		height: 7px;
 		border-radius: 7px;
 		background-color: var(--color-ink);
+	}
+
+	/* A narrow column: smaller word, and the days without their lines */
+	@container (max-width: 210px) {
+		.question {
+			--lantern: calc(84 * var(--u, 1px));
+
+			gap: var(--space-2);
+		}
+
+		.asked,
+		.choices {
+			font-size: 15px;
+			letter-spacing: -0.01em;
+		}
+
+		button {
+			min-height: calc(30 * var(--u, 1px));
+			padding-inline: 8px;
+			font-size: 15px;
+		}
+
+		li {
+			grid-template-columns: 1fr auto;
+			font-size: 15px;
+		}
+
+		i {
+			display: none;
+		}
 	}
 </style>

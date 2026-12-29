@@ -1,6 +1,6 @@
 """What a user has chosen, on the Settings page or while using Omiyo."""
 
-from sqlalchemy import CheckConstraint, ForeignKey, Integer, String
+from sqlalchemy import Boolean, CheckConstraint, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from ..database import Base
@@ -33,5 +33,7 @@ class UserPreferences(TimestampMixin, Base):
     words_view: Mapped[str] = mapped_column(String(20), default=DEFAULT_WORDS_VIEW, nullable=False)
     # New words per week.
     weekly_goal: Mapped[int] = mapped_column(Integer, default=DEFAULT_WEEKLY_GOAL, nullable=False)
+    # Finished or skipped, so it does not start by itself again.
+    tutorial_done: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     # Such as "Asia/Manila". Empty until the website has told us where the user is.
     time_zone: Mapped[str | None] = mapped_column(String(64), nullable=True)

@@ -145,7 +145,7 @@ Browser → SvelteKit server → FastAPI → PostgreSQL / Redis
   FastAPI as `Authorization: Bearer <token>`.
 - FastAPI checks the token with Clerk's public key: signature, expiry, and that it was
   made for our site (`azp`).
-- The first time someone arrives, FastAPI creates their Omiyo user and the ten starting
+- The first time someone arrives, FastAPI creates their Omiyo user and the sixteen starting
   categories. Words stay in our own PostgreSQL.
 - `CLERK_SECRET_KEY` stays on the SvelteKit server. It never reaches the browser or Git.
 
@@ -303,7 +303,7 @@ Goal: real data arrives safely, even on plain pages.
       section 7 describes.
       Check: a made-up address is ignored.
 
-Done when: a plain page lists the ten starting categories of a new account.
+Done when: a plain page lists the starting categories of a new account.
 
 **Built on 2026-12-27.** Steps 1 and 4 stay open until Sean pastes the keys and signs up
 with email, Google, Facebook and X.
@@ -413,11 +413,29 @@ address. A cookie brings a refresh back to that tab (`auth/registerCookie.ts`). 
 see the landing page: their picture and name take the place of "Sign in", and "Log in" is gone. Clerk's form
 wears our classes: `clerkLook.ts` and `styles/clerk.scss`.
 
-**How Omiyo works, chosen by Sean (2026-12-27):** A, three paper lanterns, facing the viewer straight on,
-with depth from light and shadow. They light up one after another when the section comes into view.
-Code: `landing/PaperLantern.svelte` and `landing/HowItWorks.svelte`.
-They change one at a time and are not linked: 12 words, the 10 ready-made categories, and 12 other
-meanings (`landing/lanternWords.ts`, `landing/sampleEntries.ts`, `landing/lanternShow.svelte.ts`).
+**How Omiyo works, changed by Sean (2026-12-28):** B, but with three black lily pads and no stones. No boat.
+Code: `landing/LilyPad.svelte` and `landing/HowItWorks.svelte`. The writing changes one pad at a time and is
+not linked: 12 words, the ready-made categories, and 12 other meanings (`landing/stepWords.ts`,
+`landing/sampleEntries.ts`, `landing/stepShow.svelte.ts`).
+Behind them, chosen by Sean (2026-12-29): one background, `landing/ToriiScene.svelte`, after his photo of
+the torii at Miyajima. Torii right, two stone lanterns left, pine branch upper left, cranes, low mountains,
+and a lake that fills the section. The section sets `--horizon`, where the lake starts. The parts are
+separate pictures in `artwork/torii/`, so every screen has its own arrangement.
+The nearest pad is the largest and the farthest the smallest (`--near` in `HowItWorks.svelte`).
+Every reflection, the boat's too, has one ripple: `landing/Reflection.svelte` and `landing/ripple.ts`. Its sizes
+come from the boat's width (`--boat`). Both lakes have the same moving light: `landing/Glints.svelte`.
+The cranes fly like the hero's birds (`birds/crane.ts`, `cranesOverTheLake` in `birds/flock.ts`).
+The branch sways, and tiny leaves fall from it and fade over the lake (`leaves/`). Words on a painting have
+a soft shadow in the lily pads' black: `.on-painting` in `styles/text.scss`.
+The paper lantern moved to the Practice block on Home: `home/PaperLantern.svelte`.
+
+**Japanese colors, design standard from Sean (2026-12-29):** kanji black, kana red, English sound and
+meaning black, on every page. On dark backgrounds: cream, pale red, cream. Details: `styles/README.md`, Text.
+The category list on the landing page shows only kanji and kana, no English sound.
+
+**Typed word, from Sean (2026-12-29):** the word a visitor types appears as the first button, before the
+four sample words, whether Omiyo knows it or not (`ownWord` in `landing/firstWord.ts`). The buttons stay in
+one row, so nothing under them moves. Phones swipe the row.
 
 **Sign-in page changes, from Sean (2026-12-27):** the tab is called Register. Changing tabs rolls the
 scroll up and down again (`HangingScroll` has `rolled`). The name and a subtitle stand beside the scroll
@@ -485,12 +503,12 @@ API: `/entries`, `/entries/stats`, `/categories`, `/reviews/history`,
 | Right upper | Word of the day on the hanging scroll |
 | Right lower | Practice question, short practice history, and a button to the Practice page |
 | Bottom left half | Newest words |
-| Bottom right half | The categories, five in a row, and Add category. Add and edit use the same modal |
+| Bottom right half | The categories, four in a row, and Add category. Add and edit use the same modal |
 | Left edge | Stats button. The stats slide over Home as a floating card |
 
 - Bento is the arrangement, not a box around everything. No containers, or mild glass.
-- From 1400px wide, Home follows the width and height of the window, like the hero. The add-word
-  box takes 70%, and the left and right columns are equally wide. From 800px high everything fits
+- From 1400px wide, Home follows the width and height of the window, like the hero. It takes
+  80% of the window (1200 to 1800px), divided 18 : 69 : 18 with equal sides. From 800px high everything fits
   one screen. A lower window shows the upper part, with the last row one small scroll away.
 - Newest words and Categories are frosted glass (`styles/glass.scss`): still transparent, with the
   mountains softly behind them.
@@ -526,9 +544,11 @@ katakana. Kanji collected, one row, with a link to all.
 - [ ] Step 1: Home page. Desktop is drawn in all three levels, and the stats card is approved.
       Still to draw: phone, and a new user with no words.
       Check: Sean approves it, and it is written in the design notes.
-- [ ] Step 2: Mockups for the Words page (list, grid, and a preview with edit and delete),
-      the Practice page, Settings, the menu and the category modal.
+- [ ] Step 2: Designs for the Practice page and Settings. The Words page is done, see
+      [WORDS_PAGE_DESIGN.md](./WORDS_PAGE_DESIGN.md).
       Check: approved.
+- From 2026-12-29, Sean's rule: no separate mockup page is kept up to date. A design is written
+  in a context file and built straight in the real page.
 
 ### Build
 
@@ -538,11 +558,17 @@ katakana. Kanji collected, one row, with a link to all.
 - [x] Step 4: Home page with real data. Example or Note are two buttons, and an example has a
       Japanese and an English field. Newest words read from top to bottom: meaning, kanji,
       kana, English sound. In the Words block: あさ — asa.
-      Check: it matches the approved mockup. Sean still has to check it on his localhost.
-- [ ] Step 4b: The stats card, a drawer from the left. The numbers come from `/progress`.
-      Check: it matches the approved mockup.
+      Check: it matches the approved mockup. Seen on Sean's localhost (2026-12-29), with no words yet.
+- [x] Step 4b: The stats card, a drawer from the left. The numbers come from `/progress`.
+      `features/stats/`, one component per block. It follows the height of the window, and a
+      low window scrolls inside the card.
+      Check: it matches the approved mockup. Seen on Sean's localhost (2026-12-29), with no words yet.
 - [x] Step 5: First visit with no words.
       Check: the page leads to adding the first word and never looks broken.
+
+- [x] Step 6: Tutorial for a new user: choose hiragana, katakana or kanji, then save three words in
+      the real form. See [TUTORIAL_DESIGN.md](./TUTORIAL_DESIGN.md).
+      Check: it does not start again after finishing or skipping.
 
 Done when: a new user and a user with many words both have a useful Home page.
 
@@ -568,18 +594,19 @@ Needs: backend Phase 10, the dictionary.
 
 ### Find
 
-- [ ] Step 5: Word list with pages and sorting.
+- [x] Step 5: Word list with pages and sorting.
       Check: it stays quick and readable with 500 words.
-- [ ] Step 6: Search by any writing, romaji, meaning or notes.
+- [x] Step 6: Search by any writing, romaji, meaning or notes.
       Check: 犬, いぬ, inu and dog all find the same word.
 - [ ] Step 7: Filter by category and writing. Keep the choices in the address.
+      Category is done. The filter for writing (kanji, hiragana, katakana) is not.
       Check: refresh and Back keep them.
 
 ### Change
 
-- [ ] Step 8: Edit a word.
+- [x] Step 8: Edit a word.
       Check: errors appear beside the right field, and typed text is not lost.
-- [ ] Step 9: Delete with a confirmation.
+- [x] Step 9: Delete with a confirmation.
       Check: the message names the word.
 
 Done when: all of this works on a phone with one hand.
@@ -659,7 +686,7 @@ Done when: finishing a game shows up here.
       Check: a fresh copy runs by following it.
 
 The frontend is ready when every phase is ticked and Sean has used it for a few
-real study sessions. Then backend Phase 8B prepares the launch.
+real study sessions. Then Phase 12: Launch, in the backend plan, comes last.
 
 ## Later
 

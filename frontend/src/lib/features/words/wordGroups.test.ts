@@ -1,0 +1,39 @@
+import { describe, expect, it } from 'vitest';
+import type { Word } from '#lib/types/backend.ts';
+import { dayOf, groupWords } from './wordGroups.ts';
+
+const word = (meaning: string, created_at = '2026-12-29T03:00:00Z') =>
+	({ meaning, created_at }) as Word;
+const names = (words: Word[], sort: 'newest' | 'alphabetical', zone = 'UTC') =>
+	groupWords(words, sort, '2026-12-29', zone).map(({ name, words }) => `${name} ${words.length}`);
+
+describe('groups of words', () => {
+	it('are today, this week and then the months', () => {
+		const words = [
+			word('a'),
+			word('b', '2026-12-28T10:00:00Z'),
+			word('c', '2026-12-23T10:00:00Z'),
+			word('d', '2026-12-22T10:00:00Z'),
+			word('e', '2026-11-02T10:00:00Z')
+		];
+		expect(names(words, 'newest')).toEqual([
+			'Today 1',
+			'This week 2',
+			'December 2026 1',
+			'November 2026 1'
+		]);
+	});
+
+	it('follow the clock where the user is', () => {
+		// Already the 29th in Manila
+		const late = word('a', '2026-12-28T17:00:00Z');
+		expect(names([late], 'newest', 'Asia/Manila')).toEqual(['Today 1']);
+		expect(names([late], 'newest', 'UTC')).toEqual(['This week 1']);
+		expect(dayOf('2026-12-28T17:00:00Z', 'Asia/Manila')).toBe('2026-12-29');
+	});
+
+	it('are the first letters from A to Z', () => {
+		const words = [word('apple'), word('Animal'), word('bridge'), word('3 people')];
+		expect(names(words, 'alphabetical')).toEqual(['A 2', 'B 1', 'Other 1']);
+	});
+});

@@ -1,0 +1,44 @@
+// What the Words page shows is in its address, so refresh, Back and a saved link all keep it.
+
+export const sorts = [
+	{ sort: 'newest', text: 'Newest' },
+	{ sort: 'oldest', text: 'Oldest' },
+	{ sort: 'alphabetical', text: 'A to Z' }
+] as const;
+
+export type WordSort = (typeof sorts)[number]['sort'];
+
+export interface WordQuery {
+	search: string;
+	/** Nothing means every category */
+	category?: number;
+	sort: WordSort;
+	page: number;
+}
+
+/** A number above 0 that the database can hold, or nothing */
+function countIn(text: string | null): number | undefined {
+	const count = Number(text);
+	return Number.isInteger(count) && count > 0 && count < 2 ** 31 ? count : undefined;
+}
+
+export function readQuery(parameters: URLSearchParams): WordQuery {
+	const asked = parameters.get('sort');
+	return {
+		search: (parameters.get('search') ?? '').trim().slice(0, 100),
+		category: countIn(parameters.get('category')),
+		sort: sorts.find(({ sort }) => sort === asked)?.sort ?? 'newest',
+		page: countIn(parameters.get('page')) ?? 1
+	};
+}
+
+/** The end of the address after some changes. Anything but another page starts at page 1 again. */
+export function queryAddress(query: WordQuery, changes: Partial<WordQuery>): string {
+	const { search, category, sort, page } = { ...query, page: 1, ...changes };
+	const parts: string[] = [];
+	if (search) parts.push(`search=${encodeURIComponent(search)}`);
+	if (category) parts.push(`category=${category}`);
+	if (sort !== 'newest') parts.push(`sort=${sort}`);
+	if (page > 1) parts.push(`page=${page}`);
+	return parts.length ? `?${parts.join('&')}` : '';
+}

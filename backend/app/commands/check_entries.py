@@ -2,7 +2,7 @@
 
 It only reads. Nothing is changed or deleted. Run it with:
 
-    docker compose exec api python -m app.commands.check_entries
+    docker compose exec backend python -m app.commands.check_entries
 """
 
 from pydantic import BaseModel, ValidationError

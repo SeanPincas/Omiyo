@@ -1,10 +1,10 @@
 <!--
 	Logging in and creating an account, on a hanging scroll. The sign-in page and the popup on the
-	landing page both show this one. Clerk builds the form inside it.
+	landing page both show this one. Clerk builds the form inside it. When the scroll is
+	rolled up: rollingForm.svelte.ts
 -->
 <script lang="ts">
-	import { onMount, untrack } from 'svelte';
-	import { prefersReducedMotion } from 'svelte/motion';
+	import { onMount } from 'svelte';
 	import { SignIn, SignUp } from 'svelte-clerk/client';
 	import { resolve } from '$app/paths';
 	import { CloseIcon } from '#lib/components/ui/appIcons.ts';
@@ -12,7 +12,7 @@
 	import IconButton from '#lib/components/ui/IconButton.svelte';
 	import LinkTabs from '#lib/components/ui/LinkTabs.svelte';
 	import Logo from '#lib/components/ui/Logo.svelte';
-	import { ROLL_TIME } from '#lib/components/ui/rollTime.ts';
+	import { RollingForm } from './rollingForm.svelte.ts';
 
 	interface Props {
 		creating: boolean;
@@ -22,23 +22,18 @@
 		askedToSignIn?: boolean;
 		/** Changes the tab */
 		onswitch: (creating: boolean) => void;
+		/** How long the painting behind it moves when the tab changes. The scroll waits for it. */
+		glide?: number;
 		/** Only in the popup */
 		onclose?: () => void;
 	}
 
-	let { creating, next, askedToSignIn = false, onswitch, onclose }: Props = $props();
+	let { creating, next, askedToSignIn = false, onswitch, glide = 0, onclose }: Props = $props();
 
-	/** The form on the paper. It changes while the scroll is rolled up, so nobody sees it change. */
-	let shown = $state(untrack(() => creating));
-	const rolled = $derived(shown !== creating);
-	$effect(() => {
-		if (!rolled) return;
-		const timer = setTimeout(
-			() => (shown = creating),
-			prefersReducedMotion.current ? 0 : ROLL_TIME + 60
-		);
-		return () => clearTimeout(timer);
-	});
+	const form = new RollingForm(
+		() => creating,
+		() => glide
+	);
 
 	/** Clerk's form comes from its own servers, so it can fail while the page works */
 	const LONG_WAIT = 12_000;
@@ -69,7 +64,7 @@
 </script>
 
 <div class="scroll">
-	<HangingScroll {rolled}>
+	<HangingScroll rolled={form.rolled}>
 		<div class="paper">
 			{#if onclose}
 				<div class="close">
@@ -79,16 +74,16 @@
 			{:else}
 				<a class="logo logo-link" href={resolve('/(public)')}><Logo size={34} /></a>
 			{/if}
-			<h1>{shown ? 'Start your journal' : 'Log in to your journal'}</h1>
+			<h1>{form.creating ? 'Start your journal' : 'Log in to your journal'}</h1>
 			{#if askedToSignIn}
-				<p class="asked">{shown ? 'Register to continue.' : 'Log in to continue.'}</p>
+				<p class="asked">{form.creating ? 'Register to continue.' : 'Log in to continue.'}</p>
 			{/if}
 			<LinkTabs label="Log in or register" {tabs} />
-			<div class="form">
+			<div class="form" {@attach form.openWhenReady}>
 				<p class="loading" role="status">
 					{slow ? 'The form is not loading. Check your connection, then refresh.' : 'Loading…'}
 				</p>
-				{#if shown}
+				{#if form.creating}
 					<SignUp
 						routing="hash"
 						signInUrl={logIn}

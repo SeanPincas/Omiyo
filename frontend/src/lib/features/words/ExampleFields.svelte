@@ -27,7 +27,7 @@
 			bind:value={japanese}></textarea>
 		{#if sound}
 			<p class="sound" aria-live="polite">
-				<span lang="ja">{sound.kana}</span>
+				<span class="kana" lang="ja">{sound.kana}</span>
 				{sound.romaji}
 			</p>
 		{/if}
@@ -41,7 +41,6 @@
 
 <style>
 	.sound {
-		color: var(--color-sun-red);
 		font-size: var(--text-small);
 		line-height: 1.35;
 

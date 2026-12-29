@@ -20,9 +20,66 @@ test('typing kana, or its sound in English letters, shows the romaji', async ({ 
 	await word.fill('山');
 	await expect(page.getByText('Kana only, please.')).toBeVisible();
 
-	await page.locator('.choice', { hasText: 'コーヒー' }).click();
-	await expect(word).toHaveValue('コーヒー');
+	await page.locator('.choice', { hasText: 'さくら' }).click();
+	await expect(word).toHaveValue('さくら');
 	await expect(page.getByText('Kana only, please.')).toHaveCount(0);
+});
+
+test('the typed word becomes the first choice, before the sample words', async ({ page }) => {
+	const word = page.getByRole('textbox', { name: 'A word in kana' });
+	const choices = page.locator('.samples .choice');
+	const lake = () => page.locator('section.lake').evaluate((element) => element.clientHeight);
+	const height = await lake();
+	await expect(choices).toHaveCount(4);
+
+	await word.fill('');
+	await word.pressSequentially('sushi');
+	await expect(choices).toHaveCount(5);
+	await expect(choices.first()).toHaveText(/すし\s*sushi/);
+	const own = page.getByRole('radio', { name: 'すし, your word' });
+	await expect(own).toBeChecked();
+	expect(await lake()).toBe(height); // Nothing under it moves
+
+	// It waits there while another word is tried
+	await choices.last().click();
+	await expect(word).toHaveValue('さくら');
+	await expect(own).not.toBeChecked();
+	await choices.first().click();
+	await expect(word).toHaveValue('すし');
+
+	// A sample word is not there twice
+	await word.fill('');
+	await word.pressSequentially('neko');
+	await expect(choices).toHaveCount(4);
+	await expect(page.getByRole('radio', { name: 'ねこ, cat' })).toBeChecked();
+});
+
+test('the word follows the chosen writing', async ({ page }) => {
+	const word = page.getByRole('textbox', { name: 'A word in kana' });
+	const choices = page.locator('.samples .choice');
+	const write = (name: string) =>
+		page.getByRole('radio', { name, exact: true }).check({ force: true });
+	await word.fill('');
+	await word.pressSequentially('tori');
+	await expect(choices.first()).toHaveText(/とり\s*tori/);
+
+	await write('Katakana');
+	await expect(word).toHaveValue('トリ');
+	await expect(choices.first()).toHaveText(/トリ\s*tori/);
+	await expect(choices.last()).toHaveText(/バス\s*basu/);
+
+	await write('Kanji');
+	await expect(choices.first()).toHaveText(/鳥\s*tori/);
+	await expect(page.getByRole('radio', { name: '鳥, bird' })).toBeChecked();
+	await word.fill('');
+	await word.pressSequentially('hashi');
+	await expect(choices).toHaveText([/橋/, /箸/, /端/, /山/, /猫/, /水/, /花/]);
+	await choices.nth(1).click();
+	await expect(word).toHaveValue('はし');
+	await expect(page.getByRole('radio', { name: '箸, chopsticks' })).toBeChecked();
+	await word.fill('ぬぬぬ');
+	await expect(page.getByText('Omiyo does not know a kanji for this yet.')).toBeVisible();
+	await expect(choices).toHaveCount(4);
 });
 
 test('a long word keeps its squares and scrolls with the text cursor', async ({ page }) => {
@@ -62,10 +119,26 @@ test('the sample words can be searched and opened', async ({ page }) => {
 	await expect(example.getByText('No sample word matches.')).toBeVisible();
 });
 
-test('the review question shows its answer', async ({ page }) => {
+test('the review question shows its two answers one after the other', async ({ page }) => {
+	const answer = page.locator('#review').getByRole('status');
+	await expect(answer).toHaveText('');
 	await page.getByRole('button', { name: 'What does this mean?' }).click();
-	await expect(page.getByText('ねこ').last()).toBeVisible();
-	await expect(page.getByText('cat', { exact: true })).toBeVisible();
+	// The sun never moves while the answers come and go
+	const moved = page.evaluate(async () => {
+		const sun = document.querySelector('#review .sun')!;
+		const place = () => sun.getBoundingClientRect().top + scrollY;
+		const [start, end] = [place(), performance.now() + 9000];
+		let most = 0;
+		while (performance.now() < end) {
+			most = Math.max(most, Math.abs(place() - start));
+			await new Promise(requestAnimationFrame);
+		}
+		return most;
+	});
+	await expect(answer).toHaveText('Answer: ねこ means ne - ko');
+	await expect(answer).toHaveText('Answer: 猫 means cat');
+	await expect(answer).toHaveText('');
+	expect(await moved).toBeLessThan(0.5);
 });
 
 test('the phone menu works with the keyboard', async ({ page }) => {
@@ -119,7 +192,7 @@ for (const [width, height] of [
 		const footer = (await page.locator('footer').boundingBox())!;
 		const rest = Math.min(height - header.height - footer.height, 920);
 		expect(Math.abs(last - rest)).toBeLessThanOrEqual(12);
-		// The lanterns fit the window, and the scripts have little to show, so they stay short
+		// The lily pads fit the window, and the scripts have little to show, so they stay short
 		expect(steps).toBeLessThan(wanted);
 		expect(scripts).toBeLessThan(wanted * 0.8);
 	});
@@ -139,35 +212,97 @@ test('the footer is one slim row with the links to its maker', async ({ page }) 
 	expect((await footer.boundingBox())!.height).toBeLessThan(70);
 });
 
-test('the lanterns light up one after another when they come into view', async ({ page }) => {
-	const lanterns = page.locator('#how-it-works .lantern.lit');
-	await expect(lanterns).toHaveCount(0);
-	await page.locator('#how-it-works ol').scrollIntoViewIfNeeded();
-	await expect(lanterns).toHaveCount(3);
-
-	// Then they change, one lantern at a time
-	const paper = page.locator('#how-it-works .paper');
-	await expect(paper).toHaveText([/雨/, /Daily Life/, /sea/]);
-	await expect(paper).toHaveText([/猫/, /Communication/, /friend/], { timeout: 12_000 });
+test('a last word waits behind the end of the page, and only there', async ({ page }) => {
+	const lastWord = page.getByText('— the end');
+	await expect(lastWord).toHaveCount(0);
+	await page.locator('footer').scrollIntoViewIfNeeded();
+	await expect(lastWord).toHaveCount(1);
+	// The footer covers it until the page is pulled up past its end
+	const covered = await lastWord.evaluate((word) => {
+		const { x, y } = word.getBoundingClientRect();
+		return !!document.elementFromPoint(x + 2, y + 2)?.closest('footer');
+	});
+	expect(covered).toBe(true);
 });
 
-test('the lanterns stay lit and still when less motion is wanted', async ({ page }) => {
+test('the lily pads show their writing one after another when they come into view', async ({
+	page
+}) => {
+	const pads = page.locator('#how-it-works .pad.shown');
+	await expect(pads).toHaveCount(0);
+	await page.locator('#how-it-works ol').scrollIntoViewIfNeeded();
+	await expect(pads).toHaveCount(3);
+
+	// Then they change, one pad at a time
+	const writing = page.locator('#how-it-works .writing');
+	await expect(writing).toHaveText([/雨/, /Daily Life/, /sea/]);
+	await expect(writing).toHaveText([/猫/, /Communication/, /friend/], { timeout: 12_000 });
+});
+
+for (const [width, height] of [
+	[375, 800],
+	[1024, 768],
+	[1536, 695],
+	[1920, 911]
+]) {
+	test(`the scene behind the lily pads is whole and leaves the words free at ${width}`, async ({
+		page
+	}) => {
+		await page.setViewportSize({ width, height });
+		await page.emulateMedia({ reducedMotion: 'reduce' }); // The branch and the birds never rest
+		const section = page.locator('#how-it-works');
+		await section.scrollIntoViewIfNeeded();
+		await section.locator('li').last().scrollIntoViewIfNeeded();
+		for (const picture of await section.locator('.scene img').all()) {
+			await picture.scrollIntoViewIfNeeded();
+			await expect
+				.poll(() => picture.evaluate((image: HTMLImageElement) => image.naturalWidth))
+				.toBeGreaterThan(0);
+		}
+		const lanterns = (await section.locator('.lanterns').last().boundingBox())!;
+		const pine = (await section.locator('img.pine').boundingBox())!;
+		const words = await section.locator('h2, h3, li > p').evaluateAll((items) =>
+			items.flatMap((item) => {
+				const range = document.createRange();
+				range.selectNodeContents(item);
+				return [...range.getClientRects()].map(({ x, y, width, height }) => ({
+					x,
+					y,
+					width,
+					height
+				}));
+			})
+		);
+		for (const word of words) {
+			for (const part of [lanterns, pine]) {
+				const apart =
+					word.x + word.width <= part.x + 6 ||
+					part.x + part.width <= word.x + 6 ||
+					word.y + word.height <= part.y + 6 ||
+					part.y + part.height <= word.y + 6;
+				expect(apart, JSON.stringify({ word, part })).toBe(true);
+			}
+		}
+	});
+}
+
+test('the lily pads stay still when less motion is wanted', async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: 'reduce' });
 	await page.reload();
 	await page.locator('#how-it-works ol').scrollIntoViewIfNeeded();
-	await expect(page.locator('#how-it-works .lantern.lit')).toHaveCount(3);
+	await expect(page.locator('#how-it-works .pad.shown')).toHaveCount(3);
 	await page.waitForTimeout(4500);
-	await expect(page.locator('#how-it-works .paper').first()).toHaveText(/雨/);
+	await expect(page.locator('#how-it-works .writing').first()).toHaveText(/雨/);
 });
 
-test('the ripples and the boat stop when less motion is wanted', async ({ page }) => {
+test('the boat stops when less motion is wanted', async ({ page }) => {
 	const moving = () =>
 		page
-			.locator('.glint, .boat')
+			.locator('.lake .boat')
 			.evaluateAll((parts) => parts.map((part) => getComputedStyle(part).animationName !== 'none'));
-	expect(await moving()).toEqual([true, true, true]);
+	expect(await moving()).toEqual([true]);
 	await page.emulateMedia({ reducedMotion: 'reduce' });
-	expect(await moving()).toEqual([false, false, false]);
+	expect(await moving()).toEqual([false]);
 });
 
 for (const width of [

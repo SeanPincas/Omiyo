@@ -4,18 +4,20 @@
 	import { kanaToRomaji } from '#lib/japanese/kana.ts';
 
 	/** `soundOnly` is for beside kana that are already shown. */
+	/** `kanaOnly` leaves the sound out. Only where Sean asked for it, such as the category list. */
 	/** `dash` writes it as あさ — asa. */
 	let {
 		of,
 		soundOnly = false,
-		dash = false
-	}: { of: string; soundOnly?: boolean; dash?: boolean } = $props();
+		dash = false,
+		kanaOnly = false
+	}: { of: string; soundOnly?: boolean; dash?: boolean; kanaOnly?: boolean } = $props();
 </script>
 
 <span class="reading">
-	{#if !soundOnly}<span lang="ja">{of}</span>{/if}
+	{#if !soundOnly}<span class="kana" lang="ja">{of}</span>{/if}
 	{#if dash && !soundOnly}<span class="dash">—</span>{/if}
-	<span class="sound" lang="ja-Latn">{kanaToRomaji(of)}</span>
+	{#if !kanaOnly}<span class="sound" lang="ja-Latn">{kanaToRomaji(of)}</span>{/if}
 </span>
 
 <style>
@@ -32,7 +34,6 @@
 	}
 
 	.sound {
-		color: var(--sound-color, var(--color-sun-red));
 		font-family: var(--font-english);
 	}
 </style>

@@ -137,3 +137,50 @@ describe('a slow or broken dictionary', () => {
 		expect([word.result, word.looking]).toEqual(['failed', false]);
 	});
 });
+
+describe('with a chosen writing', () => {
+	async function typedIn(writing: 'hiragana' | 'katakana' | 'kanji', kana: string) {
+		const word = new WordWriting(sampleWords, writing);
+		word.typeKana(kana);
+		await pause();
+		return word;
+	}
+
+	it('offers every word in that writing', async () => {
+		expect(rows(await typedIn('kanji', 'hashi'))).toEqual(['橋', '箸', '端']);
+		expect(rows(await typedIn('hiragana', 'hashi'))).toEqual(['はし', 'はし', 'はし']);
+		const katakana = await typedIn('katakana', 'hashi');
+		expect([katakana.kana, rows(katakana)[0]]).toEqual(['ハシ', 'ハシ']);
+	});
+
+	it('saves only kana for a word in kana', async () => {
+		const word = await typedIn('hiragana', 'hashi');
+		word.pick(word.suggestions[1]);
+		expect([word.kana, word.kanji, word.meaning]).toEqual(['はし', '', 'chopsticks']);
+	});
+
+	it('takes the picked word along to another writing', async () => {
+		const word = await typedIn('kanji', 'hashi');
+		word.pick(word.suggestions[1]);
+		word.writeIn('katakana');
+		await pause();
+		expect([word.kana, word.kanji, word.meaning]).toEqual(['ハシ', '', 'chopsticks']);
+		word.writeIn('kanji');
+		await pause();
+		expect([word.kana, word.kanji]).toEqual(['はし', '箸']);
+	});
+
+	it('forgets a kanji typed by hand when the sound changes', async () => {
+		const word = await typedIn('kanji', 'ramune');
+		word.typeKanji('檸檬');
+		word.typeKana('しろ');
+		expect(word.kanji).toBe('');
+	});
+
+	it('does not guess between two meanings of a waiting word', async () => {
+		const word = new WordWriting(sampleWords);
+		word.startWith({ kana: 'はし', written: 'はし' });
+		await pause();
+		expect([word.writing, word.meaning]).toEqual(['hiragana', '']);
+	});
+});

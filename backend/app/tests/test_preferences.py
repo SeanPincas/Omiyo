@@ -9,6 +9,7 @@ DEFAULTS = {
     "words_per_practice": "steady",
     "words_view": "list",
     "weekly_goal": 10,
+    "tutorial_done": False,
     "time_zone": None,
 }
 
@@ -31,6 +32,12 @@ def test_amounts_are_not_linked(client, user) -> None:
     changed = client.patch(PREFERENCES, headers=user, json={"words_per_practice": "intense", "words_view": "grid"})
 
     assert changed.json() == {**DEFAULTS, "words_per_practice": "intense", "words_view": "grid"}
+
+
+def test_the_tutorial_is_remembered(client, user) -> None:
+    changed = client.patch(PREFERENCES, headers=user, json={"tutorial_done": True})
+
+    assert changed.json() == {**DEFAULTS, "tutorial_done": True}
 
 
 def test_each_person_has_their_own_choices(client, user, other_user) -> None:

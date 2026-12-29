@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Japanese from '#lib/components/ui/Japanese.svelte';
 	import Reading from '#lib/components/ui/Reading.svelte';
 	import { categories } from './sampleEntries.ts';
 </script>
@@ -8,7 +9,7 @@
 		<div>
 			<h2 id="categories-title" class="text-section">Find words by the way you remember them.</h2>
 			<p class="text-lead">
-				Start with ten categories and add your own. General always shows everything together.
+				Start with sixteen categories and add your own. General always shows everything together.
 			</p>
 		</div>
 		<div>
@@ -18,8 +19,8 @@
 					<li>
 						{category.name}
 						<span class="word">
-							<span class="japanese-word" lang="ja">{category.word}</span>
-							<Reading of={category.reading} />
+							<span class="japanese-word"><Japanese text={category.word} /></span>
+							<Reading of={category.reading} kanaOnly />
 						</span>
 					</li>
 				{/each}
@@ -65,7 +66,7 @@
 
 	ul {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
 		column-gap: var(--space-6);
 		margin: 0;
 		padding: 0;
@@ -95,15 +96,7 @@
 
 		li {
 			align-items: center;
-			padding-block: clamp(6px, 1.4svh, 20px);
-		}
-
-		/* The reading under the word, so every row is equally high */
-		.word {
-			flex: none;
-			flex-direction: column;
-			align-items: flex-end;
-			line-height: 1.3;
+			padding-block: clamp(3px, 0.8svh, 14px);
 		}
 	}
 </style>

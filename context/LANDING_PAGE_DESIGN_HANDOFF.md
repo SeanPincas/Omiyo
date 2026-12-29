@@ -226,6 +226,17 @@ where the words go afterwards, so you can find them again.
 romaji under each square, and the sample words are wave tiles. Typing `yama` also gives
 やま.
 
+**Choice of writing (Sean, 2026-12-29):** above the box stand Hiragana, Katakana and Kanji.
+
+| Choice | The box | The button that pops up |
+|---|---|---|
+| Hiragana | とり | とり tori |
+| Katakana | トリ | トリ tori |
+| Kanji | typed in hiragana or katakana | 鳥 tori, up to three when a sound has several |
+
+The four sample words follow the choice. The chosen writing goes along to the add-word form on Home, and
+the tutorial does not start over a word that someone brought along. Code: `landing/wordBox.svelte.ts`.
+
 **Movement**
 
 - Light streaks drift slowly over the reflections.
@@ -316,8 +327,16 @@ Finish with a simple E–S reflection, then see which words deserve another look
 The letter is not saved.
 ```
 
-A large red sun holds 猫 and a `What does this mean?` button. Pressing it shows
-`cat` and `ねこ`. Keep the waves from showing through the sun or behind the text.
+A large red sun holds 猫, ねこ without its English sound, and a `What does this mean?` button.
+Below the sun two answers show one after the other in the same place, 3.6 seconds each. The sun
+never moves while they come and go (Sean, 2026-12-29):
+
+```text
+Answer: ねこ means ne - ko
+Answer: 猫 means cat
+```
+
+They come by themselves about 2 seconds after the sun is in view, and each time the button is pressed. Keep the waves from showing through the sun or behind the text.
 
 Do not advertise leaderboards, streaks, rankings, speed, or permanent scores.
 
@@ -327,8 +346,10 @@ The one ink-black section, with large characters in washi white:
 
 ```text
 あいう        アイウ        犬猫山
-Hiragana     Katakana     Kanji
+HIRAGANA     KATAKANA     KANJI
 ```
+
+The names are in capitals, centered under their characters (Sean, 2026-12-29).
 
 Supporting text, which is also the section heading:
 
@@ -411,6 +432,30 @@ screen.** Never stack plain text above or below the painting.
 
 Exact values are at the bottom of `frontend/src/routes/(public)/+page.svelte`. The canvas
 shows the earlier, taller version.
+
+## Behind the end of the page
+
+Pulling the page up past the footer shows the blank white sheet the page is painted on. It stays
+white (Sean, 2026-12-29), with `終わり owari — the end` in ink on it. It is `components/layout/PageEnd.svelte`. Nobody sees it without pulling.
+
+## The scroll on the sign-in page
+
+The page opens with the scroll rolled up. It unrolls when the form is there, for Log in and for
+Register. Changing the tab has this order (Sean, 2026-12-29):
+
+1. The scroll rolls up.
+2. The painting moves, down to the lake or up to the valley. The scroll stays closed.
+3. When the painting has settled, the scroll opens with the other form.
+
+The times are in `features/auth/rollingForm.svelte.ts`. The popup on the landing page has no painting,
+so its scroll opens again right after step 1.
+
+### The name beside the scroll
+
+On windows from 1024px, "Omiyo" ripples away like a reflection and `お美代`, with おみよ — omiyo
+under it, comes out of the ripple, then back again (Sean, 2026-12-29). Each stays about 4.6 seconds.
+The words below never move. The Japanese word and the times are in `features/auth/nameShow.svelte.ts`.
+It is the name in kanji, from the third idea on the logo canvas.
 
 ## Review question on the red sun
 

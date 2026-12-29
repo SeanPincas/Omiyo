@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { beVisitor, signIn } from './support/fakeClerk.ts';
 
 const BACKEND = 'http://localhost:4174';
@@ -14,13 +14,19 @@ test.beforeEach(async ({ page, context, baseURL }) => {
 	await page.waitForLoadState('networkidle');
 });
 
+const writeIn = (page: Page, writing: string) =>
+	page.getByRole('radio', { name: writing, exact: true }).check({ force: true });
+
 test('a word is typed, its kanji picked, and saved with an example', async ({ page }) => {
+	await writeIn(page, 'Kanji');
 	await page.getByRole('textbox', { name: 'How it sounds' }).pressSequentially('hashi');
 	await page.getByRole('button', { name: 'bridge' }).click();
 	await expect(page.getByRole('textbox', { name: 'Meaning' })).toHaveValue('bridge');
-	await page.getByRole('textbox', { name: 'Japanese' }).fill('橋をわたります。');
+	await page.getByRole('button', { name: 'Example' }).click();
+	await page.getByRole('textbox', { name: 'Japanese sentence' }).fill('橋をわたります。');
 	await expect(page.getByText('hashi o watarimasu')).toBeVisible();
-	await page.getByRole('textbox', { name: 'English' }).fill('I cross the bridge.');
+	await page.getByRole('textbox', { name: 'English sentence' }).fill('I cross the bridge.');
+	await page.getByRole('button', { name: 'Done' }).click();
 
 	// Nothing is sent while something is missing
 	await page.getByRole('button', { name: 'Save word' }).click();
@@ -54,6 +60,7 @@ test('a word is typed, its kanji picked, and saved with an example', async ({ pa
 });
 
 test('a word that is not saved stays in the form', async ({ page }) => {
+	await writeIn(page, 'Kanji');
 	await page.getByRole('textbox', { name: 'How it sounds' }).fill('とけい');
 	// Not a known word, so the kanji can be typed
 	await page.getByRole('textbox', { name: 'Kanji' }).fill('時計');
@@ -68,16 +75,69 @@ test('a word that is not saved stays in the form', async ({ page }) => {
 	await expect(page.getByRole('textbox', { name: 'Meaning' })).toHaveValue('clock');
 });
 
-test('example and note take turns, and switching loses nothing', async ({ page }) => {
-	const japanese = page.getByRole('textbox', { name: 'Japanese' });
-	const note = page.getByRole('textbox', { name: 'Note' });
-	await japanese.fill('ねこです');
-	await expect(note).toBeHidden();
-	await page.getByRole('radio', { name: 'Note' }).check({ force: true });
-	await expect(japanese).toBeHidden();
-	await note.fill('Seen at the park');
-	await page.getByRole('radio', { name: 'Example' }).check({ force: true });
-	await expect(japanese).toHaveValue('ねこです');
+test('one word in three writings', async ({ page }) => {
+	const sound = page.getByRole('textbox', { name: 'How it sounds' });
+	const choices = page.getByRole('group', { name: 'Which one do you mean?' }).getByRole('button');
+	await sound.pressSequentially('shiro');
+	await expect(choices).toHaveText([/しろ\s*white/, /しろ\s*castle/]);
+	await choices.first().click();
+
+	await writeIn(page, 'Katakana');
+	await expect(sound).toHaveValue('シロ');
+	await expect(page.getByRole('textbox', { name: 'Meaning' })).toHaveValue('white');
+
+	await writeIn(page, 'Kanji');
+	await expect(choices).toHaveText([/白/, /城/]);
+	await expect(choices.first()).toHaveAttribute('aria-pressed', 'true');
+	await expect(page.getByText('シロ in katakana')).toBeVisible();
+
+	// A sound with many words shows five at a time
+	await sound.fill('はし');
+	await expect(choices).toHaveCount(5);
+	await page.getByRole('button', { name: 'More words' }).click();
+	await expect(choices).toHaveText([/階/, /愛し/]);
+	await expect(page.getByRole('button', { name: 'More words' })).toBeDisabled();
+	await page.getByRole('button', { name: 'Words before' }).click();
+	await expect(choices.first()).toContainText('橋');
+
+	// A kanji typed by hand does not stay for the next word
+	await sound.fill('らむね');
+	await page.getByRole('textbox', { name: 'Kanji' }).fill('檸檬');
+	await sound.fill('あお');
+	await expect(page.getByRole('textbox', { name: 'Kanji' })).toHaveValue('');
+
+	// The next visit starts with the same writing
+	await page.reload();
+	await expect(page.getByRole('radio', { name: 'Kanji', exact: true })).toBeChecked();
+});
+
+test('a note and an example open in a dialog, and show in the form', async ({ page }) => {
+	await page.getByRole('button', { name: 'Note' }).click();
+	await page.getByRole('dialog').getByRole('textbox').fill('Seen at the park');
+	await page.getByRole('button', { name: 'Done' }).click();
+	await expect(page.getByRole('button', { name: 'Note Seen at the park' })).toBeVisible();
+	await page.getByRole('button', { name: 'Example' }).click();
+	await page.getByRole('textbox', { name: 'Japanese sentence' }).fill('ねこです');
+	await page.keyboard.press('Escape');
+	await page.getByRole('button', { name: 'Example ねこです' }).click();
+	await expect(page.getByRole('textbox', { name: 'Japanese sentence' })).toHaveValue('ねこです');
+});
+
+test('the other sentence is filled in by a browser that can translate', async ({ page }) => {
+	await page.addInitScript(() => {
+		Object.assign(globalThis, {
+			Translator: {
+				availability: () => Promise.resolve('available'),
+				create: () => Promise.resolve({ translate: () => Promise.resolve('It is a cat.') })
+			}
+		});
+	});
+	await page.reload();
+	await page.waitForLoadState('networkidle');
+	await page.getByRole('button', { name: 'Example' }).click();
+	await page.getByRole('textbox', { name: 'Japanese sentence' }).pressSequentially('ねこです');
+	await expect(page.getByRole('textbox', { name: 'English sentence' })).toHaveValue('It is a cat.');
+	await expect(page.getByText('Translated by your browser.')).toBeVisible();
 });
 
 test('the search finds words', async ({ page }) => {
@@ -147,6 +207,38 @@ test('a word typed on the landing page is waiting on Home', async ({ page, conte
 	await expect(page.getByRole('textbox', { name: 'How it sounds' })).toHaveValue('ねこ');
 });
 
+test('the stats card opens over the page, turns its charts and closes', async ({ page }) => {
+	const open = page.getByRole('button', { name: 'Stats' });
+	await open.click();
+	const card = page.getByRole('dialog', { name: 'Your progress' });
+	await expect(card).toBeVisible();
+	await expect(card.getByRole('heading', { name: '2-day streak' })).toBeVisible();
+	await expect(card.getByText('4 of 46')).toBeVisible();
+	await expect(card.getByRole('listitem').filter({ hasText: '猫' })).toContainText('ねこ');
+
+	await expect(card.getByRole('img', { name: /^Active on 1 day / })).toBeVisible();
+	await card.getByRole('button', { name: 'Next chart' }).click();
+	await expect(card.getByRole('img', { name: 'Words at the end of each month' })).toBeVisible();
+
+	await page.keyboard.press('Escape');
+	await expect(card).toBeHidden();
+	await expect(open).toBeFocused();
+	await open.click();
+	await card.getByRole('button', { name: 'Close' }).click();
+	await expect(card).toBeHidden();
+});
+
+for (const width of [320, 768, 1024, 1536]) {
+	test(`the stats card has no sideways scroll at ${width}`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 800 });
+		await page.getByRole('button', { name: 'Stats' }).click();
+		const extra = await page
+			.locator('dialog .card')
+			.evaluate((card) => card.scrollWidth - card.clientWidth);
+		expect(extra).toBe(0);
+	});
+}
+
 for (const [width, height] of [
 	[320, 568],
 	[375, 800],
@@ -177,10 +269,35 @@ for (const [width, height] of [
 			await box('categories')
 		];
 		const all = practice.x + practice.width - words.x;
-		expect(add.width / all).toBeGreaterThanOrEqual(0.699);
+		// In parts of 18, 69 and 18
+		expect(Math.abs(all - Math.min(Math.max(1200, width * 0.8), 1800))).toBeLessThan(1);
+		expect(words.width / all).toBeCloseTo(18 / 105, 2);
 		expect(Math.abs(words.width - practice.width)).toBeLessThan(1);
 		// The paper is always whole in the window. A high window shows the last row too.
 		expect(add.y + add.height).toBeLessThanOrEqual(height);
 		if (height >= 800) expect(categories.y + categories.height).toBeLessThanOrEqual(height);
+	});
+}
+
+for (const [writing, chosen] of [
+	['Kanji', '鳥'],
+	['Hiragana', 'とり'],
+	['Katakana', 'トリ']
+]) {
+	test(`a word from the landing page arrives in ${writing}`, async ({ page }) => {
+		await fetch(`${BACKEND}/test/new-user`);
+		await page.goto('/');
+		await page.waitForLoadState('networkidle');
+		await page.getByRole('radio', { name: writing, exact: true }).check({ force: true });
+		const box = page.getByRole('textbox', { name: 'A word in kana' });
+		await box.fill('');
+		await box.pressSequentially('tori');
+		await page.getByRole('link', { name: 'Start with this word' }).click();
+		await expect(page).toHaveURL('/home');
+		const picked = page.locator('.choices button[aria-pressed="true"]');
+		await expect(picked).toContainText(chosen);
+		await expect(page.getByRole('radio', { name: writing, exact: true })).toBeChecked();
+		// The tutorial does not get in the way of their own word
+		await expect(page.getByRole('dialog')).toHaveCount(0);
 	});
 }

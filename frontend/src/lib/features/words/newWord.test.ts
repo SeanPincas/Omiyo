@@ -62,4 +62,10 @@ describe('readNewWord', () => {
 			problems: { sound: 'This is not a complete sound yet.' }
 		});
 	});
+
+	it('needs a kanji when that is the chosen writing', () => {
+		const fields = { kana: 'らむね', meaning: 'lemon soda', category: '1', writing: 'kanji' };
+		expect(read({ ...fields, kanji: 'らむね' })).toHaveProperty('problems.kanji');
+		expect(read({ ...fields, writing: 'hiragana' })).toHaveProperty('word.hiragana', 'らむね');
+	});
 });

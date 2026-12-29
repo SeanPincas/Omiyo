@@ -109,6 +109,11 @@
 		letter-spacing: calc(var(--square) - var(--letter));
 	}
 
+	// A box that only takes kana
+	input.kana {
+		color: var(--color-kana);
+	}
+
 	.open-list {
 		flex: none;
 		align-self: stretch;

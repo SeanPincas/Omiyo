@@ -15,7 +15,7 @@
 <section class="hero">
 	<ValleyPicture />
 
-	<div class="page-width words">
+	<div class="page-width words on-painting">
 		<h1>Remember the Japanese you learn.</h1>
 		<p class="text-lead">
 			A calm vocabulary journal for the words, readings and kanji you discover along the way.

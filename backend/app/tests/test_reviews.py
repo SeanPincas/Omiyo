@@ -9,7 +9,7 @@ def review(client, headers, entry_id: int):
 
 def test_reviews_appear_in_history_and_totals(client, user, add_entry, category_id) -> None:
     dog = add_entry(user)
-    rain = add_entry(user, kanji="雨", hiragana="あめ", meaning="rain", category="Nature & Environment")
+    rain = add_entry(user, kanji="雨", hiragana="あめ", meaning="rain", category="Nature")
     for entry in (dog, dog, rain):
         assert review(client, user, entry["id"]).status_code == 201
 
@@ -24,7 +24,7 @@ def test_reviews_appear_in_history_and_totals(client, user, add_entry, category_
     assert stats["unique_entries"] == 2
     assert {row["category_name"]: row["event_count"] for row in stats["categories"]} == {
         "Animals": 2,
-        "Nature & Environment": 1,
+        "Nature": 1,
     }
 
 

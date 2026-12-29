@@ -1,6 +1,9 @@
-import { finishKana, typeKana } from '#lib/japanese/kana.ts';
+import { finishKana, toHiragana, typeKana } from '#lib/japanese/kana.ts';
 import type { Reading } from '#lib/japanese/practiceSquares.ts';
+import type { Word } from '#lib/types/backend.ts';
+import { inWriting, writingUsed, type Writing } from './writing.ts';
 import { hasKanji, type KnownWord, type WordFinder } from './wordFinder.ts';
+import { kanaOf } from './wordText.ts';
 
 /** Wait for a pause in typing, so the dictionary is not asked for every letter. */
 const PAUSE = 150;
@@ -10,9 +13,12 @@ export type Suggestion = KnownWord | 'no kanji';
 
 /**
  * How a word is written, while it is being added: type the sound, pick the kanji, and the
- * meaning fills in. The user can also type every part by hand.
+ * meaning fills in. The user can also type every part by hand. With a chosen writing, every word is
+ * offered in that writing only.
  */
 export class WordWriting {
+	/** `any` offers kanji and the sound without kanji together, for changing a saved word. */
+	#writing = $state<Writing | 'any'>('any');
 	kana = $state('');
 	kanji = $state('');
 	meaning = $state('');
@@ -33,9 +39,35 @@ export class WordWriting {
 	#finder: WordFinder;
 	#timer: ReturnType<typeof setTimeout> | undefined;
 	#search = 0;
+	/** Picked by itself as soon as it is in the list */
+	#wanted: { written?: string; meaning?: string } | undefined;
 
-	constructor(finder: WordFinder) {
+	constructor(finder: WordFinder, writing: Writing | 'any' = 'any') {
 		this.#finder = finder;
+		this.#writing = writing;
+	}
+
+	get writing() {
+		return this.#writing;
+	}
+
+	/** The same word in another writing. Its meaning goes along, so 白 becomes しろ, white. */
+	writeIn(writing: Writing) {
+		if (writing === this.#writing) return;
+		const meaning = this.#picked?.meaning;
+		this.#writing = writing;
+		this.kanji = '';
+		this.typeKana(writing === 'kanji' ? toHiragana(this.kana) : this.kana);
+		if (meaning) this.#wanted = { meaning };
+	}
+
+	/** Starts with a saved word, to change it. */
+	static of(word: Word, finder: WordFinder): WordWriting {
+		const writing = new WordWriting(finder);
+		writing.kana = kanaOf(word);
+		writing.kanji = word.kanji ?? '';
+		writing.meaning = word.meaning;
+		return writing;
 	}
 
 	/** How each part of the kanji sounds. */
@@ -50,9 +82,20 @@ export class WordWriting {
 		return !!this.#picked && this.meaning === this.#picked.meaning;
 	}
 
+	/** Starts with a word that was already chosen, such as 鳥 or only とり. */
+	startWith({ kana, written }: { kana: string; written: string }) {
+		this.#writing = writingUsed(written);
+		this.typeKana(kana);
+		this.#wanted = { written };
+	}
+
 	/** Returns the text to show and where the cursor goes. */
 	typeKana(text: string, cursor = text.length): { text: string; cursor: number } {
-		const typed = typeKana(text, cursor);
+		const letters = typeKana(text, cursor);
+		const typed = { ...letters, text: this.#written(letters.text) };
+		// A kanji that was typed by hand belonged to the sound before
+		if (this.#writing === 'kanji' && finishKana(typed.text) !== finishKana(this.kana))
+			this.kanji = '';
 		this.kana = typed.text;
 		this.#forgetPicked();
 		this.#lookUp(
@@ -60,10 +103,10 @@ export class WordWriting {
 			// A Japanese keyboard may put the kanji here. Then offer that word.
 			(typed) => (hasKanji(typed) ? this.#finder.byWriting(typed) : this.#finder.bySound(typed)),
 			(words) => {
-				const keepSound = words.some((word) => hasKanji(word.written)) && !hasKanji(this.kana);
-				this.suggestions = keepSound ? [...words, 'no kanji'] : words;
-				this.result = words.length ? 'found' : 'not found';
+				this.suggestions = this.#offer(words);
+				this.result = this.suggestions.length ? 'found' : 'not found';
 				this.show();
+				this.#pickWanted();
 			}
 		);
 		return typed;
@@ -96,7 +139,7 @@ export class WordWriting {
 	pick(suggestion: Suggestion) {
 		this.choice = suggestion;
 		if (suggestion === 'no kanji') {
-			this.kana = finishKana(this.kana);
+			this.kana = this.#written(finishKana(this.kana));
 			this.#forgetPicked();
 			this.kanji = '';
 		} else {
@@ -114,7 +157,39 @@ export class WordWriting {
 	/** Call when the user leaves the sound box. */
 	finish() {
 		this.open = false;
-		if (this.kana) this.kana = finishKana(this.kana);
+		if (this.kana) this.kana = this.#written(finishKana(this.kana));
+	}
+
+	#pickWanted() {
+		const wanted = this.#wanted;
+		if (!wanted) return;
+		const fits = this.suggestions.filter(
+			(word) =>
+				word !== 'no kanji' &&
+				(wanted.written ? word.written === wanted.written : word.meaning === wanted.meaning)
+		);
+		// しろ can be white or castle. Only the user knows which.
+		if (fits.length === 1) this.pick(fits[0]);
+	}
+
+	/** Kana in the chosen writing */
+	#written(kana: string): string {
+		return this.#writing === 'any' ? kana : inWriting(kana, this.#writing);
+	}
+
+	#offer(words: KnownWord[]): Suggestion[] {
+		if (this.#writing === 'any') {
+			const keepSound = words.some((word) => hasKanji(word.written)) && !hasKanji(this.kana);
+			return keepSound ? [...words, 'no kanji'] : words;
+		}
+		if (this.#writing === 'kanji') return words.filter((word) => hasKanji(word.written));
+		// In kana many kanji look the same, so every meaning is there once
+		return words
+			.filter((word, place) => words.findIndex(({ meaning }) => meaning === word.meaning) === place)
+			.map(({ kana, meaning }) => {
+				const written = this.#written(kana);
+				return { written, kana: written, meaning };
+			});
 	}
 
 	#use(word: KnownWord) {
@@ -136,6 +211,7 @@ export class WordWriting {
 	#stopLooking() {
 		clearTimeout(this.#timer);
 		this.choice = undefined;
+		this.#wanted = undefined;
 		this.#search += 1;
 		this.looking = false;
 		this.suggestions = [];

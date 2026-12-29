@@ -1,39 +1,29 @@
 <!--
 	A square paper lantern (andon) seen from the front, with something written on its paper. It is as
 	wide as the element around it. The picture is painted twice, dark and lit, and `lit` fades
-	between them. When `written` changes, the old ink fades and the new ink appears.
+	between them.
 -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { blur } from 'svelte/transition';
-	import { prefersReducedMotion } from 'svelte/motion';
+	import FadingInk from '#lib/components/ui/FadingInk.svelte';
 	import dark from './artwork/lantern-dark.webp';
 	import light from './artwork/lantern-lit.webp';
 
 	interface Props {
 		lit: boolean;
 		/** What the children show */
-		written: object;
+		written: unknown;
 		children: Snippet;
 	}
 
 	let { lit, written, children }: Props = $props();
-
-	const FADE = 650;
-	const ink = (delay: number) =>
-		prefersReducedMotion.current ? { duration: 0 } : { duration: FADE, amount: 7, delay };
 </script>
 
 <div class={['lantern', { lit }]}>
 	<div class="glow"></div>
 	<img src={dark} alt="" width="750" height="925" loading="lazy" />
 	<img class="light" src={light} alt="" width="750" height="925" loading="lazy" />
-	<!-- Only an example of what the text beside the lantern says -->
-	<div class="paper" aria-hidden="true">
-		{#key written}
-			<div class="ink" in:blur={ink(FADE * 0.7)} out:blur={ink(0)}>{@render children()}</div>
-		{/key}
-	</div>
+	<div class="paper"><FadingInk {written}>{@render children()}</FadingInk></div>
 </div>
 
 <style>
@@ -103,17 +93,7 @@
 	.paper {
 		position: absolute;
 		inset: 27% 19% 26%;
-		display: grid;
 		color: var(--color-ink);
-		text-align: center;
-	}
-
-	/* The old and the new writing share one place while they change */
-	.ink {
-		grid-area: 1 / 1;
-		display: grid;
-		place-content: center;
-		justify-items: center;
 	}
 
 	@media (prefers-reduced-motion: reduce) {

@@ -46,6 +46,8 @@ $art: '../assets/backgrounds';
 
 // Ink black. Use it for one section on a page, or a footer.
 .background-ink {
+	--color-kana: var(--color-sun-red-pale);
+
 	background-color: var(--color-ink);
 	color: var(--color-on-ink);
 }

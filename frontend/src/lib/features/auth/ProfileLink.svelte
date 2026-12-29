@@ -63,9 +63,14 @@
 
 	/* A long name must not push the menu away */
 	.name {
+		display: -webkit-box;
 		max-width: 11em;
 		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+		line-height: 1.22;
+		overflow-wrap: anywhere;
+		/* It goes on in a second and third row */
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 3;
+		line-clamp: 3;
 	}
 </style>

@@ -1,63 +1,218 @@
-<!-- "Which one do you mean?" The words that sound like what was typed, side by side. -->
+<!--
+	"Which one do you mean?" The words that sound like what was typed, five at a time. The arrows stand
+	in the padding of the form, which is --side wide, so the words keep all of the room. Without words the
+	five boxes stay, empty, with the `hint` above them.
+-->
 <script lang="ts">
+	import type { Snippet } from 'svelte';
+	import { LeftIcon, RightIcon } from '#lib/components/ui/appIcons.ts';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import Japanese from '#lib/components/ui/Japanese.svelte';
 	import { kanaToRomaji } from '#lib/japanese/kana.ts';
+	import type { KnownWord } from './wordFinder.ts';
 	import type { WordWriting } from './wordWriting.svelte.ts';
 
 	interface Props {
 		word: WordWriting;
-		/** Whether the user already has this written word. */
-		isSaved: (written: string) => boolean;
+		/** Whether the user already has this word. */
+		isSaved: (word: KnownWord) => boolean;
+		/** What to do, or what went wrong, while there are no words to pick */
+		hint: Snippet;
 	}
 
-	let { word, isSaved }: Props = $props();
+	let { word, isSaved, hint }: Props = $props();
 
 	const id = $props.id();
+
+	const ON_A_PAGE = 5;
+	const pages = $derived(Math.ceil(word.suggestions.length / ON_A_PAGE));
+	/** Starts at the picked word, or at the first page for new words */
+	let page = $derived(
+		word.choice ? Math.max(0, Math.floor(word.suggestions.indexOf(word.choice) / ON_A_PAGE)) : 0
+	);
+	const empty = $derived(
+		ON_A_PAGE - Math.min(ON_A_PAGE, word.suggestions.length - page * ON_A_PAGE)
+	);
+	const shown = $derived(word.suggestions.slice(page * ON_A_PAGE, (page + 1) * ON_A_PAGE));
+	let turned = $state(1);
+
+	function turn(by: 1 | -1) {
+		turned = by;
+		page += by;
+	}
+
+	/** Long meanings get smaller letters, so every box stays the same size */
+	const sizeOf = (meaning: string) =>
+		meaning.length > 42 ? 'very-long' : meaning.length > 12 ? 'long' : undefined;
 </script>
 
-<p {id} class="question">Which one do you mean?</p>
-<div class="choices" role="group" aria-labelledby={id}>
-	{#each word.suggestions as suggestion, place (place)}
-		<button
-			type="button"
-			aria-pressed={word.choice === suggestion}
-			onclick={() => word.pick(suggestion)}
-		>
-			{#if suggestion === 'no kanji'}
-				<span class="kana" lang="ja">{word.kana}</span>
-				{kanaToRomaji(word.kana)}, no kanji
-			{:else}
-				<span class="written" lang="ja" style:--letters={suggestion.written.length}>
-					{suggestion.written}
-				</span>
-				{suggestion.meaning}
-				{#if isSaved(suggestion.written)}<small>Saved</small>{/if}
-			{/if}
-		</button>
-	{/each}
+<div class="top">
+	<p {id} class={{ question: word.suggestions.length }} aria-live="polite">
+		{#if word.suggestions.length}Which one do you mean?{:else}{@render hint()}{/if}
+	</p>
+	{#if pages > 1}<span class="count" aria-live="polite">{page + 1} / {pages}</span>{/if}
+</div>
+<div class="row">
+	<button
+		type="button"
+		class="turn"
+		aria-label="Words before"
+		disabled={page === 0}
+		onclick={() => turn(-1)}
+	>
+		<Icon icon={LeftIcon} size={22} />
+	</button>
+	{#key page}
+		<div class="choices" role="group" aria-labelledby={id} style:--turned={turned}>
+			{#each shown as suggestion, place (place)}
+				<button
+					type="button"
+					aria-pressed={word.choice === suggestion}
+					onclick={() => word.pick(suggestion)}
+				>
+					{#if suggestion === 'no kanji'}
+						<span class="kana" lang="ja">{word.kana}</span>
+						{kanaToRomaji(word.kana)}, no kanji
+					{:else}
+						<span class="written" lang="ja" style:--letters={suggestion.written.length}>
+							<Japanese text={suggestion.written} />
+						</span>
+						<span class={['meaning', sizeOf(suggestion.meaning)]} title={suggestion.meaning}>
+							{suggestion.meaning}
+						</span>
+						{#if isSaved(suggestion)}<small>Saved</small>{/if}
+					{/if}
+				</button>
+			{/each}
+			{#each { length: empty }, place (place)}<span class="empty"></span>{/each}
+		</div>
+	{/key}
+	<button
+		type="button"
+		class="turn next"
+		aria-label="More words"
+		disabled={page >= pages - 1}
+		onclick={() => turn(1)}
+	>
+		<Icon icon={RightIcon} size={22} />
+	</button>
 </div>
 
 <style>
-	.question {
+	.top p {
+		min-height: 24px;
+		color: var(--color-faded-ink);
+	}
+
+	.top .question {
+		color: inherit;
 		font-size: max(15px, calc(16 * var(--u, 1px)));
 		font-weight: 600;
 	}
 
-	.choices {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
-		gap: 10px;
+	.top {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+	}
+
+	.count {
+		color: var(--color-faded-ink);
+		font-size: var(--text-small);
+	}
+
+	.row {
+		position: relative;
 		margin-top: 4px;
 	}
 
-	button {
+	.choices {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 10px;
+		animation: turn 180ms cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	@keyframes turn {
+		from {
+			opacity: 0;
+			transform: translateX(calc(var(--turned) * 14px));
+		}
+	}
+
+	/* Phones have no room at the sides, so there the arrows stand above the words */
+	.turn {
+		position: absolute;
+		right: 40px;
+		bottom: 100%;
+		display: grid;
+		place-items: center;
+		width: 40px;
+		height: 36px;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--color-sun-red);
+		cursor: pointer;
+
+		&:hover:enabled {
+			color: var(--color-sun-red-dark);
+		}
+
+		&:disabled {
+			color: var(--color-line);
+			cursor: default;
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--color-sun-red);
+			outline-offset: -2px;
+		}
+	}
+
+	.next {
+		right: 0;
+	}
+
+	@media (max-width: 767px) {
+		.count {
+			display: none;
+		}
+	}
+
+	@media (min-width: 768px) {
+		.choices {
+			grid-template-columns: repeat(5, minmax(0, 1fr));
+		}
+
+		/* As high as the words, and as wide as the padding of the form */
+		.turn {
+			inset: 0 100% 0 auto;
+			width: var(--side, 24px);
+			height: auto;
+		}
+
+		.next {
+			inset: 0 auto 0 100%;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.choices {
+			animation: none;
+		}
+	}
+
+	.choices button {
+		container-type: inline-size;
 		position: relative;
 		display: grid;
 		justify-items: center;
-		align-content: center;
-		min-height: calc(84 * var(--u, 1px));
+		align-content: start;
+		min-height: calc(46 * var(--u, 1px) + 48px);
 		padding: var(--space-1) var(--space-2) var(--space-2);
 		border: 1px solid var(--color-line);
-		background: none;
+		background-color: rgb(255 255 255 / 55%);
 		color: inherit;
 		font: inherit;
 		font-size: max(15px, calc(16 * var(--u, 1px)));
@@ -82,6 +237,38 @@
 		}
 	}
 
+	.empty {
+		min-height: calc(46 * var(--u, 1px) + 48px);
+		border: 1px solid var(--color-line);
+		opacity: 0.7;
+
+		/* On phones one row of them is enough */
+		@media (max-width: 767px) {
+			&:nth-child(n + 3) {
+				display: none;
+			}
+		}
+	}
+
+	/* Two lines at most. All of it goes in the field below when the word is picked. */
+	.meaning {
+		display: -webkit-box;
+		overflow: hidden;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+	}
+
+	.long {
+		font-size: 13px;
+		line-height: 1.25;
+	}
+
+	.very-long {
+		font-size: 12px;
+		line-height: 1.25;
+	}
+
 	.written,
 	.kana {
 		display: grid;
@@ -90,7 +277,9 @@
 	}
 
 	.written {
-		font-size: min(calc(42 * var(--u, 1px)), 104px / var(--letters));
+		/* The same size for every word, and only smaller when the box is too narrow for all of it */
+		font-size: min(calc(42 * var(--u, 1px)), 98cqi / var(--letters));
+		white-space: nowrap;
 		font-weight: 300;
 	}
 
@@ -102,7 +291,6 @@
 		position: absolute;
 		top: 4px;
 		right: 7px;
-		color: var(--color-sun-red);
 		font-size: var(--text-small);
 		font-weight: 600;
 	}

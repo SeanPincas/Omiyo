@@ -48,6 +48,10 @@ export function toHiragana(text: string): string {
 	return text.replace(/[ァ-ヶ]/g, (kana) => String.fromCharCode(kana.charCodeAt(0) - 0x60));
 }
 
+export function toKatakana(text: string): string {
+	return text.replace(/[ぁ-ゖ]/g, (kana) => String.fromCharCode(kana.charCodeAt(0) + 0x60));
+}
+
 function soundAt(text: string, start: number): Sound | undefined {
 	for (const length of [2, 1]) {
 		const part = text.slice(start, start + length);

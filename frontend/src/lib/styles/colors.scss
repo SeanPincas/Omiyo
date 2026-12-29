@@ -4,11 +4,13 @@
 	// Backgrounds
 	--color-old-white: #f3f0e8; // Washi white: the main page background
 	--color-paper: #fbfaf6; // Lighter paper: lists, forms and panels
+	--color-sheet: #fffefb; // The paper of a dialog
 	--color-old-white-gray: #e8e8e3; // Grey paper. Do not use it as a large flat area
 	--color-selected: #efe9dc; // The chosen row in a list
 
 	// Text
 	--color-ink: #242321; // Main text, and the ink black background
+	--color-lily-black: #292927; // The lily pads, and the shadow around words on a painting
 	--color-soft-ink: #45433f; // Longer supporting text
 	--color-faded-ink: #66635d; // Labels and hints
 	--color-on-ink: #f3f0e8; // Main text on ink black
@@ -19,6 +21,10 @@
 	--color-sun-red-dark: #9c2828; // Hover
 	--color-on-sun-red: #ffffff;
 	--color-sun-red-pale: #f3c1b8; // Red text on ink black
+
+	// Japanese, on every page: kanji and English letters have the color of the text, kana is red.
+	// A dark background sets a paler red.
+	--color-kana: var(--color-sun-red);
 
 	// Lines
 	--color-line: #d8d4c9; // Thin dividers. Too light for field borders

@@ -3,6 +3,29 @@ import { createServer, type IncomingMessage } from 'node:http';
 // A pretend backend, so browser tests need no database and never touch real words.
 // It records what it received, keeps what was saved, and can be told to fail.
 
+const dictionary = [
+	['橋', 'はし', 'bridge'],
+	['箸', 'はし', 'chopsticks'],
+	['端', 'はし', 'edge'],
+	['梯', 'はし', 'ladder'],
+	['嘴', 'はし', 'beak'],
+	['階', 'はし', 'stairs'],
+	['愛し', 'はし', 'lovely'],
+	['白', 'しろ', 'white'],
+	['城', 'しろ', 'castle'],
+	['鳥', 'とり', 'bird'],
+	['好き', 'すき', "liking, being fond of, to one's liking"],
+	['隙', 'すき', 'gap, opening, room'],
+	['鋤', 'すき', 'spade'],
+	['数寄', 'すき', 'refined taste, elegant pursuits'],
+	['漉き', 'すき', 'papermaking, a very long meaning that goes on and on until it ends'],
+	['犂', 'すき', 'plough'],
+	['コーヒー', 'コーヒー', 'coffee']
+].map(([written, kana, meaning]) => ({ written, kana, meaning }));
+const toHiragana = (text: string) =>
+	text.replace(/[ァ-ヶ]/g, (kana) => String.fromCharCode(kana.charCodeAt(0) - 0x60));
+const sameSound = (a: string, b: string) => a === b || (a === 'こおひい' && b === 'コーヒー');
+
 let failWith: number | null = null;
 let lastHeaders: Record<string, unknown> = {};
 let saved: { method: string; path: string; body: unknown }[] = [];
@@ -18,7 +41,11 @@ const word = (id: number, kanji: string | null, hiragana: string, meaning: strin
 	kanji,
 	hiragana,
 	katakana: null,
-	meaning
+	meaning,
+	notes: null,
+	example_sentence: null,
+	example_meaning: null,
+	created_at: `${TODAY}T0${id}:00:00Z`
 });
 const firstWords = [
 	word(3, '猫', 'ねこ', 'cat'),
@@ -38,6 +65,7 @@ function startAgain() {
 		words_per_practice: 'steady',
 		words_view: 'list',
 		weekly_goal: 10,
+		tutorial_done: true,
 		time_zone: 'UTC'
 	};
 }
@@ -45,7 +73,12 @@ startAgain();
 
 function find(url: URL) {
 	const search = url.searchParams.get('search') ?? '';
-	const items = words.filter(({ meaning }) => meaning.includes(search));
+	const category = Number(url.searchParams.get('category_id'));
+	const items = words.filter(
+		({ meaning, category_id }) =>
+			meaning.includes(search) && (!category || category === category_id)
+	);
+	if (url.searchParams.get('sort') === 'oldest') items.reverse();
 	return { items, total: items.length, page: 1, page_size: 100 };
 }
 
@@ -67,11 +100,26 @@ const progress = () => ({
 
 function answerFor(method: string, path: string, url: URL, body: Record<string, unknown>) {
 	if (method === 'PATCH' && path === '/preferences') Object.assign(preferences, body);
-	if (method === 'POST' && path === '/entries') words = [{ id: 9, ...body } as never, ...words];
+	if (method === 'POST' && path === '/entries') {
+		const id = 9 + saved.length;
+		words = [{ id, created_at: `${TODAY}T09:00:00Z`, ...body } as never, ...words];
+	}
+	const id = Number(/^\/entries\/(\d+)$/.exec(path)?.[1]);
+	if (method === 'PATCH' && id) words = words.map((w) => (w.id === id ? { ...w, ...body } : w));
+	if (method === 'DELETE' && id) words = words.filter((w) => w.id !== id);
 	const answers: Record<string, () => unknown> = {
 		'/categories': () => categories,
 		'/entries': () => find(url),
-		'/entries/stats': () => ({ by_category: [{ category_id: 2, count: words.length }] }),
+		'/entries/stats': () => ({
+			total: words.length,
+			by_category: [{ category_id: 2, count: words.length }]
+		}),
+		'/dictionary/words': () =>
+			dictionary.filter(({ written, kana }) =>
+				url.searchParams.has('sound')
+					? sameSound(toHiragana(url.searchParams.get('sound')!), kana)
+					: written === url.searchParams.get('writing')
+			),
 		'/preferences': () => preferences,
 		'/progress': progress
 	};
@@ -94,6 +142,12 @@ createServer((request, response) => {
 	if (url.pathname === '/test/fail-with') {
 		startAgain();
 		failWith = Number(url.searchParams.get('status')) || null;
+		return answer(200, {});
+	}
+	if (url.pathname === '/test/new-user') {
+		startAgain();
+		words = [];
+		preferences.tutorial_done = false;
 		return answer(200, {});
 	}
 	if (url.pathname === '/test/last-headers') return answer(200, lastHeaders);

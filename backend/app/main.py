@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from .api.v1.router import router as api_router
 from .config import get_settings
 from .database import engine
+from .dictionary_startup import fill_in_background
 from .errors import register_error_handlers
 from .logging_config import configure_logging
 from .middleware import (
@@ -28,6 +29,8 @@ configure_logging(settings.app_debug)
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncGenerator[None, None]:
     log_startup(engine, settings.app_url, settings.clerk_publishable_key)
+    if settings.fill_empty_dictionary:
+        fill_in_background()
     yield
 
 

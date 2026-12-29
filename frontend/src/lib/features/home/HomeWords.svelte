@@ -1,5 +1,6 @@
 <!-- A few of the user's words, with a search over all of them. -->
 <script lang="ts">
+	import Japanese from '#lib/components/ui/Japanese.svelte';
 	import { resolve } from '$app/paths';
 	import { SearchIcon } from '#lib/components/ui/appIcons.ts';
 	import Icon from '#lib/components/ui/Icon.svelte';
@@ -51,7 +52,7 @@
 		<input
 			type="search"
 			aria-label="Search your words"
-			placeholder="Word or meaning"
+			placeholder="Search words"
 			maxlength="100"
 			bind:value={search}
 			oninput={look}
@@ -73,7 +74,7 @@
 
 {#snippet row(word: Word)}
 	<li style:--letters={writingOf(word).length}>
-		<span class="writing" lang="ja">{writingOf(word)}</span>
+		<span class="writing"><Japanese text={writingOf(word)} /></span>
 		<span class="about">
 			<span class="meaning">{word.meaning}</span>
 			<span class="reading"><Reading of={kanaOf(word)} dash soundOnly={!word.kanji} /></span>
@@ -129,7 +130,7 @@
 
 	ul {
 		--big: calc(54 * var(--u, 1px));
-		--column: min(calc(78 * var(--u, 1px)), 31cqi);
+		--column: min(calc(78 * var(--u, 1px)), 27cqi);
 
 		margin: 0;
 		padding: 0;
@@ -137,12 +138,12 @@
 
 		&.few {
 			--big: calc(84 * var(--u, 1px));
-			--column: min(calc(112 * var(--u, 1px)), 42cqi);
+			--column: min(calc(112 * var(--u, 1px)), 34cqi);
 		}
 
 		&.many {
 			--big: calc(38 * var(--u, 1px));
-			--column: min(calc(62 * var(--u, 1px)), 21cqi);
+			--column: min(calc(62 * var(--u, 1px)), 25cqi);
 		}
 	}
 
@@ -187,9 +188,6 @@
 	}
 
 	.reading {
-		--sound-color: var(--color-sun-red);
-
-		color: var(--color-sun-red);
 		font-size: max(15px, calc(16 * var(--u, 1px)));
 	}
 
@@ -202,7 +200,7 @@
 	}
 
 	/* Meaning and sound on one line, when there is room */
-	@container (min-width: 260px) {
+	@container (min-width: 300px) {
 		.many .about {
 			grid-template-columns: minmax(0, 1fr) auto;
 			align-items: baseline;
@@ -218,8 +216,9 @@
 		font-size: max(15px, calc(15 * var(--u, 1px)));
 	}
 
-	.many .reading > :global(.reading) {
+	.reading > :global(.reading) {
 		column-gap: 0.2em;
+		justify-content: flex-start;
 	}
 
 	.message {
@@ -244,7 +243,7 @@
 		ul {
 			flex: 0 1 auto;
 			display: grid;
-			grid-template-rows: repeat(var(--amount), minmax(0, 1fr));
+			grid-template-rows: repeat(var(--amount), auto); /* A long word may take a little more */
 			height: 100%;
 			min-height: 0;
 
@@ -255,6 +254,27 @@
 
 		li {
 			min-height: 0;
+		}
+	}
+
+	/* A narrow column beside the paper */
+	@container (max-width: 225px) {
+		/* A long word may take two lines */
+		.writing {
+			white-space: normal;
+		}
+
+		.meaning {
+			font-size: calc(19 * var(--u, 1px));
+		}
+
+		.few .meaning {
+			font-size: calc(21 * var(--u, 1px));
+		}
+
+		.reading,
+		.few .reading {
+			font-size: 15px;
 		}
 	}
 </style>

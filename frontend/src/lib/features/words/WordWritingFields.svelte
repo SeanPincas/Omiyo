@@ -1,5 +1,6 @@
 <!-- The sound box and the kanji box. What they do is in wordWriting.svelte.ts. -->
 <script lang="ts">
+	import Japanese from '#lib/components/ui/Japanese.svelte';
 	import { OpenIcon } from '#lib/components/ui/appIcons.ts';
 	import Field from '#lib/components/ui/Field.svelte';
 	import Icon from '#lib/components/ui/Icon.svelte';
@@ -25,7 +26,9 @@
 		'not found': 'We do not know this word yet. You can still save it.',
 		failed: 'The kanji list is not available right now. You can still type the kanji.'
 	};
-	const hint = $derived(word.looking ? undefined : hints[word.result]);
+	const hint = $derived(
+		word.looking || (word.kana && word.result === 'none yet') ? undefined : hints[word.result]
+	);
 
 	function type(event: Event & { currentTarget: HTMLInputElement }) {
 		const input = event.currentTarget;
@@ -85,6 +88,7 @@
 					{...message}
 					id="{id}-sound"
 					type="text"
+					class="kana"
 					lang="ja"
 					autocomplete="off"
 					autocapitalize="none"
@@ -123,7 +127,7 @@
 							{:else}
 								<span class="squares" lang="ja">
 									{#each suggestion.written as character, place (place)}<span>
-											{character}
+											<Japanese text={character} partOf={suggestion.written} />
 										</span>{/each}
 								</span>
 								<span class="meaning">{suggestion.meaning}</span>

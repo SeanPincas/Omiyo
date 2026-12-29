@@ -13,7 +13,7 @@ from app import clerk
 from app.config import get_settings
 from app.database import SessionLocal
 from app.models.user import User
-from app.services.category_service import create_default_categories
+from app.services.category_service import DEFAULT_CATEGORIES, create_default_categories
 from app.services.user_service import get_or_create_user
 from app.tests.conftest import PUBLIC_KEY
 
@@ -26,14 +26,14 @@ def status(client, token: str) -> int:
     return client.get(ME, headers={"Authorization": f"Bearer {token}"}).status_code
 
 
-def test_first_visit_creates_the_user_with_ten_categories(client, user) -> None:
+def test_first_visit_creates_the_user_with_the_ready_made_categories(client, user) -> None:
     categories = client.get("/api/v1/categories", headers=user).json()
 
-    assert len(categories) == 10
+    assert len(categories) == len(DEFAULT_CATEGORIES) == 16
     assert "Daily Life" in {category["name"] for category in categories}
     # Coming back does not create anything again.
     assert client.get(ME, headers=user).json() == client.get(ME, headers=user).json()
-    assert len(client.get("/api/v1/categories", headers=user).json()) == 10
+    assert len(client.get("/api/v1/categories", headers=user).json()) == 16
 
 
 def test_two_first_requests_at_once_make_one_user() -> None:
@@ -49,7 +49,7 @@ def test_two_first_requests_at_once_make_one_user() -> None:
         create_default_categories(faster, first.id)
 
         assert waiting.result(timeout=5).id == first.id
-        assert slower.scalar(text("SELECT count(*) FROM categories")) == 10
+        assert slower.scalar(text("SELECT count(*) FROM categories")) == 16
 
 
 def test_each_person_is_a_separate_user(client, user, other_user) -> None:

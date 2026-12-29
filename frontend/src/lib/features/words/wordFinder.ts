@@ -16,6 +16,4 @@ export interface WordFinder {
 	byWriting(written: string): Promise<KnownWord[]>;
 }
 
-export function hasKanji(text: string): boolean {
-	return /\p{Script=Han}/u.test(text);
-}
+export { hasKanji } from '#lib/japanese/scripts.ts';

@@ -1,6 +1,11 @@
 <!-- The Home page. The plan and the approved mockup: context/FRONTEND_IMPLEMENTATION_PLAN.md, Phase 5 -->
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
+	import { browser } from '$app/env';
+	import { isWordWaiting } from '#lib/features/words/waitingWord.ts';
+	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import HomeCategories from '#lib/features/categories/HomeCategories.svelte';
 	import { wordsOfTheDay, wordsOnHome } from '#lib/features/home/amounts.ts';
 	import HomeWords from '#lib/features/home/HomeWords.svelte';
@@ -9,6 +14,11 @@
 	import WordOfTheDay from '#lib/features/home/WordOfTheDay.svelte';
 	import valley from '#lib/features/landing/artwork/valley.webp';
 	import { keepTimeZone } from '#lib/features/settings/savePreferences.ts';
+	import StatsDrawer from '#lib/features/stats/StatsDrawer.svelte';
+	import { Tutorial } from '#lib/features/tutorial/tutorial.svelte.ts';
+	import TutorialDialog from '#lib/features/tutorial/TutorialDialog.svelte';
+	import TutorialNote from '#lib/features/tutorial/TutorialNote.svelte';
+	import type { AddWordStep } from '#lib/features/words/addWordStep.ts';
 	import AddWord from '#lib/features/words/AddWord.svelte';
 	import type { PageProps } from './$types';
 
@@ -16,31 +26,77 @@
 
 	const amount = $derived(wordsOnHome[data.preferences.words_on_home]);
 
-	onMount(() => void keepTimeZone(data.preferences));
+	/** They came from the landing page with a word, so the tutorial does not get in its way */
+	const bringsWord = browser && isWordWaiting();
+	const tutorial = new Tutorial(() => data.newest);
+	let step = $state<AddWordStep>('sound');
+	let form = $state<HTMLElement>();
+
+	onMount(() => {
+		void keepTimeZone(data.preferences);
+		tutorial.begin({
+			over: data.preferences.tutorial_done || bringsWord,
+			asked: page.url.searchParams.has('tutorial')
+		});
+		// It was asked for once, not again with every refresh
+		if (page.url.search) void goto(resolve('/(app)/home'), { replace: true });
+	});
+
+	// Every word of the tutorial starts in the sound box, and after the last one it is over
+	$effect(() => {
+		if (!tutorial.guiding) return;
+		if (tutorial.place < tutorial.words.length) {
+			form?.querySelector<HTMLInputElement>('input[name="kana"]')?.focus();
+		} else {
+			untrack(() => void finishTutorial());
+		}
+	});
+
+	async function finishTutorial() {
+		await tutorial.finish();
+		// eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved inside
+		await goto(`${resolve('/(app)/words')}?tutorial`);
+	}
 </script>
 
 <svelte:head><title>Home | Omiyo</title></svelte:head>
 
 <div class="scene">
 	<img class="hills" src={valley} alt="" />
+	{#if tutorial.guiding}<div class="dim"></div>{/if}
 	<main class="page-width">
-		<div class="words">
+		<div class="words" inert={tutorial.guiding}>
 			<HomeWords words={data.listed} total={data.progress.total_words} {amount} />
 		</div>
-		<div class="add">
-			<AddWord categories={data.categories} savedWords={data.newest} action="?/addWord" />
+		<div class={['add', { guiding: tutorial.guiding }]}>
+			{#if tutorial.guiding && form}<TutorialNote {tutorial} {step} {form} />{/if}
+			<div class="form" bind:this={form}>
+				<!-- A new form for every word of the tutorial, so nothing is left from the one before -->
+				{#key tutorial.guiding && tutorial.word}
+					<AddWord
+						categories={data.categories}
+						savedWords={data.newest}
+						action="?/addWord"
+						finder={tutorial.guiding ? tutorial.finder : undefined}
+						writing={tutorial.guiding ? tutorial.writing : undefined}
+						onstep={(next: AddWordStep) => (step = next)}
+					/>
+				{/key}
+			</div>
 		</div>
-		<div class="day">
+		<div class="day" inert={tutorial.guiding}>
 			<WordOfTheDay
 				timeZone={data.preferences.time_zone ?? 'UTC'}
 				perDay={wordsOfTheDay[data.preferences.words_of_the_day]}
 			/>
 		</div>
-		<div class="practice">
+		<div class="practice" inert={tutorial.guiding}>
 			<QuickPractice words={data.newest} progress={data.progress} />
 		</div>
-		<div class="newest glass"><NewestWords words={data.newest.slice(0, amount)} /></div>
-		<div class="categories glass">
+		<div class="newest glass" inert={tutorial.guiding}>
+			<NewestWords words={data.newest.slice(0, amount)} />
+		</div>
+		<div class="categories glass" inert={tutorial.guiding}>
 			<HomeCategories
 				categories={data.categories}
 				counts={data.wordsPerCategory}
@@ -50,11 +106,19 @@
 	</main>
 </div>
 
+<TutorialDialog {tutorial} />
+{#if !tutorial.guiding}
+	<StatsDrawer
+		progress={data.progress}
+		categories={data.categories}
+		counts={data.wordsPerCategory}
+	/>
+{/if}
+
 <style>
 	/* --u is one pixel of the design, made for a window of 1536 by 911. From 1400px the page follows
 	   the height and the width of the window: text, scroll, fields and columns all use --u, so
-	   everything fits one screen. A window lower than 800px shows the paper first, and the last row
-	   is one small scroll away. The text never gets smaller than 15px. */
+	   everything fits one screen, down to a window about 750px high. Lower ones scroll a little. The text never gets smaller than 15px. */
 	.scene {
 		--u: 1px;
 
@@ -96,6 +160,39 @@
 	.add {
 		grid-area: add;
 		display: grid;
+
+		/* The list of categories opens over the boxes below */
+		position: relative;
+		z-index: 1;
+
+		&.guiding {
+			z-index: 2;
+
+			/* Glass would let the dark around it through */
+			:global(form.glass) {
+				background: var(--color-paper);
+			}
+		}
+	}
+
+	.form {
+		display: grid;
+		min-width: 0;
+	}
+
+	/* During the tutorial only the form is lit */
+	.dim {
+		position: absolute;
+		z-index: 1;
+		inset: 0;
+		background-color: rgb(36 35 33 / 52%);
+		animation: dim 500ms ease-out;
+	}
+
+	@keyframes dim {
+		from {
+			opacity: 0;
+		}
 	}
 
 	.day {
@@ -158,7 +255,7 @@
 
 		.scene {
 			--window: calc(100svh - 65px);
-			--u: clamp(0.92px, min(var(--window) / 868, 100vw / 1500), 1.6px);
+			--u: clamp(0.8px, min(var(--window) / 868, 100vw / 1500), 1.6px);
 			--space: calc(20 * var(--u));
 
 			min-height: var(--window);
@@ -170,12 +267,14 @@
 			--text-small: max(15px, calc(15 * var(--u)));
 			--field-height: calc(52 * var(--u));
 
-			/* The paper fills the window by itself */
+			/* The last row ends at the bottom of the window. What is left over goes to the paper. */
+			min-height: calc(var(--window) - 2 * var(--space));
 			grid-template-rows: auto minmax(0, 1fr) auto;
-			/* The paper takes 70%, and both sides share the rest equally */
-			--gap: clamp(22px, 1.9vw, 48px);
+			/* The two sides are equal. The paper is the 69 between them, in two columns, so the
+			   last row can be split in the middle. */
+			--gap: clamp(18px, 1.35vw, 28px);
 
-			grid-template-columns: minmax(0, 1fr) 35% 35% minmax(0, 1fr);
+			grid-template-columns: minmax(0, 18fr) minmax(0, 34.5fr) minmax(0, 34.5fr) minmax(0, 18fr);
 			grid-template-areas:
 				'words add add day'
 				'words add add practice'
@@ -185,21 +284,15 @@
 		}
 
 		.add {
-			min-height: calc(var(--window) - 2 * var(--space));
+			margin-inline: var(--gap); /* From the paper, because the sides need every pixel */
 		}
 
 		.words {
 			display: grid;
-			margin-right: var(--gap);
-		}
-
-		.day,
-		.practice {
-			margin-left: var(--gap);
 		}
 
 		.glass {
-			padding: calc(14 * var(--u)) calc(24 * var(--u));
+			padding: calc(14 * var(--u)) calc(16 * var(--u));
 		}
 
 		.newest {
@@ -208,17 +301,6 @@
 
 		.categories {
 			margin-left: calc(var(--space) / 2);
-		}
-	}
-
-	/* High enough for everything at once */
-	@media (min-width: 1400px) and (min-height: 800px) {
-		main {
-			min-height: calc(var(--window) - 2 * var(--space));
-		}
-
-		.add {
-			min-height: 0;
 		}
 	}
 </style>

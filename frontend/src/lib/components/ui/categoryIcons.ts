@@ -19,6 +19,12 @@ import Sun from '@lucide/svelte/icons/sun';
 import Telescope from '@lucide/svelte/icons/telescope';
 import TrainFront from '@lucide/svelte/icons/train-front';
 import Utensils from '@lucide/svelte/icons/utensils';
+import Briefcase from '@lucide/svelte/icons/briefcase';
+import CupSoda from '@lucide/svelte/icons/cup-soda';
+import Earth from '@lucide/svelte/icons/earth';
+import Laptop from '@lucide/svelte/icons/laptop';
+import Plane from '@lucide/svelte/icons/plane';
+import Users from '@lucide/svelte/icons/users';
 import { CategoryIcon, HomeIcon, type AppIcon } from './appIcons.ts';
 
 const categoryIcons = new Map<string, AppIcon>([
@@ -32,6 +38,12 @@ const categoryIcons = new Map<string, AppIcon>([
 	['telescope', Telescope],
 	['train-front', TrainFront],
 	['utensils', Utensils],
+	['briefcase', Briefcase],
+	['cup-soda', CupSoda],
+	['earth', Earth],
+	['laptop', Laptop],
+	['plane', Plane],
+	['users', Users],
 	['heart', Heart],
 	['music', Music],
 	['shirt', Shirt],

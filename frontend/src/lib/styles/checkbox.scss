@@ -1,0 +1,48 @@
+// A square to tick. Use the Checkbox part, not this class.
+
+.checkbox {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2);
+	min-height: 44px;
+	color: var(--color-soft-ink);
+	font-size: var(--text-small);
+	cursor: pointer;
+
+	input {
+		appearance: none;
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: 22px;
+		height: 22px;
+		margin: 0;
+		border: 1px solid var(--color-field-line);
+		background-color: var(--color-practice-paper);
+		cursor: inherit;
+
+		// A red tick, drawn from the left like a brush
+		&::before {
+			content: '';
+			width: 14px;
+			height: 12px;
+			background-color: var(--color-sun-red);
+			clip-path: polygon(0 52%, 14% 40%, 38% 66%, 88% 0, 100% 10%, 40% 100%);
+			opacity: 0;
+			transition: opacity 120ms ease;
+		}
+
+		&:checked::before {
+			opacity: 1;
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--color-sun-red);
+			outline-offset: 2px;
+		}
+	}
+
+	&:hover input {
+		border-color: var(--color-sun-red);
+	}
+}

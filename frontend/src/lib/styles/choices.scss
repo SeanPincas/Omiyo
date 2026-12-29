@@ -42,6 +42,29 @@ $art: '../assets/buttons';
 	}
 }
 
+// The person's own choice opens a place for itself, and the others move aside.
+.choice-own {
+	animation: choice-appears 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes choice-appears {
+	from {
+		max-width: 0;
+		padding-inline: 0;
+		opacity: 0;
+		transform: scale(0.9);
+	}
+	to {
+		max-width: 340px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.choice-own {
+		animation: none;
+	}
+}
+
 // Most choices: a brushed circle with a red sun inside
 .choices-circle {
 	.choices-list {
@@ -124,12 +147,14 @@ $art: '../assets/buttons';
 		}
 
 		// The Japanese font sits a little high.
-		span:lang(ja) {
+		> span:has([lang='ja']) {
 			position: relative;
 			top: 3px;
 		}
 
 		&:has(input:checked) {
+			--color-kana: var(--color-sun-red-pale);
+
 			border-color: var(--color-ink);
 			background-color: var(--color-ink);
 			color: var(--color-on-ink);

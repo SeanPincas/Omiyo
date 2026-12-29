@@ -1,3 +1,6 @@
+# The website and the API are open to this computer only, never to others on the same Wi-Fi.
+# The database and Redis have no port here at all. Only the other containers reach them.
+# To look inside the database: docker compose exec postgres psql -U omiyo -d omiyo
 services:
   # Persistent local database used by the API container.
   postgres:
@@ -8,8 +11,6 @@ services:
       POSTGRES_DB: omiyo
       POSTGRES_USER: omiyo
       POSTGRES_PASSWORD: omiyo
-    ports:
-      - "5432:5432"
     volumes:
       - omiyo-postgres-data:/var/lib/postgresql/data
     healthcheck:
@@ -23,8 +24,6 @@ services:
     image: redis:7-alpine
     container_name: omiyo-redis
     restart: unless-stopped
-    ports:
-      - "6379:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -32,11 +31,11 @@ services:
       retries: 5
 
   # Hot-reloading development API; source code is mounted from ./backend.
-  api:
+  backend:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: omiyo-api
+    container_name: omiyo-backend
     restart: unless-stopped
     working_dir: /app
     environment:
@@ -51,7 +50,7 @@ services:
     volumes:
       - ./backend:/app
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     depends_on:
       postgres:
         condition: service_healthy
@@ -67,7 +66,7 @@ services:
     container_name: omiyo-frontend
     restart: unless-stopped
     environment:
-      API_URL: http://api:8000
+      API_URL: http://backend:8000
       INTERNAL_API_KEY: omiyo-development-internal-key
       # Read from the .env file beside this one.
       PUBLIC_CLERK_PUBLISHABLE_KEY: ${PUBLIC_CLERK_PUBLISHABLE_KEY:-}
@@ -79,9 +78,9 @@ services:
       - ./frontend/static:/app/static
       - ./frontend/vite.config.ts:/app/vite.config.ts
     ports:
-      - "5173:5173"
+      - "127.0.0.1:5173:5173"
     depends_on:
-      - api
+      - backend
 
 volumes:
   omiyo-postgres-data:

@@ -27,6 +27,8 @@ class Settings(BaseSettings):
     max_request_body_bytes: int = 1_000_000
     security_headers_enabled: bool = True
     redis_url: str | None = None
+    # Turned off by the tests, which bring their own words
+    fill_empty_dictionary: bool = True
 
     model_config = SettingsConfigDict(
         env_file=".env",

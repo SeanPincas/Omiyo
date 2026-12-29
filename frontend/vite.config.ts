@@ -16,7 +16,18 @@ const showAddress: Plugin = {
 
 export default defineConfig({
 	// The backend allows exactly this address, so never move to another port.
-	server: { port: 5173, strictPort: true },
+	server: {
+		port: 5173,
+		strictPort: true,
+		// Docker on Windows has to look at every file again and again to notice a change. Ten times
+		// a second, the default, kept it so busy that pages took many seconds to open.
+		watch: { interval: 1500, binaryInterval: 10_000 },
+		// Prepares the pages when it starts, so the first visit does not wait for all of them
+		warmup: {
+			ssrFiles: ['./src/hooks.server.ts', './src/routes/**/*.{svelte,ts}'],
+			clientFiles: ['./src/routes/**/*.svelte']
+		}
+	},
 	plugins: [
 		showAddress,
 		sveltekit({

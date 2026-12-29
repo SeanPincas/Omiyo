@@ -1,0 +1,58 @@
+// Puts words under headings, such as "This week" or "B", so a long list stays easy to scan.
+
+import type { Word } from '#lib/types/backend.ts';
+import type { WordSort } from './wordQuery.ts';
+
+export interface WordGroup {
+	name: string;
+	words: Word[];
+}
+
+const DAY_MS = 86_400_000;
+
+/** The day where the user is, such as 2026-12-29 */
+export const dayOf = (moment: string | Date, timeZone: string) =>
+	new Intl.DateTimeFormat('en-CA', { timeZone, dateStyle: 'short' }).format(new Date(moment));
+
+function whenAdded(word: Word, today: string, timeZone: string): string {
+	const day = dayOf(word.created_at, timeZone);
+	const age = (Date.parse(today) - Date.parse(day)) / DAY_MS;
+	if (age <= 0) return 'Today';
+	if (age < 7) return 'This week';
+	return new Date(day).toLocaleDateString('en-US', {
+		month: 'long',
+		year: 'numeric',
+		timeZone: 'UTC'
+	});
+}
+
+function firstLetter({ meaning }: Word): string {
+	const letter = meaning.trim()[0]?.toUpperCase() ?? '';
+	return /[A-Z]/.test(letter) ? letter : 'Other';
+}
+
+/** The words keep their order. A new group starts where the heading changes. */
+export function groupWords(
+	words: Word[],
+	sort: WordSort,
+	today: string,
+	timeZone: string
+): WordGroup[] {
+	const groups: WordGroup[] = [];
+	for (const word of words) {
+		const name = sort === 'alphabetical' ? firstLetter(word) : whenAdded(word, today, timeZone);
+		const last = groups.at(-1);
+		if (last?.name === name) last.words.push(word);
+		else groups.push({ name, words: [word] });
+	}
+	return groups;
+}
+
+/** "29 December 2026" */
+export const dateAdded = (word: Word, timeZone: string) =>
+	new Date(word.created_at).toLocaleDateString('en-GB', {
+		day: 'numeric',
+		month: 'long',
+		year: 'numeric',
+		timeZone
+	});
