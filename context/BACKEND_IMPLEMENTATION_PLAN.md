@@ -967,7 +967,8 @@ Sean pastes every key himself, into the server's settings. Never into chat or Gi
 
 - [ ] A strong database password and a password for Redis. Neither is open to the internet.
 - [ ] Production images, without the development servers.
-- [ ] Deployment configuration, and how database migrations run on the server.
+- [ ] Deployment configuration, and how database migrations run on the server. They run by themselves in
+      development only, so on the server a person runs them after a backup.
 - [ ] Database backups, and one test that a backup can be restored.
 - [ ] Health and readiness checks, and error monitoring.
 - [ ] Tests run by themselves on GitHub before each deployment.

@@ -35,6 +35,7 @@ os.environ["REDIS_URL"] = (
     .render_as_string(hide_password=False)
 )
 os.environ["FILL_EMPTY_DICTIONARY"] = "false"
+os.environ["UPDATE_TABLES_ON_START"] = "false"
 get_settings.cache_clear()
 
 from alembic import command  # noqa: E402
