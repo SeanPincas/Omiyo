@@ -61,9 +61,7 @@
 		);
 
 		display: flex;
-		flex-wrap: var(--wrap, nowrap);
 		align-items: baseline;
-		justify-content: var(--align, start);
 		column-gap: 8px;
 
 		.kana {

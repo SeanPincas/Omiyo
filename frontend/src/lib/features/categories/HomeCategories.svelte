@@ -161,6 +161,7 @@
 			font-size: clamp(10.5px, 3.35cqi, 15px);
 			letter-spacing: -0.02em;
 			line-height: 1.15;
+			padding-bottom: 0.15em; /* Room for the tails of g and y */
 			hyphens: manual;
 			overflow-wrap: anywhere;
 			white-space: normal;

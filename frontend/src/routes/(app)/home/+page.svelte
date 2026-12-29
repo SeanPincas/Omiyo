@@ -152,14 +152,15 @@
 		mask-image: linear-gradient(transparent, #000 45%);
 	}
 
-	/* Phones and tablets: a button to add a word, the two small things of today side by side, and then
-	   everything else */
+	/* Phones and tablets: a button to add a word, the two small things of today, and then everything
+	   else */
 	main {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		grid-template-areas:
 			'add add'
-			'day practice'
+			'day day'
+			'practice practice'
 			'words words'
 			'newest newest'
 			'categories categories';
@@ -267,6 +268,12 @@
 		}
 
 		main {
+			grid-template-areas:
+				'add add'
+				'day practice'
+				'words words'
+				'newest newest'
+				'categories categories';
 			gap: var(--space-5) var(--space-4);
 		}
 

@@ -254,41 +254,6 @@
 		}
 	}
 
-	/* Phones: a card of half the width, with the answers under the lantern */
-	@media (max-width: 767px) {
-		.asked {
-			font-size: 15px;
-			line-height: 1.25;
-			letter-spacing: -0.02em;
-		}
-
-		.question {
-			--lantern: 58px;
-			--between: 8px;
-			--wrap: wrap;
-
-			row-gap: 5px;
-		}
-
-		.choices {
-			display: contents;
-		}
-
-		button {
-			grid-column: 1 / -1;
-		}
-
-		.links {
-			justify-content: center;
-			font-size: 15px;
-			white-space: nowrap;
-
-			&.answered :global(a) {
-				display: none;
-			}
-		}
-	}
-
 	/* A low window: the days are in Stats too, so here the question gets the room */
 	@media (min-width: 1400px) and (max-height: 720px) {
 		.question {

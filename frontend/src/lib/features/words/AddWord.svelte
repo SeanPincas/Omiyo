@@ -291,6 +291,19 @@
 		}
 	}
 
+	/* Beside the X in the corner */
+	@media (max-width: 359px) {
+		.top {
+			justify-content: start;
+		}
+	}
+
+	@media (min-width: 768px) and (max-width: 1023px) {
+		.top {
+			padding-right: 36px;
+		}
+	}
+
 	.sound {
 		position: relative;
 
