@@ -260,7 +260,6 @@
 
 		display: flex;
 		flex-direction: column;
-		justify-content: space-between;
 		gap: var(--form-gap, calc(12 * var(--u, 1px)));
 		padding: var(--form-padding, calc(20 * var(--u, 1px))) var(--side)
 			var(--form-padding, calc(24 * var(--u, 1px)));
@@ -305,8 +304,12 @@
 		}
 	}
 
-	/* Keeps the room of one row of choices, so the page does not jump while typing */
+	/* Keeps the room of one row of choices, so the page does not jump while typing. In a high form the
+	   choices get the height that is left, and the gaps stay small. */
 	.kanji {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
 		min-height: calc(46 * var(--u, 1px) + 76px);
 	}
 

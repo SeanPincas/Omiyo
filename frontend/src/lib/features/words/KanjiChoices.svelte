@@ -122,6 +122,8 @@
 	}
 
 	.row {
+		flex: 1;
+		display: grid;
 		position: relative;
 		margin-top: 4px;
 	}
@@ -204,13 +206,13 @@
 	}
 
 	.choices button {
-		container-type: inline-size;
+		container-type: size;
 		position: relative;
 		display: grid;
+		grid-template-rows: 1fr auto;
 		justify-items: center;
-		align-content: start;
-		min-height: calc(46 * var(--u, 1px) + 48px);
-		padding: var(--space-1) var(--space-2) var(--space-2);
+		min-height: calc(46 * var(--u, 1px) + 50px);
+		padding: var(--space-1) var(--space-2);
 		border: 1px solid var(--color-line);
 		background-color: rgb(255 255 255 / 55%);
 		color: inherit;
@@ -238,7 +240,7 @@
 	}
 
 	.empty {
-		min-height: calc(46 * var(--u, 1px) + 48px);
+		min-height: calc(46 * var(--u, 1px) + 50px);
 		border: 1px solid var(--color-line);
 		opacity: 0.7;
 
@@ -273,18 +275,19 @@
 	.kana {
 		display: grid;
 		align-items: center;
-		height: calc(46 * var(--u, 1px));
 	}
 
 	.written {
-		/* The same size for every word, and only smaller when the box is too narrow for all of it */
-		font-size: min(calc(42 * var(--u, 1px)), 98cqi / var(--letters));
+		/* The same size for every word, and only smaller when the box is too narrow for all of it.
+		   A higher box makes them larger. */
+		font-size: min(max(calc(42 * var(--u, 1px)), min(44cqh, 80px)), 94cqi / var(--letters));
+		line-height: 1.1;
 		white-space: nowrap;
 		font-weight: 300;
 	}
 
 	.kana {
-		font-size: calc(24 * var(--u, 1px));
+		font-size: max(calc(24 * var(--u, 1px)), min(24cqh, 44px));
 	}
 
 	small {
