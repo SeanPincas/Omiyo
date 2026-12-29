@@ -47,7 +47,7 @@ $label-edge: 14px;
 	align-items: center;
 	justify-content: center;
 	gap: 10px;
-	min-height: 52px;
+	min-height: var(--button-height, 52px); // A page can make its buttons lower
 	padding: 0 10px;
 	border: $label-edge solid transparent;
 	border-radius: 12px;

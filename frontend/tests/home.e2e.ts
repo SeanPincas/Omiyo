@@ -159,6 +159,26 @@ test('an answer is shown, and only the practice is saved', async ({ page }) => {
 	await expect(practice.getByRole('status')).toHaveText('What does this mean?');
 });
 
+test('an answered question stays after a refresh', async ({ page }) => {
+	const practice = page.getByRole('region', { name: 'Practice' });
+	await expect(practice.getByText(/Next at/)).toBeVisible();
+	await practice.getByRole('button').first().click();
+	const answer = await practice.getByRole('status').textContent();
+	await page.reload();
+	await expect(practice.getByRole('status')).toHaveText(answer!);
+	await expect(practice.getByRole('button', { name: 'Next word' })).toBeVisible();
+});
+
+test('the practice on Home has its own amount', async ({ page }) => {
+	await page.goto('/settings');
+	const amount = page.getByRole('group', { name: 'Practice questions on Home each day' });
+	await expect(amount.getByRole('radio', { name: 'Steady, 5' })).toBeChecked();
+	await amount.getByRole('radio', { name: 'Intense, 8' }).check({ force: true });
+	await expect
+		.poll(savedThings)
+		.toMatchObject([{ path: '/preferences', body: { questions_on_home: 'intense' } }]);
+});
+
 test('one modal adds and changes a category', async ({ page }) => {
 	await page.getByRole('button', { name: 'Add category' }).click();
 	await page.getByRole('textbox', { name: 'Name' }).fill('Songs');
@@ -178,7 +198,8 @@ test('one modal adds and changes a category', async ({ page }) => {
 });
 
 test('settings change how much is shown', async ({ page }) => {
-	await expect(page.getByText(/Next at/)).toBeVisible();
+	const dayBlock = page.getByRole('region', { name: 'Word of the day' });
+	await expect(dayBlock.getByText(/Next at/)).toBeVisible();
 	await page.getByRole('button', { name: 'Menu' }).click();
 	await page.getByRole('link', { name: 'Settings' }).click();
 	const day = page.getByRole('group', { name: 'Words of the day' });
@@ -192,7 +213,7 @@ test('settings change how much is shown', async ({ page }) => {
 	]);
 	await page.getByRole('link', { name: 'Home', exact: true }).click();
 	await expect(page.getByRole('heading', { name: 'Word of the day' })).toBeVisible();
-	await expect(page.getByText(/Next at/)).toHaveCount(0);
+	await expect(dayBlock.getByText(/Next at/)).toHaveCount(0);
 });
 
 test('a word typed on the landing page is waiting on Home', async ({ page, context, baseURL }) => {
@@ -276,6 +297,19 @@ for (const [width, height] of [
 		// The paper is always whole in the window. A high window shows the last row too.
 		expect(add.y + add.height).toBeLessThanOrEqual(height);
 		if (height >= 800) expect(categories.y + categories.height).toBeLessThanOrEqual(height);
+	});
+}
+
+for (const [width, height] of [
+	[1440, 639],
+	[1536, 639],
+	[1536, 733],
+	[1920, 911]
+]) {
+	test(`Home needs no scrolling at ${width} by ${height}`, async ({ page }) => {
+		await page.setViewportSize({ width, height });
+		await expect(page.getByRole('heading', { name: 'Word of the day' })).toBeVisible();
+		expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(height);
 	});
 }
 

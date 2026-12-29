@@ -109,7 +109,7 @@
 		align-items: center;
 		gap: 4px;
 		width: 100%;
-		min-height: calc(32 * var(--u, 1px));
+		min-height: var(--category-row, calc(32 * var(--u, 1px)));
 		padding: 0;
 		font-size: 15px;
 		line-height: 1.2;

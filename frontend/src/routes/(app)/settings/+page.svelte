@@ -6,6 +6,7 @@
 	import Dropdown from '#lib/components/ui/Dropdown.svelte';
 	import { toast } from '#lib/components/ui/toast.svelte.ts';
 	import {
+		questionsOnHome,
 		weeklyGoals,
 		wordsOfTheDay,
 		wordsOnHome,
@@ -22,6 +23,11 @@
 	const amounts = [
 		{ name: 'words_on_home', legend: 'Words shown on Home', counts: wordsOnHome },
 		{ name: 'words_of_the_day', legend: 'Words of the day', counts: wordsOfTheDay },
+		{
+			name: 'questions_on_home',
+			legend: 'Practice questions on Home each day',
+			counts: questionsOnHome
+		},
 		{ name: 'words_per_practice', legend: 'Words per practice round', counts: wordsPerPractice }
 	] as const;
 

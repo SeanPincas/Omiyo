@@ -1,6 +1,6 @@
 <!--
 	A Japanese hanging scroll around its content, as wide as the element it is in: cloth with a wave
-	pattern, a gold strip above and below the paper, and two lacquered rods with the same turned ends.
+	pattern, the paper, and two lacquered rods with the same turned ends.
 	--rod is the thickness of the rods, --cord the height of its string, 0 for none, and --cloth the
 	space between the edge of the cloth and the paper. `rolled` rolls it up from below, until only
 	the two rods are left. ROLL_TIME is how long that takes.
@@ -170,31 +170,11 @@
 	}
 
 	.paper {
-		--strip: 8px;
-
 		position: relative;
 		background: url('./artwork/scroll-paper.webp') 0 0 / 360px;
 		box-shadow:
 			0 0 0 0.5px rgb(20 12 3 / 28%),
 			1px 2px 3px rgb(20 12 3 / 26%);
-
-		/* Woven strips with a little gold, above and below */
-		&::before,
-		&::after {
-			content: '';
-			position: absolute;
-			bottom: 100%;
-			left: 0;
-			width: 100%;
-			height: var(--strip);
-			background: url('./artwork/scroll-brocade.webp') 50% 0 / auto 100%;
-			box-shadow: 1px 1px 2px rgb(20 12 3 / 40%);
-		}
-
-		&::after {
-			top: 100%;
-			bottom: auto;
-		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {

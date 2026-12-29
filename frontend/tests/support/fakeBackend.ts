@@ -63,6 +63,7 @@ function startAgain() {
 		words_on_home: 'steady',
 		words_of_the_day: 'steady',
 		words_per_practice: 'steady',
+		questions_on_home: 'steady',
 		words_view: 'list',
 		weekly_goal: 10,
 		tutorial_done: true,

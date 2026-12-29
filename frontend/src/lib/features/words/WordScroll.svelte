@@ -39,7 +39,7 @@
 	.scroll {
 		--rod: calc(var(--tall) * 0.034);
 		--cord: calc(var(--tall) * 0.08);
-		--cloth: calc(var(--tall) * 0.058) calc(var(--tall) * 0.042) calc(var(--tall) * 0.05);
+		--cloth: calc(var(--tall) * 0.046) calc(var(--tall) * 0.042);
 
 		width: calc(var(--tall) * 0.76);
 	}
@@ -51,7 +51,7 @@
 		grid-template-columns: 1fr auto;
 		align-items: start;
 		justify-items: center;
-		height: calc(var(--tall) * 0.7);
+		height: calc(var(--tall) * 0.716);
 		padding: calc(var(--tall) * 0.03) calc(var(--tall) * 0.025) 0;
 		background: var(--landscape) 50% 100% / 100% auto no-repeat;
 	}

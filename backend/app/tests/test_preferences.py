@@ -7,6 +7,7 @@ DEFAULTS = {
     "words_on_home": "steady",
     "words_of_the_day": "steady",
     "words_per_practice": "steady",
+    "questions_on_home": "steady",
     "words_view": "list",
     "weekly_goal": 10,
     "tutorial_done": False,
@@ -34,6 +35,12 @@ def test_amounts_are_not_linked(client, user) -> None:
     assert changed.json() == {**DEFAULTS, "words_per_practice": "intense", "words_view": "grid"}
 
 
+def test_the_practice_on_home_has_its_own_amount(client, user) -> None:
+    changed = client.patch(PREFERENCES, headers=user, json={"questions_on_home": "calm"})
+
+    assert changed.json() == {**DEFAULTS, "questions_on_home": "calm"}
+
+
 def test_the_tutorial_is_remembered(client, user) -> None:
     changed = client.patch(PREFERENCES, headers=user, json={"tutorial_done": True})
 
@@ -52,6 +59,7 @@ def test_each_person_has_their_own_choices(client, user, other_user) -> None:
         {"words_on_home": "normal"},
         {"words_of_the_day": 3},
         {"words_per_practice": "normal"},
+        {"questions_on_home": "often"},
         {"words_view": "table"},
         {"weekly_goal": 0},
         {"weekly_goal": 101},

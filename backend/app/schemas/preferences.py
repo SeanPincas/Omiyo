@@ -34,6 +34,7 @@ class PreferencesUpdate(BaseModel):
     words_on_home: Amount | None = None
     words_of_the_day: Amount | None = None
     words_per_practice: Amount | None = None
+    questions_on_home: Amount | None = None
     words_view: WordsView | None = None
     weekly_goal: WeeklyGoal | None = None
     tutorial_done: bool | None = None
@@ -50,6 +51,7 @@ class PreferencesResponse(BaseModel):
     words_on_home: Amount = DEFAULT_AMOUNT
     words_of_the_day: Amount = DEFAULT_AMOUNT
     words_per_practice: Amount = DEFAULT_AMOUNT
+    questions_on_home: Amount = DEFAULT_AMOUNT
     words_view: WordsView = DEFAULT_WORDS_VIEW
     weekly_goal: int = DEFAULT_WEEKLY_GOAL
     tutorial_done: bool = False

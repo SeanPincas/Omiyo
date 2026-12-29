@@ -20,6 +20,7 @@ class UserPreferences(TimestampMixin, Base):
         CheckConstraint("words_on_home IN ('calm', 'steady', 'intense')", name="ck_words_on_home"),
         CheckConstraint("words_of_the_day IN ('calm', 'steady', 'intense')", name="ck_words_of_the_day"),
         CheckConstraint("words_per_practice IN ('calm', 'steady', 'intense')", name="ck_words_per_practice"),
+        CheckConstraint("questions_on_home IN ('calm', 'steady', 'intense')", name="ck_questions_on_home"),
         CheckConstraint("words_view IN ('list', 'grid')", name="ck_words_view"),
         CheckConstraint(f"weekly_goal BETWEEN 1 AND {LARGEST_WEEKLY_GOAL}", name="ck_weekly_goal"),
     )
@@ -29,6 +30,8 @@ class UserPreferences(TimestampMixin, Base):
     words_on_home: Mapped[str] = mapped_column(String(20), default=DEFAULT_AMOUNT, nullable=False)
     words_of_the_day: Mapped[str] = mapped_column(String(20), default=DEFAULT_AMOUNT, nullable=False)
     words_per_practice: Mapped[str] = mapped_column(String(20), default=DEFAULT_AMOUNT, nullable=False)
+    # How often the small practice on Home brings a new question.
+    questions_on_home: Mapped[str] = mapped_column(String(20), default=DEFAULT_AMOUNT, nullable=False)
     # How the Words page was last left. It is not on the Settings page.
     words_view: Mapped[str] = mapped_column(String(20), default=DEFAULT_WORDS_VIEW, nullable=False)
     # New words per week.

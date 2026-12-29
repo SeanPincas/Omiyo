@@ -261,8 +261,9 @@
 		display: flex;
 		flex-direction: column;
 		justify-content: space-between;
-		gap: calc(12 * var(--u, 1px));
-		padding: calc(20 * var(--u, 1px)) var(--side) calc(24 * var(--u, 1px));
+		gap: var(--form-gap, calc(12 * var(--u, 1px)));
+		padding: var(--form-padding, calc(20 * var(--u, 1px))) var(--side)
+			var(--form-padding, calc(24 * var(--u, 1px)));
 	}
 
 	.top {

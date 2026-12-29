@@ -98,6 +98,15 @@
 		}
 	}
 
+	@media (min-width: 1400px) and (max-height: 720px) {
+		ul,
+		ul.many {
+			--big: 38px;
+
+			margin-top: 2px;
+		}
+	}
+
 	p {
 		margin-top: var(--space-3);
 		color: var(--color-soft-ink);

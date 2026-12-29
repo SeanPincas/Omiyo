@@ -3,7 +3,10 @@
 	import Japanese from '#lib/components/ui/Japanese.svelte';
 	import HangingScroll from '#lib/components/ui/HangingScroll.svelte';
 	import { hasKanji } from '#lib/japanese/scripts.ts';
-	import { splitSounds } from '#lib/japanese/kana.ts';
+	import { kanaToRomaji } from '#lib/japanese/kana.ts';
+	import BigReading from './BigReading.svelte';
+	import DayDots from './DayDots.svelte';
+	import { fitsOneRow, longestPart, rowWidth } from './wordSize.ts';
 	import { wordOfTheDay } from './wordOfTheDay.ts';
 
 	let { timeZone, perDay }: { timeZone: string; perDay: number } = $props();
@@ -11,6 +14,9 @@
 	let now = $state.raw(new Date());
 	const today = $derived(wordOfTheDay(now, timeZone, perDay));
 	const word = $derived(today.word);
+
+	/** A short word leaves more room for its meaning */
+	const short = $derived(fitsOneRow(rowWidth(word.kana, kanaToRomaji(word.kana))));
 
 	$effect(() => {
 		const timer = setInterval(() => (now = new Date()), 30_000);
@@ -28,160 +34,107 @@
 	</div>
 	<div class="about">
 		<h2 id="day-title">Word of the day</h2>
-		<div class={['reading', !hasKanji(word.written) && 'no-kanji']}>
-			<p class="kana" lang="ja">{word.kana}</p>
-			<p class="sound">
-				{splitSounds(word.kana)
-					.map((sound) => sound.romaji)
-					.join(' - ')}
-			</p>
-			<p class="meaning">{word.meaning}</p>
+		<div class={['word', { short, 'no-kanji': !hasKanji(word.written) }]}>
+			<BigReading kana={word.kana} />
+			<p class="meaning" style:--longest={longestPart(word.meaning)}>{word.meaning}</p>
 		</div>
 	</div>
 	{#if perDay > 1}
-		<p class="next">
-			<span class="dots" aria-hidden="true">
-				{#each { length: perDay }, place (place)}<i class={{ now: place === today.place }}
-					></i>{/each}
-			</span>
-			Next at {today.nextAt}
-		</p>
+		<div class="next"><DayDots {perDay} place={today.place} nextAt={today.nextAt} /></div>
 	{/if}
 </section>
 
 <style>
+	/* The title, the scroll with the word large beside it, and the dots under both. The same on every
+	   screen. --beside is the width the word has next to the scroll. */
 	section {
+		--most: calc(44 * var(--u, 1px));
+		--scroll: 130px;
+		--between: 20px;
+		--beside: calc((100cqi - var(--scroll) - var(--between)) * 0.9); /* Some letters are wide */
+
 		container-type: inline-size;
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		gap: calc(8 * var(--u, 1px)) var(--between);
+		align-items: center;
 	}
 
-	section {
-		display: grid;
-		grid-template-columns: calc(150 * var(--u, 1px)) minmax(0, 1fr);
-		gap: calc(10 * var(--u, 1px)) 22px;
-		align-items: center;
+	.about {
+		display: contents;
+	}
+
+	h2 {
+		grid-column: 1 / -1;
+		order: -1;
+		text-align: center;
+		white-space: nowrap;
 	}
 
 	.scroll {
 		--rod: calc(10 * var(--u, 1px));
-		--cloth: 20px 9px 18px;
+		--cloth: 8px 6px;
 
-		width: calc(150 * var(--u, 1px));
+		width: var(--scroll);
 	}
 
 	.character {
 		display: grid;
 		place-items: center;
-		height: calc(134 * var(--u, 1px));
-		padding-bottom: 6px;
-		font-size: min(calc(96 * var(--u, 1px)), calc(118 * var(--u, 1px)) / var(--letters));
+		height: 150px;
+		font-size: min(88px, 98px / var(--letters));
 		font-weight: 300;
 		line-height: 1;
 	}
 
-	.kana {
-		margin-top: calc(4 * var(--u, 1px));
-		font-size: calc(23 * var(--u, 1px));
-		line-height: 1.3;
-	}
-
-	.sound {
-		font-size: calc(18 * var(--u, 1px));
-		line-height: 1.4;
-	}
-
+	/* As large as its longest word allows */
 	.meaning {
-		font-size: calc(25 * var(--u, 1px));
+		--largest: calc(30 * var(--u, 1px));
+
+		display: -webkit-box;
+		overflow: hidden;
+		font-size: clamp(15px, var(--beside) * 1.85 / var(--longest), var(--largest));
 		line-height: 1.2;
+		overflow-wrap: anywhere;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		padding-bottom: 0.12em; /* Room for the tails of g and y */
+	}
+
+	.short .meaning {
+		--largest: calc(44 * var(--u, 1px));
 	}
 
 	.next {
 		grid-column: 1 / -1;
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		color: var(--color-faded-ink);
-		font-size: max(15px, calc(16 * var(--u, 1px)));
-		line-height: 1.2;
+		margin-top: 4px; /* Under the rod of the scroll */
 	}
 
-	/* A narrow column: the title above the scroll, and the word under it */
+	/* A narrow column beside the paper: a smaller scroll */
 	@media (min-width: 1400px) {
 		section {
-			grid-template-columns: minmax(0, 1fr);
-			justify-items: center;
-			row-gap: calc(6 * var(--u, 1px));
-			text-align: center;
-		}
-
-		.about {
-			display: contents;
-		}
-
-		.scroll {
-			width: calc(112 * var(--u, 1px));
-		}
-
-		.character {
-			height: calc(88 * var(--u, 1px));
-			font-size: min(calc(72 * var(--u, 1px)), calc(84 * var(--u, 1px)) / var(--letters));
+			--scroll: calc(92 * var(--u, 1px));
+			--between: 10px;
 		}
 
 		h2 {
-			order: -1;
 			font-size: min(calc(21 * var(--u, 1px)), 12.4cqi);
-			white-space: nowrap;
-		}
-
-		.kana {
-			margin: 0;
-		}
-
-		.reading {
-			display: flex;
-			flex-wrap: wrap;
-			align-items: baseline;
-			justify-content: center;
-			column-gap: 10px;
-		}
-
-		.meaning {
-			font-size: calc(21 * var(--u, 1px));
-		}
-
-		.next {
-			flex-wrap: wrap;
-			justify-content: center;
-			gap: 2px 6px;
-			font-size: 15px;
-			letter-spacing: -0.01em;
-		}
-	}
-
-	.dots {
-		display: flex;
-		gap: 5px;
-	}
-
-	i {
-		width: 8px;
-		height: 8px;
-		border-radius: 50%;
-		background-color: var(--color-tile-line);
-
-		&.now {
-			background-color: var(--color-sun-red);
-		}
-	}
-
-	/* The narrowest column */
-	@container (max-width: 160px) {
-		.scroll {
-			width: calc(100 * var(--u, 1px));
 		}
 
 		.character {
-			height: calc(74 * var(--u, 1px));
-			font-size: min(calc(62 * var(--u, 1px)), calc(74 * var(--u, 1px)) / var(--letters));
+			height: calc(88 * var(--u, 1px) + 22px);
+			font-size: min(calc(56 * var(--u, 1px)), calc(60 * var(--u, 1px)) / var(--letters));
+		}
+	}
+
+	/* A low window: a shorter scroll, so the page needs no scrolling */
+	@media (min-width: 1400px) and (max-height: 720px) {
+		section {
+			row-gap: 5px;
+		}
+
+		.character {
+			height: calc(72 * var(--u, 1px) + 22px);
 		}
 	}
 </style>

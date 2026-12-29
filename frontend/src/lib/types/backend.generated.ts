@@ -701,6 +701,12 @@ export interface components {
 			 */
 			words_per_practice: 'calm' | 'steady' | 'intense';
 			/**
+			 * Questions On Home
+			 * @default steady
+			 * @enum {string}
+			 */
+			questions_on_home: 'calm' | 'steady' | 'intense';
+			/**
 			 * Words View
 			 * @default list
 			 * @enum {string}
@@ -730,6 +736,8 @@ export interface components {
 			words_of_the_day?: ('calm' | 'steady' | 'intense') | null;
 			/** Words Per Practice */
 			words_per_practice?: ('calm' | 'steady' | 'intense') | null;
+			/** Questions On Home */
+			questions_on_home?: ('calm' | 'steady' | 'intense') | null;
 			/** Words View */
 			words_view?: ('list' | 'grid') | null;
 			/** Weekly Goal */

@@ -7,7 +7,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import HomeCategories from '#lib/features/categories/HomeCategories.svelte';
-	import { wordsOfTheDay, wordsOnHome } from '#lib/features/home/amounts.ts';
+	import { questionsOnHome, wordsOfTheDay, wordsOnHome } from '#lib/features/home/amounts.ts';
 	import HomeWords from '#lib/features/home/HomeWords.svelte';
 	import NewestWords from '#lib/features/home/NewestWords.svelte';
 	import QuickPractice from '#lib/features/home/QuickPractice.svelte';
@@ -91,7 +91,12 @@
 			/>
 		</div>
 		<div class="practice" inert={tutorial.guiding}>
-			<QuickPractice words={data.newest} progress={data.progress} />
+			<QuickPractice
+				words={data.newest}
+				progress={data.progress}
+				timeZone={data.preferences.time_zone ?? 'UTC'}
+				perDay={questionsOnHome[data.preferences.questions_on_home]}
+			/>
 		</div>
 		<div class="newest glass" inert={tutorial.guiding}>
 			<NewestWords words={data.newest.slice(0, amount)} />
@@ -118,7 +123,8 @@
 <style>
 	/* --u is one pixel of the design, made for a window of 1536 by 911. From 1400px the page follows
 	   the height and the width of the window: text, scroll, fields and columns all use --u, so
-	   everything fits one screen, down to a window about 750px high. Lower ones scroll a little. The text never gets smaller than 15px. */
+	   everything fits one screen. A low window gets less space between things, and the same letters. The
+	   text never gets smaller than 15px. */
 	.scene {
 		--u: 1px;
 
@@ -301,6 +307,21 @@
 
 		.categories {
 			margin-left: calc(var(--space) / 2);
+		}
+	}
+
+	/* A low window, such as a laptop with many bars in its browser: closer together, not smaller */
+	@media (min-width: 1400px) and (max-height: 740px) {
+		.scene {
+			--space: 10px;
+			--form-gap: 7px;
+			--form-padding: 10px;
+			--button-height: 44px;
+			--category-row: 23px;
+		}
+
+		.glass {
+			padding-block: 8px;
 		}
 	}
 </style>

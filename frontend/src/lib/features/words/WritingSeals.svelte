@@ -46,6 +46,15 @@
 		cursor: pointer;
 	}
 
+	/* A low window: the name beside its seal */
+	@media (min-width: 1400px) and (max-height: 740px) {
+		label {
+			grid-auto-flow: column;
+			align-items: center;
+			gap: 8px;
+		}
+	}
+
 	/* Still there for the keyboard and screen readers, only not visible */
 	input {
 		position: absolute;
