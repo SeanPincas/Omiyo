@@ -37,6 +37,38 @@ export function stripsAt(
 	});
 }
 
+/** In boat widths: how far apart the broken strips lie, and how far they sway */
+const SCATTER = 0.16;
+const BROKEN_SWAY = 0.075;
+
+/** Always the same number between 0 and 1 for the same strip */
+const chance = (strip: number) => {
+	const wave = Math.sin(strip * 127.1 + 11.7) * 43758.5453;
+	return wave - Math.floor(wave);
+};
+
+/**
+ * For flat shapes, where a sway from side to side cannot be seen: breaks the reflection into loose
+ * brush strokes, as in the reflection of the sun. `shown` is how much of a strip is left. The openings
+ * travel away over the water.
+ */
+export function brokenStripsAt(seconds: number, part: RippledPart): (Strip & { shown: number })[] {
+	const strips = stripsAt(seconds, part);
+	return strips.map((strip, index) => {
+		const away = part.upsideDown ? strips.length - 1 - index : index;
+		// Two or three strips together make one stroke
+		const stroke = Math.floor(away / 2);
+		const moment = (Math.PI * (seconds - away * SECONDS_BETWEEN)) / SWAY_SECONDS;
+		const scatter = (chance(stroke) - 0.5) * SCATTER;
+		const opening = Math.sin(away * 0.9 - seconds * 0.8) + 1.1 * (chance(stroke + 50) - 0.5);
+		return {
+			...strip,
+			aside: (scatter - Math.cos(moment) * BROKEN_SWAY * (0.6 + 0.4 * chance(away))) * part.boat,
+			shown: Math.min(1, Math.max(0.12, 1.25 - opening * 1.1))
+		};
+	});
+}
+
 export interface RippledPart {
 	from: number;
 	to: number;
@@ -65,7 +97,12 @@ export function boatWidth(canvas: HTMLCanvasElement): number {
 }
 
 /** For a canvas that draws its own picture: ripples what is on it. Call it after every drawing. */
-export function rippler(canvas: HTMLCanvasElement, pen: CanvasRenderingContext2D) {
+export function rippler(
+	canvas: HTMLCanvasElement,
+	pen: CanvasRenderingContext2D,
+	/** For flat shapes, see brokenStripsAt */
+	broken = false
+) {
 	const copy = document.createElement('canvas');
 	const copyPen = copy.getContext('2d');
 	let boat = 0;
@@ -81,6 +118,12 @@ export function rippler(canvas: HTMLCanvasElement, pen: CanvasRenderingContext2D
 		copyPen?.drawImage(canvas, 0, 0);
 		pen.setTransform(1, 0, 0, 1, 0, 0);
 		pen.clearRect(0, 0, width, height);
-		drawRippled(pen, copy, seconds, { from: 0, to: height, boat, upsideDown: true });
+		const part = { from: 0, to: height, boat, upsideDown: true };
+		if (!broken) return drawRippled(pen, copy, seconds, part);
+		for (const { top, height: high, aside, shown } of brokenStripsAt(seconds, part)) {
+			pen.globalAlpha = shown;
+			if (high > 0) pen.drawImage(copy, 0, top, width, high, aside, top, width, high);
+		}
+		pen.globalAlpha = 1;
 	};
 }

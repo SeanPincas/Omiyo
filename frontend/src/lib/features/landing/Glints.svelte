@@ -32,12 +32,9 @@
 		let pattern: CanvasPattern | null = null;
 
 		let scale = 1;
-		let preparedFor = 0;
 
-		/** One picture at the size it is shown, to repeat over the water. Only after a change of size. */
+		/** One picture at the size it is shown, to repeat over the water. */
 		const prepare = () => {
-			if (preparedFor === canvas.width) return;
-			preparedFor = canvas.width;
 			scale = canvas.width / canvas.clientWidth;
 			const land = parseFloat(getComputedStyle(canvas).getPropertyValue('--land')) || 560;
 			const height = Math.round(land * scale);
@@ -47,10 +44,10 @@
 			pattern = pen.createPattern(tile, 'repeat');
 		};
 
-		const paint = (seconds: number) => {
+		const paint = (seconds: number, fresh: boolean) => {
 			const { width, height } = canvas;
 			if (!image.naturalWidth || !width || !height) return;
-			prepare();
+			if (fresh || !pattern) prepare();
 			if (!pattern) return;
 			pen.setTransform(1, 0, 0, 1, 0, 0);
 			pen.clearRect(0, 0, width, height);

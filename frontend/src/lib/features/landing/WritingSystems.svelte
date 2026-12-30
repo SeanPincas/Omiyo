@@ -27,7 +27,9 @@
 						{#each script.sample as { text, kana } (text)}
 							<span class="character">
 								<Japanese {text} />
-								<span class="reading"><Reading of={kana ?? text} soundOnly={!kana} /></span>
+								<span class={['reading', !kana && 'own']}>
+									<Reading of={kana ?? text} soundOnly={!kana} />
+								</span>
 							</span>
 						{/each}
 					</span>
@@ -91,6 +93,11 @@
 			flex-direction: column;
 			align-items: center;
 		}
+	}
+
+	/* Under kana the sound has the color that kana has beside kanji */
+	.own :global(.sound) {
+		color: var(--color-kana);
 	}
 
 	.name {

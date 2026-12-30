@@ -26,10 +26,10 @@
 		const sized = document.createElement('canvas');
 		let boat = 0;
 
-		const paint = (seconds: number) => {
+		const paint = (seconds: number, fresh: boolean) => {
 			const { width, height } = canvas;
 			if (!image.naturalWidth || !width || !height) return;
-			if (sized.width !== width || sized.height !== height) {
+			if (fresh) {
 				sized.width = width;
 				sized.height = height;
 				boat = boatWidth(canvas);

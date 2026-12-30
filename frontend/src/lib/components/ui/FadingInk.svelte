@@ -11,18 +11,21 @@
 		/** What the children show */
 		written: unknown;
 		children: Snippet;
+		/** How long it takes to appear and to blur away */
+		fade?: number;
+		/** How long new ink waits for the old. 0 when the place was empty. */
+		wait?: number;
 	}
 
-	let { written, children }: Props = $props();
+	let { written, children, fade = 650, wait = fade * 0.7 }: Props = $props();
 
-	const FADE = 650;
 	const ink = (delay: number) =>
-		prefersReducedMotion.current ? { duration: 0 } : { duration: FADE, amount: 7, delay };
+		prefersReducedMotion.current ? { duration: 0 } : { duration: fade, amount: 7, delay };
 </script>
 
 <div class="paper">
 	{#key written}
-		<div class="ink" in:blur={ink(FADE * 0.7)} out:blur={ink(0)}>{@render children()}</div>
+		<div class="ink" in:blur={ink(wait)} out:blur={ink(0)}>{@render children()}</div>
 	{/key}
 </div>
 

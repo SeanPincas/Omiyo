@@ -16,7 +16,7 @@
 		const pen = canvas.getContext('2d');
 		if (!pen) return;
 		const { height, clouds } = sky;
-		const ripple = rippling ? rippler(canvas, pen) : undefined;
+		const ripple = rippling ? rippler(canvas, pen, true) : undefined;
 		const { color } = getComputedStyle(canvas);
 
 		return paintWhileVisible(canvas, (seconds) => {

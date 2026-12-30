@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { stripsAt } from './ripple.ts';
+import { brokenStripsAt, stripsAt } from './ripple.ts';
 
 const part = { from: 40, to: 140, boat: 133 };
 
@@ -30,4 +30,13 @@ describe('the ripple', () => {
 		const turned = stripsAt(1, { ...part, upsideDown: true }).map(({ aside }) => aside);
 		expect(turned).toEqual(usual.toReversed());
 	});
+});
+
+it('breaks a flat reflection into strokes, with openings that travel and never all at once', () => {
+	const shown = (seconds: number) => brokenStripsAt(seconds, part).map((strip) => strip.shown);
+	for (const seconds of [0, 1, 2, 3, 7, 40]) {
+		expect(Math.min(...shown(seconds))).toBeLessThan(0.4);
+		expect(Math.max(...shown(seconds))).toBe(1);
+	}
+	expect(shown(0)).not.toEqual(shown(1));
 });

@@ -6,18 +6,29 @@ export interface Sky {
 	clouds: CloudPlace[];
 }
 
-/** Around the sun of the valley, clear of the title and the birds */
-export const aroundTheSun: Sky = {
+/** The whole sky of the valley: around the sun, and behind the title */
+export const overTheValley: Sky = {
 	height: 268,
 	clouds: [
-		{ x: 0.17, y: 72, size: 0.68, seed: 2 },
-		{ x: 0.35, y: 196, size: 0.62, seed: 4 },
-		{ x: 0.83, y: 178, size: 1, seed: 3 }
+		{ x: 0.07, y: 88, size: 0.95, seed: 7 },
+		{ x: 0.25, y: 172, size: 1.1, seed: 5 },
+		{ x: 0.38, y: 76, size: 0.85, seed: 9 },
+		{ x: 0.58, y: 74, size: 0.68, seed: 2 },
+		{ x: 0.63, y: 196, size: 0.62, seed: 4 },
+		{ x: 0.91, y: 178, size: 1, seed: 3 }
 	]
 };
 
-/** Phones have only the sky above the sun */
-export const aboveTheSun: Sky = { height: 88, clouds: [{ x: 0.5, y: 44, size: 0.72, seed: 3 }] };
+/** Phones: above the sun, and behind the title */
+export const overTheValleyOnPhones: Sky = {
+	height: 480,
+	clouds: [
+		{ x: 0.84, y: 436, size: 0.72, seed: 3 },
+		{ x: 0.2, y: 300, size: 0.8, seed: 5 },
+		{ x: 0.72, y: 190, size: 0.9, seed: 7 },
+		{ x: 0.24, y: 90, size: 0.7, seed: 9 }
+	]
+};
 
 /** Over the lake with the torii */
 export const overTheTorii: Sky = {

@@ -136,6 +136,7 @@ test('the review question shows its two answers one after the other', async ({ p
 		return most;
 	});
 	await expect(answer).toHaveText('Answer: ねこ means ne - ko');
+	await expect(answer).toHaveText('');
 	await expect(answer).toHaveText('Answer: 猫 means cat');
 	await expect(answer).toHaveText('');
 	expect(await moved).toBeLessThan(0.5);

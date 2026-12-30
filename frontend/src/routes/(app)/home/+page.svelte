@@ -377,17 +377,30 @@
 	}
 
 	/* A low window, such as a laptop with many bars in its browser: closer together, not smaller */
-	@media (min-width: 1400px) and (max-height: 740px) {
+	@media (min-width: 1400px) and (max-height: 775px) {
 		.scene {
 			--space: 10px;
 			--form-gap: 7px;
 			--form-padding: 10px;
 			--button-height: 44px;
-			--category-row: 22px;
 		}
 
 		.glass {
 			padding-block: 8px;
+		}
+	}
+
+	@media (min-width: 1400px) and (max-height: 830px) {
+		.scene {
+			--category-row: 21px;
+			--category-gap: 3px;
+		}
+	}
+
+	/* Hardly any room: one row less */
+	@media (min-width: 1400px) and (max-height: 680px) {
+		.scene {
+			--category-rows: 3;
 		}
 	}
 </style>

@@ -46,6 +46,8 @@ const SHARED = 2 * FLOW + WIDEST_NECK + 2 * BESIDE;
 const OPENING = 22;
 const SHARED_BY_PARTING = 2 * SHARED + OPENING - 2 * FLOW;
 const DRIFT_PER_SECOND = 0.9;
+/** Everything above runs this much slower than the clock. Less is calmer. */
+const PACE = 0.4;
 
 /** The same numbers for the same seed */
 function numbersFrom(seed: number) {
@@ -104,7 +106,7 @@ function formFrom(number: ReturnType<typeof numbersFrom>) {
 /** What a cloud looks like at a moment */
 export function cloudAt({ seed }: CloudPlace, seconds: number): Cloud {
 	// Every cloud is well into a life when the page opens
-	const time = seconds + APPEAR + 2 + ((seed * 7.3) % (LIFE - APPEAR - MELT - AWAY - 4));
+	const time = seconds * PACE + APPEAR + 2 + ((seed * 7.3) % (LIFE - APPEAR - MELT - AWAY - 4));
 	const round = Math.floor(time / LIFE);
 	const age = time - round * LIFE;
 	const { rows: form, links, opening } = formFrom(numbersFrom(seed * 1013 + round));

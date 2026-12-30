@@ -1,5 +1,5 @@
 <!-- The question sits straight on the red sun, with no box behind it. The answers show below the
-	sun one after the other. When: answerShow.svelte.ts -->
+	sun in turn. When: answerShow.svelte.ts -->
 <script lang="ts">
 	import Reading from '#lib/components/ui/Reading.svelte';
 	import { AnswerShow } from './answerShow.svelte.ts';

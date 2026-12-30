@@ -5,7 +5,7 @@
 	import Japanese from '#lib/components/ui/Japanese.svelte';
 	import { splitSounds } from '#lib/japanese/kana.ts';
 
-	import type { Answer } from './answerShow.svelte.ts';
+	import { FADE, type Answer } from './answerShow.svelte.ts';
 
 	interface Props {
 		word: { written: string; kana: string; meaning: string };
@@ -22,7 +22,7 @@
 </script>
 
 <div class="room" role="status">
-	<FadingInk written={shown}>
+	<FadingInk written={shown} fade={FADE} wait={0}>
 		{#if shown === 'sound'}
 			<p>Answer: <span class="kana" lang="ja">{word.kana}</span> means <b>{sound}</b></p>
 		{:else if shown === 'meaning'}
