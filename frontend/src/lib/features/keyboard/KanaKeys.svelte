@@ -1,4 +1,4 @@
-<!-- All kana at once, for a window with room for ten columns. -->
+<!-- All kana at once, on every screen. On phones the keys are narrower and a bit higher. -->
 <script lang="ts">
 	import { EraseIcon } from '#lib/components/ui/appIcons.ts';
 	import Icon from '#lib/components/ui/Icon.svelte';
@@ -48,5 +48,16 @@
 		display: grid;
 		grid-template-rows: repeat(5, 41px);
 		gap: 3px;
+	}
+
+	@media (max-width: 767px) {
+		.table {
+			grid-template-columns: repeat(11, minmax(0, 1fr));
+			gap: 2px;
+		}
+
+		.column {
+			grid-template-rows: repeat(5, 46px);
+		}
 	}
 </style>

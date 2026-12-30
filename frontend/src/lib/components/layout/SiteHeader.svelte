@@ -40,7 +40,7 @@
 
 		<div class="actions">
 			{#if signedIn}
-				<div class="wide profile"><ProfileLink /></div>
+				<div class="wide profile"><ProfileLink pictureOnly /></div>
 				<div class="start">
 					<Button small href={resolve('/(app)/home')}>Open journal</Button>
 				</div>
@@ -190,6 +190,10 @@
 
 		.actions {
 			gap: var(--space-5);
+
+			&:has(.profile) {
+				gap: var(--space-2);
+			}
 		}
 	}
 

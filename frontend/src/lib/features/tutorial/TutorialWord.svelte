@@ -18,7 +18,7 @@
 	<p class="reading">
 		<Reading of={word.kana} dash soundOnly={!hasKanji(word.written)} />
 	</p>
-	<p>{word.meaning}</p>
+	<p class="meaning">{word.meaning}</p>
 </div>
 
 <style>

@@ -138,7 +138,6 @@
 
 		.meaning {
 			font-size: calc(13 * var(--part));
-			font-weight: 500;
 			letter-spacing: -0.02em;
 		}
 

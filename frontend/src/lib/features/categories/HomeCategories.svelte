@@ -104,14 +104,14 @@
 		color: var(--color-soft-ink);
 	}
 
-	/* Phones and tablets: five tiles in a row, the icon and the count above the name */
+	/* Phones and tablets: four tiles in a row, the icon and the count above the name */
 	@media (max-width: 1023px) {
 		section {
 			container-type: inline-size;
 		}
 
 		ul {
-			grid-template-columns: repeat(5, minmax(0, 1fr));
+			grid-template-columns: repeat(4, minmax(0, 1fr));
 			gap: var(--space-2) 4px;
 			margin-top: var(--space-2);
 		}
@@ -127,13 +127,13 @@
 			text-align: center;
 		}
 
-		/* The smallest letters of the page, because "Transportation" has a fifth of a phone */
+		/* The smallest letters of the page, because "Transportation" has a quarter of a phone */
 		.name {
 			grid-column: 1 / -1;
 			grid-row: 2;
 			justify-self: center;
 			max-width: 100%;
-			font-size: clamp(10.5px, 3.35cqi, 15px);
+			font-size: clamp(11px, 4.1cqi, 15px);
 			letter-spacing: -0.02em;
 			line-height: 1.15;
 			padding-bottom: 0.15em; /* Room for the tails of g and y */

@@ -7,6 +7,7 @@
 	import lakePhone from './artwork/lake-phone.webp';
 	import lake from './artwork/lake.webp';
 	import sunReflection from './artwork/sun-reflection-phone.webp';
+	import SunClouds from './clouds/SunClouds.svelte';
 	import Boat from './Boat.svelte';
 	import Glints from './Glints.svelte';
 	import MovingInk from './movingInk/MovingInk.svelte';
@@ -14,6 +15,7 @@
 
 <MovingInk mirrored picture={lake} picturePhone={lakePhone} />
 <img class="sun" src={sunReflection} alt="" fetchpriority="low" />
+<SunClouds mirrored />
 <div class="glints"><Glints fadeOut={[0.84, 0.99]} /></div>
 <Boat />
 

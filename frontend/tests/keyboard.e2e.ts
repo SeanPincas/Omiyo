@@ -98,7 +98,7 @@ test('it works in a dialog and in a search, and Enter sends the form', async ({
 	await expect(button(page)).toBeVisible();
 });
 
-test('on a phone one row of kana is large', async ({ page, context, baseURL }) => {
+test('a phone has the same kana keys as a laptop', async ({ page, context, baseURL }) => {
 	await beVisitor(context, baseURL!);
 	await page.setViewportSize({ width: 375, height: 760 });
 	await page.goto('/');
@@ -106,12 +106,18 @@ test('on a phone one row of kana is large', async ({ page, context, baseURL }) =
 	const word = page.getByRole('textbox', { name: 'A word in kana' });
 	await word.fill('');
 	await button(page).click();
-	await press(page, 'な', 'ね ne', 'か', 'こ ko');
+	await press(page, 'ね ne', 'こ ko');
 	await expect(word).toHaveValue('ねこ');
 	await expect(word).toHaveAttribute('inputmode', 'none');
 	const { x, width } = (await keyboard(page).boundingBox())!;
 	expect(x).toBeGreaterThanOrEqual(0);
 	expect(x + width).toBeLessThanOrEqual(375);
-	await button(page).click();
+
+	// The X stays inside on the smallest phones too
+	await page.setViewportSize({ width: 320, height: 568 });
+	const panel = (await keyboard(page).boundingBox())!;
+	const close = (await page.getByRole('button', { name: 'Close the keyboard' }).boundingBox())!;
+	expect(close.x + close.width).toBeLessThanOrEqual(panel.x + panel.width);
+	await press(page, 'Close the keyboard');
 	await expect(word).not.toHaveAttribute('inputmode');
 });

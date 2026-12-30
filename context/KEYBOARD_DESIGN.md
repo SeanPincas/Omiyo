@@ -13,7 +13,7 @@ keys. It is on every page.
 | Head, middle | A long rounded line. Hold it to move the keyboard anywhere |
 | Head, right | Sun and moon for light or dark, and the X |
 | Keys | Every kana with its English sound. ゛ makes が of か, ゜ makes ぱ of は, 小 makes っ of つ, ー is a long sound |
-| Phones | One row at a time: pick か, then か き く け こ stand there large |
+| Phones and tablets | The same keys in the same places as on a laptop. On phones the English sound stands under the character |
 
 - A key gets a red line when it is pointed at, and is full red while it is pressed. Enter is always red.
 - It starts dark, with hiragana. The browser remembers the last keys and colors.

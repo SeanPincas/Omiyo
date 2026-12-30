@@ -12,6 +12,8 @@
 	import Birds from './birds/Birds.svelte';
 	import { cranesOverTheLake } from './birds/flock.ts';
 	import Glints from './Glints.svelte';
+	import Clouds from './clouds/Clouds.svelte';
+	import { overTheTorii } from './clouds/skies.ts';
 	import FallingLeaves from './leaves/FallingLeaves.svelte';
 	import Reflection from './Reflection.svelte';
 	import WaterRings from './WaterRings.svelte';
@@ -23,9 +25,11 @@
 <!-- The sizes let the browser keep the place of a picture that is still loading -->
 <div class="scene" aria-hidden="true">
 	<div class="lake"></div>
+	<div class="clouds"><Clouds sky={overTheTorii} /></div>
 	<img class="shore" src={shore} alt="" width="2400" height="640" loading="lazy" />
 	<!-- The sky once more, upside down under the horizon -->
 	<div class="mirror">
+		<div class="clouds"><Clouds sky={overTheTorii} rippling /></div>
 		<div class="cranes"><Birds flock={cranesOverTheLake} kind="crane" rippling /></div>
 		<div class="pine"><Reflection picture={pine} upsideDown /></div>
 	</div>
@@ -107,6 +111,18 @@
 
 	.mirror > div {
 		opacity: 0.36;
+	}
+
+	/* The whole sky. The words have their own shadow, so these stay very pale. */
+	.clouds {
+		position: absolute;
+		inset: 0 0 auto;
+		height: var(--horizon);
+		color: rgb(36 35 33 / 11%);
+	}
+
+	.mirror > .clouds {
+		opacity: 0.8;
 	}
 
 	/* The open water, from the horizon to the end of the section */

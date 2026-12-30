@@ -159,6 +159,10 @@ Visual direction:
 - Distant mountains fading into pale fog
 - A red sun as the main color accent
 - Small black bird silhouettes in the open sky
+- Pale, flat Japanese clouds that drift, flow like liquid, melt away and come back in a new form. Their rows
+  always stay linked. They are around the sun, mirrored in the lake, over the torii with their reflection, and
+  behind and before the high mountains at the end. All in `landing/clouds/`: `cloudLife.ts` is how a cloud lives,
+  `drawCloud.ts` draws it, `skies.ts` is where they are, `Clouds.svelte` shows a sky
 - Black foreground tree silhouettes
 - Optional single accented tree using muted red foliage
 - Japanese ink-painting atmosphere without becoming a literal painting frame

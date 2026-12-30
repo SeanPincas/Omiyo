@@ -6,7 +6,7 @@
 -->
 <script lang="ts">
 	import { paintWhileVisible } from '../paintWhileVisible.ts';
-	import { boatWidth, drawRippled } from '../ripple.ts';
+	import { rippler } from '../ripple.ts';
 	import { drawCrane } from './crane.ts';
 	import { drawBird, poseOf, type Flock } from './flock.ts';
 
@@ -23,25 +23,7 @@
 		if (!pen) return;
 		const { area, birds } = flock;
 		const draw = kind === 'crane' ? drawCrane : drawBird;
-		const copy = document.createElement('canvas');
-		let boat = 0;
-
-		/** Draws what is on the canvas once more, in swaying strips. */
-		const ripple = (seconds: number) => {
-			const { width, height } = canvas;
-			if (copy.width !== width || copy.height !== height) {
-				copy.width = width;
-				copy.height = height;
-				boat = boatWidth(canvas);
-			}
-			const copyPen = copy.getContext('2d');
-			copyPen?.clearRect(0, 0, width, height);
-			copyPen?.drawImage(canvas, 0, 0);
-			pen.setTransform(1, 0, 0, 1, 0, 0);
-			pen.clearRect(0, 0, width, height);
-			const part = { from: 0, to: height, boat, upsideDown: true };
-			drawRippled(pen, copy, seconds, part);
-		};
+		const ripple = rippling ? rippler(canvas, pen) : undefined;
 
 		const { stop } = paintWhileVisible(canvas, (seconds) => {
 			if (!canvas.width || !canvas.height) return;
@@ -51,7 +33,7 @@
 			pen.setTransform(scale, 0, 0, scale, -area.left * scale, -area.top * scale);
 			pen.fillStyle = 'rgb(36 35 33 / 88%)';
 			for (const index of birds.keys()) draw(pen, poseOf(flock, index, seconds));
-			if (rippling) ripple(seconds);
+			ripple?.(seconds);
 		});
 		return stop;
 	};

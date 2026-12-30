@@ -32,7 +32,7 @@ sentences are typed by hand. It can be wrong, and the dialog says so.
 ## Empty boxes (Sean, 2026-12-30)
 
 Boxes without a word are windows to one quiet ink painting, in the style of the landing page but calmer:
-one dark mountain, two pale ones, two slopes in front, seven pines, a red sun and three clouds. Each box
+one dark mountain, two pale ones, two slopes in front, seven pines, a red sun and three flat clouds of rounded bars. Each box
 shows its own part, five on wide screens and three on phones. The picture is
 `words/artwork/quiet-mountains.webp`. The sun and the clouds stand clear of the gaps between the boxes.
 A flat, drawn version was too simple for Sean.

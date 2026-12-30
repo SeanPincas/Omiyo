@@ -179,6 +179,28 @@ test('the practice on Home has its own amount', async ({ page }) => {
 		.toMatchObject([{ path: '/preferences', body: { questions_on_home: 'intense' } }]);
 });
 
+test('everything on Home shows a new word by itself', async ({ page }) => {
+	const words = page.locator('.words');
+	const practice = page.locator('.practice');
+	const asked = await practice.locator('.writing').innerText();
+	await words.getByRole('searchbox').fill('a');
+	await expect(words.getByRole('listitem')).toHaveCount(2); // cat and amazing
+
+	await page.getByRole('radio', { name: 'Hiragana' }).check({ force: true });
+	await page.locator('form.glass input[name="kana"]').pressSequentially('shimauma');
+	await page.getByRole('textbox', { name: 'Meaning' }).fill('zebra');
+	await page.getByRole('combobox', { name: 'Category' }).click();
+	await page.getByRole('option', { name: 'Animals' }).click();
+	await page.getByRole('button', { name: 'Save word' }).click();
+
+	await expect(page.locator('.newest')).toContainText('zebra');
+	await expect(words.locator('.top')).toContainText('4');
+	await expect(words.getByRole('listitem')).toHaveCount(3);
+	await expect(page.getByRole('button', { name: 'Edit Animals, 4 words' })).toBeVisible();
+	// The question that was asked is still there
+	await expect(practice.locator('.writing')).toHaveText(asked);
+});
+
 test('the plus in the category field adds a category and chooses it', async ({ page }) => {
 	const form = page.locator('form.glass');
 	await form.getByRole('button', { name: 'Add a category' }).click();

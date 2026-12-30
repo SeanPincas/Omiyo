@@ -93,7 +93,7 @@
 
 		display: -webkit-box;
 		overflow: hidden;
-		font-size: clamp(15px, var(--beside) * 1.85 / var(--longest), var(--largest));
+		font-size: clamp(15px, var(--beside) * 1.72 / var(--longest), var(--largest));
 		line-height: 1.2;
 		overflow-wrap: anywhere;
 		-webkit-box-orient: vertical;

@@ -2,14 +2,18 @@
 <script lang="ts">
 	import { useClerkContext } from 'svelte-clerk/client';
 	import { resolve } from '$app/paths';
+	import { MediaQuery } from 'svelte/reactivity';
 	import Button from '#lib/components/ui/Button.svelte';
 	import endingPhone from './artwork/ending-phone.webp';
 	import ending from './artwork/ending.webp';
 	import Birds from './birds/Birds.svelte';
 	import { leftOfTheWords, rightOfTheWords } from './birds/flock.ts';
+	import Clouds from './clouds/Clouds.svelte';
+	import { beforeTheMountains, behindTheMountains, underTheWords } from './clouds/skies.ts';
 	import MovingInk from './movingInk/MovingInk.svelte';
 
 	const clerk = useClerkContext();
+	const wide = new MediaQuery('min-width: 1024px');
 	const signedIn = $derived(!!clerk.auth.userId);
 </script>
 
@@ -28,11 +32,11 @@
 			</p>
 		{/if}
 	</div>
-	<div class="land">
-		<!-- Its lowest part is black ground, so the scrollbar turns red there -->
-		<div class="mountains" data-ink-from="0.86">
-			<MovingInk show="ending" picture={ending} picturePhone={endingPhone} />
-		</div>
+	<!-- Its lowest part is black ground, so the scrollbar turns red there -->
+	<div class="mountains" data-ink-from="0.86">
+		<div class="behind"><Clouds sky={wide.current ? behindTheMountains : underTheWords} /></div>
+		<MovingInk show="ending" picture={ending} picturePhone={endingPhone} />
+		{#if wide.current}<div class="before"><Clouds sky={beforeTheMountains} /></div>{/if}
 	</div>
 </section>
 
@@ -43,7 +47,8 @@
 		/* The slim footer is in view with it at the end of the page */
 		--section-height: min(100svh - var(--header) - 60px, 920px);
 
-		grid-template-rows: auto minmax(clamp(230px, 36svh, 420px), 1fr);
+		/* The land under the words */
+		grid-template-rows: auto minmax(clamp(310px, 40svh, 440px), 1fr);
 		position: relative;
 		overflow: hidden;
 		padding-top: clamp(64px, 7vw, 110px);
@@ -119,26 +124,38 @@
 	}
 
 	/*
-		The mountain under the words is 47% down the painting. So the land starts just below the words,
-		and the painting is taller than the land: its side peaks rise beside the words.
+		From just under the header to the footer, so the peaks stay whole. It does not depend on the
+		words, which are shorter for someone who is signed in. The mountain under the words is 47% down
+		the painting. A part of the black ground lies below the edge.
 	*/
-	.land {
-		--under-words: 0.47;
-
-		position: relative;
-		margin-top: var(--space-3);
-	}
-
 	.mountains {
 		position: absolute;
-		inset: auto 0 0;
-		height: calc(100% / (1 - var(--under-words)));
+		z-index: 0;
+		inset: var(--space-4) 0 calc(-1 * var(--ground-below));
+		--ground-below: clamp(20px, 6svh, 56px);
 		/* Black behind the black ground, so no gap shows while the window changes size */
-		background: linear-gradient(var(--color-ink), var(--color-ink)) 0 100% / 100% 6% no-repeat;
+		background: linear-gradient(var(--color-ink), var(--color-ink)) 0 100% / 100%
+			calc(var(--ground-below) + 3%) no-repeat;
+	}
+
+	.behind,
+	.before {
+		position: absolute;
+		inset: 0;
+		z-index: -2;
+		color: rgb(36 35 33 / 12%);
+	}
+
+	/* Mist in the tone of the paper */
+	.before {
+		z-index: 0;
+		color: rgb(from var(--color-old-white) r g b / 62%);
 	}
 
 	@media (min-width: 1024px) {
 		section {
+			/* Short windows: the title stays in view */
+			grid-template-rows: auto minmax(clamp(230px, 36svh, 440px), 1fr);
 			padding-top: var(--section-space);
 		}
 

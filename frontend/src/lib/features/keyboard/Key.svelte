@@ -9,8 +9,6 @@
 		/** A Japanese character. Its English sound stands beside it. */
 		kana?: string;
 		look?: 'letter' | 'side' | 'enter';
-		/** Under the character in place of beside it, and much larger */
-		large?: boolean;
 		pressed?: boolean;
 		/** Goes on while the key is held */
 		repeats?: boolean;
@@ -22,7 +20,6 @@
 		label,
 		kana,
 		look = 'letter',
-		large = false,
 		pressed,
 		repeats = false,
 		onpress,
@@ -47,7 +44,7 @@
 
 <button
 	type="button"
-	class={['key', look, { large }]}
+	class={['key', look]}
 	aria-label={label}
 	aria-pressed={pressed}
 	onpointerdown={hold}
@@ -106,17 +103,21 @@
 		opacity: 0.76;
 	}
 
-	.large {
-		flex-direction: column;
-		gap: 8px;
-		min-height: 88px;
+	/* Phones: the sound stands under the character, because eleven keys share the width */
+	@media (max-width: 767px) {
+		.key {
+			flex-direction: column;
+			gap: 3px;
+			border-radius: 6px;
+		}
 
 		.character {
-			font-size: clamp(34px, 11vw, 48px);
+			font-size: clamp(20px, 6.2vw, 26px);
 		}
 
 		.sound {
-			font-size: 16px;
+			font-size: clamp(11px, 3.4vw, 14px);
+			letter-spacing: -0.02em;
 		}
 	}
 

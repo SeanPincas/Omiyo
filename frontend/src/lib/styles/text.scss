@@ -96,6 +96,12 @@ p {
 	color: inherit;
 }
 
+// What a word means. Heavier than its English sound, so the two are never mixed up. Put the class on
+// every meaning.
+.meaning {
+	font-weight: 600;
+}
+
 // Sentences and readings
 .japanese {
 	font-size: var(--text-japanese);

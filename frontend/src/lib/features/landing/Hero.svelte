@@ -6,6 +6,7 @@
 	import { useClerkContext } from 'svelte-clerk/client';
 	import { resolve } from '$app/paths';
 	import Button from '#lib/components/ui/Button.svelte';
+	import SunClouds from './clouds/SunClouds.svelte';
 	import ValleyPicture from './ValleyPicture.svelte';
 
 	const clerk = useClerkContext();
@@ -13,6 +14,7 @@
 </script>
 
 <section class="hero">
+	<SunClouds />
 	<ValleyPicture />
 
 	<div class="page-width words on-painting">

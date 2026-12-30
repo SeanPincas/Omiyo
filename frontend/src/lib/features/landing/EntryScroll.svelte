@@ -13,7 +13,7 @@
 	<div class="scroll"><WordScroll written={entry.kanji} kana={entry.hiragana} /></div>
 
 	<div class="parts">
-		<h3>{entry.meaning}</h3>
+		<h3 class="meaning">{entry.meaning}</h3>
 		<SoundedText words={[[{ text: entry.hiragana }]]} />
 		<div class="example">
 			<SoundedText words={entry.example} />

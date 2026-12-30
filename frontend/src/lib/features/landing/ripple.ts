@@ -63,3 +63,24 @@ export function boatWidth(canvas: HTMLCanvasElement): number {
 	const width = parseFloat(getComputedStyle(canvas).getPropertyValue('--boat')) || 112;
 	return (width * canvas.width) / Math.max(1, canvas.clientWidth);
 }
+
+/** For a canvas that draws its own picture: ripples what is on it. Call it after every drawing. */
+export function rippler(canvas: HTMLCanvasElement, pen: CanvasRenderingContext2D) {
+	const copy = document.createElement('canvas');
+	const copyPen = copy.getContext('2d');
+	let boat = 0;
+
+	return (seconds: number) => {
+		const { width, height } = canvas;
+		if (copy.width !== width || copy.height !== height) {
+			copy.width = width;
+			copy.height = height;
+			boat = boatWidth(canvas);
+		}
+		copyPen?.clearRect(0, 0, width, height);
+		copyPen?.drawImage(canvas, 0, 0);
+		pen.setTransform(1, 0, 0, 1, 0, 0);
+		pen.clearRect(0, 0, width, height);
+		drawRippled(pen, copy, seconds, { from: 0, to: height, boat, upsideDown: true });
+	};
+}

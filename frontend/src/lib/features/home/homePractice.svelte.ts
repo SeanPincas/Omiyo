@@ -4,7 +4,7 @@
 
 import type { Word } from '#lib/types/backend.ts';
 import { partOfDay } from './partOfDay.ts';
-import { questionFor } from './practiceQuestion.ts';
+import { questionFor, type Question } from './practiceQuestion.ts';
 
 const REMEMBERED = 'omiyo-home-practice';
 /** An answer can be read this long before a new question takes its place. */
@@ -39,9 +39,24 @@ export class HomePractice {
 	/** How the first answer in each part of the day went */
 	#marks = $state.raw<Marks>({});
 
-	question = $derived.by(() =>
-		questionFor(this.#settings().words, String(this.#part.day), this.#part.place + this.#extra)
-	);
+	#asked?: { turn: string; question: Question };
+
+	/** A new word on the page mixes all questions again, but the one that is asked now stays. */
+	question = $derived.by(() => {
+		const { words } = this.#settings();
+		const day = String(this.#part.day);
+		const place = this.#part.place + this.#extra;
+		const turn = `${day} ${place}`;
+		const asked = this.#asked?.turn === turn ? this.#asked.question : undefined;
+		if (
+			asked &&
+			words.some(({ id, meaning }) => id === asked.word.id && meaning === asked.word.meaning)
+		)
+			return asked;
+		const question = questionFor(words, day, place);
+		this.#asked = question && { turn, question };
+		return question;
+	});
 	/** What was chosen, or nothing yet */
 	answer = $derived(this.question?.choices.find((choice) => choice === this.#answer));
 

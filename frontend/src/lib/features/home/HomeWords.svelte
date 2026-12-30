@@ -1,5 +1,6 @@
 <!-- A few of the user's words, with a search over all of them. -->
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import Japanese from '#lib/components/ui/Japanese.svelte';
 	import { resolve } from '$app/paths';
 	import { SearchIcon } from '#lib/components/ui/appIcons.ts';
@@ -31,6 +32,12 @@
 		if (!search.trim()) found = undefined;
 		else timer = setTimeout(() => void ask(), PAUSE);
 	}
+
+	// A word was saved or changed, so what was found may be old
+	$effect(() => {
+		void words;
+		untrack(() => search.trim() && void ask());
+	});
 
 	async function ask() {
 		const asked = search.trim();

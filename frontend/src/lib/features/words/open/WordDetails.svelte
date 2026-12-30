@@ -31,7 +31,7 @@
 </script>
 
 <div class="details">
-	<h3>{word.meaning}</h3>
+	<h3 class="meaning">{word.meaning}</h3>
 	<p class={['reading', !word.kanji && 'no-kanji']}><Reading of={kanaOf(word)} dash /></p>
 
 	{#if word.example_sentence || word.example_meaning}

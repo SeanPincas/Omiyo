@@ -14,7 +14,7 @@
 		{#each words as word (word.id)}
 			<li>
 				<span class="written"><Japanese text={writingOf(word)} /></span>
-				{word.meaning}
+				<span class="meaning">{word.meaning}</span>
 			</li>
 		{/each}
 	</ul>

@@ -1,5 +1,7 @@
 # Omiyo Memory Game
 
+> Karuta will replace this game. The new rules are in `GAMES_DESIGN.md`. This file describes what the code does now.
+
 ## Purpose
 
 The memory game helps users revisit their own vocabulary in a calm,

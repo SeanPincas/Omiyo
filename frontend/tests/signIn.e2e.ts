@@ -164,7 +164,11 @@ test('a signed-in user sees their profile on the landing page, and no log in', a
 	await signIn(context, baseURL!, 'user_test');
 	await page.setViewportSize({ width: 1280, height: 720 });
 	await page.goto('/');
-	await expect(page.locator('header a.profile')).toBeVisible();
+	const profile = page.locator('header a.profile');
+	await expect(profile).toBeVisible();
+	// Only the picture in the bar. The name is for screen readers.
+	await expect(profile).toHaveText('');
+	await expect(profile).toHaveAccessibleName(/open your journal/);
 	await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toHaveCount(0);
 	await expect(page.getByRole('link', { name: 'Log in', exact: true })).toHaveCount(0);
 	await page.getByRole('link', { name: 'Open your vocabulary journal' }).click();

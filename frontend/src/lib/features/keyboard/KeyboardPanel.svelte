@@ -2,9 +2,7 @@
 <script lang="ts">
 	import { CloseIcon } from '#lib/components/ui/appIcons.ts';
 	import Icon from '#lib/components/ui/Icon.svelte';
-	import { MediaQuery } from 'svelte/reactivity';
 	import KanaKeys from './KanaKeys.svelte';
-	import KanaRows from './KanaRows.svelte';
 	import { layouts } from './keys.ts';
 	import LetterKeys from './LetterKeys.svelte';
 	import LightSwitch from './LightSwitch.svelte';
@@ -19,7 +17,6 @@
 
 	let { keyboard, onmove, onclose }: Props = $props();
 
-	const wide = new MediaQuery('(min-width: 768px)', true);
 	const STEP = 24;
 
 	let last = { x: 0, y: 0 };
@@ -87,8 +84,7 @@
 	</header>
 	<div class="keys">
 		{#if keyboard.layout === 'qwerty'}<LetterKeys {keyboard} />
-		{:else if wide.current}<KanaKeys {keyboard} />
-		{:else}<KanaRows {keyboard} />{/if}
+		{:else}<KanaKeys {keyboard} />{/if}
 	</div>
 </section>
 
@@ -257,18 +253,27 @@
 		}
 
 		.keys {
-			padding: 2px 8px 10px;
+			padding: 2px 5px 8px;
 		}
 	}
 
+	/* The smallest phones: smaller names, so the X keeps its place */
 	@media (max-width: 359px) {
+		header {
+			padding-left: 8px;
+		}
+
 		.layouts {
-			gap: 9px;
+			gap: 7px;
 
 			button {
-				font-size: 15px;
+				font-size: 13px;
 				letter-spacing: -0.02em;
 			}
+		}
+
+		.close {
+			width: 38px;
 		}
 	}
 

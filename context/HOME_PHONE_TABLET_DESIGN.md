@@ -14,10 +14,10 @@ From top to bottom:
    side by side on tablets
 4. Words, on frosted glass
 5. Newest words, one slim row that can be pushed sideways
-6. Categories, five in a row, icon and count above the name
+6. Categories, four in a row, icon and count above the name
 
 - The card opens by itself for the tutorial, and for a word from the landing page.
-- The names of the categories are the only letters below 15px there, because five share a phone.
+- The names of the categories are the only letters below 15px there, because four share a phone.
 - Code: `AddWordFold.svelte`, the class `glass-small`, and the media queries of each block.
 - The word of the day: a wide scroll, centered together with its word.
 - A dropdown is as wide as its field and has a small red scrollbar. On phones its list opens in the

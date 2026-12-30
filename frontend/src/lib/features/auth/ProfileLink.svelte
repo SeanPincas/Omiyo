@@ -1,4 +1,4 @@
-<!-- Who is signed in: their picture and name. It opens their journal. -->
+<!-- Who is signed in: their picture and name, or only the picture. It opens their journal. -->
 <script lang="ts">
 	import { useClerkContext } from 'svelte-clerk/client';
 	import { resolve } from '$app/paths';
@@ -6,12 +6,19 @@
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import { nameOf } from './nameOf.ts';
 
+	let { pictureOnly = false }: { pictureOnly?: boolean } = $props();
+
 	const clerk = useClerkContext();
 	const user = $derived(clerk.user);
 	const name = $derived(user ? nameOf(user) : 'Your journal');
 </script>
 
-<a class="profile" href={resolve('/(app)/home')} title="Open your journal">
+<a
+	class="profile"
+	href={resolve('/(app)/home')}
+	title="Open your journal"
+	aria-label={pictureOnly ? `${name}, open your journal` : undefined}
+>
 	<span class="picture">
 		{#if user?.imageUrl}
 			<img src={user.imageUrl} alt="" referrerpolicy="no-referrer" />
@@ -19,7 +26,7 @@
 			<Icon icon={AccountIcon} size={18} />
 		{/if}
 	</span>
-	<span class="name">{name}</span>
+	{#if !pictureOnly}<span class="name">{name}</span>{/if}
 </a>
 
 <style>
@@ -27,6 +34,7 @@
 		display: inline-flex;
 		align-items: center;
 		gap: var(--space-2);
+		min-width: 44px;
 		min-height: 44px;
 		color: inherit;
 		font-weight: 500;
