@@ -67,13 +67,13 @@ Use the parts in `components/ui/`. Never write a `<button>` with its own look in
 
 ## Messages, dialogs and readings
 
-| Part         | Use it for                                                                                                                                                              |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Modal`      | A form or a question over the page                                                                                                                                      |
-| `.red-lines` | The red edge and inner line of paper that floats, as in `Modal` and the menu at the top                                                                                 |
-| `Toast`      | A short message in the middle. Call `toast.show()` from `toast.svelte.ts`, or `toast.showWord()` for a word                                                             |
-| `MoreLink`   | A quiet red link with an arrow, such as "Open all words"                                                                                                                |
-| `Reading`    | Kana with its English sound. `dash` writes it as あさ — asa. Kana is never shown alone, except in the category list and on the red sun of the landing page (`kanaOnly`) |
+| Part         | Use it for                                                                                                                                                                                |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Modal`      | A form or a question over the page                                                                                                                                                        |
+| `.red-lines` | The red edge and inner line of paper that floats, as in `Modal` and the menu at the top                                                                                                   |
+| `Toast`      | A short message on a brush stroke: green when something new is kept, red when it failed, black for the rest. Call `toast.show()` from `toast.svelte.ts`, or `toast.showWord()` for a word |
+| `MoreLink`   | A quiet red link with an arrow, such as "Open all words"                                                                                                                                  |
+| `Reading`    | Kana with its English sound. `dash` writes it as あさ — asa. Kana is never shown alone, except in the category list and on the red sun of the landing page (`kanaOnly`)                   |
 
 ## Fields
 

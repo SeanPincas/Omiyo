@@ -94,6 +94,22 @@ export function kanaToRomaji(text: string): string {
 		.join('');
 }
 
+/** The English sound with each kana apart: あか is "a - ka". A small っ stays with the sound it doubles. */
+export function spellSounds(text: string): string {
+	const parts: string[] = [];
+	let doubled = '';
+
+	for (const sound of splitSounds(text.normalize('NFKC').trim())) {
+		if (/[っッ]/.test(sound.text)) {
+			doubled = sound.romaji;
+			continue;
+		}
+		if (sound.romaji) parts.push(doubled + sound.romaji.replace("'", ''));
+		doubled = '';
+	}
+	return parts.join(' - ');
+}
+
 /**
  * Turns typed letters into hiragana as each sound is complete: "hash" is はsh, then はし.
  * A last n waits, because it may still become な or にゃ.

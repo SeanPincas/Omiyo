@@ -1,6 +1,6 @@
 // A short message in the middle of the screen, such as "Changes saved". Toast.svelte shows it.
 
-const TIME = { success: 1900, problem: 4200, word: 2400 };
+const TIME = { success: 2600, problem: 4800, normal: 2600, word: 3200 };
 
 export interface ToastWord {
 	written: string;
@@ -11,13 +11,14 @@ export interface ToastWord {
 
 interface Message {
 	text: string;
-	kind: 'success' | 'problem';
-	/** Shown large on the card, and the page behind it turns to frosted glass */
+	/** success: something new is kept. problem: it failed. normal: everything else. */
+	kind: 'success' | 'problem' | 'normal';
+	/** Shown large, and the page behind it turns to frosted glass */
 	word?: ToastWord;
 }
 
 class ToastMessage {
-	/** Stays after closing, so the card does not empty while it fades */
+	/** Stays after closing, so it does not empty while it fades */
 	current = $state.raw<Message>();
 	open = $state(false);
 	#timer: ReturnType<typeof setTimeout> | undefined;

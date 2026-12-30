@@ -23,7 +23,7 @@
 			deleting = false;
 			if (result.type === 'success') {
 				ondeleted();
-				toast.show(`Deleted ${written}`);
+				toast.show(`Deleted ${written}`, 'normal');
 				await update();
 			} else {
 				toast.show('The word was not deleted. Please try again.', 'problem');

@@ -1,6 +1,7 @@
 <!-- The words that were added last: meaning, writing, kana and English sound. -->
 <script lang="ts">
 	import Japanese from '#lib/components/ui/Japanese.svelte';
+	import Reading from '#lib/components/ui/Reading.svelte';
 	import { kanaToRomaji } from '#lib/japanese/kana.ts';
 	import { kanaOf, writingOf } from '#lib/features/words/wordText.ts';
 	import type { Word } from '#lib/types/backend.ts';
@@ -16,8 +17,13 @@
 				<li class={{ 'no-kanji': !word.kanji }} style:--letters={writingOf(word).length}>
 					<span class="meaning">{word.meaning}</span>
 					<span class="writing"><Japanese text={writingOf(word)} /></span>
-					<span class="kana" lang="ja">{kanaOf(word)}</span>
-					<span class="sound">{kanaToRomaji(kanaOf(word))}</span>
+					{#if word.kanji}
+						<span class="kana" lang="ja">{kanaOf(word)}</span>
+						<span class="sound">{kanaToRomaji(kanaOf(word))}</span>
+					{:else}
+						<!-- The kana is already the large writing -->
+						<span class="sound"><Reading of={kanaOf(word)} spelled /></span>
+					{/if}
 				</li>
 			{/each}
 		</ul>

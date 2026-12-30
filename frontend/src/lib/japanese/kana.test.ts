@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { finishKana, kanaToRomaji, lettersToKana, splitSounds } from './kana.ts';
+import { finishKana, kanaToRomaji, lettersToKana, splitSounds, spellSounds } from './kana.ts';
 
 const sharedList = new URL('../../../../backend/app/tests/data/romaji_words.json', import.meta.url);
 const words = JSON.parse(readFileSync(sharedList, 'utf8')) as Record<string, string>;
@@ -59,4 +59,15 @@ describe('typing with English letters', () => {
 	])('finishes %s as %s', (typed, kana) => {
 		expect(finishKana(typed)).toBe(kana);
 	});
+});
+
+it.each([
+	['あか', 'a - ka'],
+	['がっこう', 'ga - kko - u'],
+	['きょう', 'kyo - u'],
+	['コーヒー', 'ko - o - hi - i'],
+	['ほん', 'ho - n'],
+	['え', 'e']
+])('spellSounds writes %s as %s', (kana, spelled) => {
+	expect(spellSounds(kana)).toBe(spelled);
 });

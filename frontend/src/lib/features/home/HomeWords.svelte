@@ -84,7 +84,7 @@
 		<span class="writing"><Japanese text={writingOf(word)} /></span>
 		<span class="about">
 			<span class="meaning">{word.meaning}</span>
-			<span class="reading"><Reading of={kanaOf(word)} dash soundOnly={!word.kanji} /></span>
+			<span class="reading"><Reading of={kanaOf(word)} dash spelled={!word.kanji} /></span>
 		</span>
 	</li>
 {/snippet}

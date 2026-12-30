@@ -46,17 +46,18 @@
 
 <style>
 	/* The title, the scroll with the word large beside it, and the dots under both. The same on every
-	   screen. --beside is the width the word has next to the scroll. */
+	   screen: the scroll takes 45% of the box, with the character as large
+	   as its paper allows, because it is what should be seen first. The word has the rest. --beside is the width the word has. */
 	section {
 		--most: calc(44 * var(--u, 1px));
-		--scroll: 130px;
-		--between: 20px;
+		--scroll: min(45cqi, 210px);
+		--between: clamp(8px, 3.5cqi, 18px);
 		--beside: calc((100cqi - var(--scroll) - var(--between)) * 0.9); /* Some letters are wide */
 
 		container-type: inline-size;
 		display: grid;
-		grid-template-columns: auto minmax(0, 1fr);
-		gap: calc(8 * var(--u, 1px)) var(--between);
+		grid-template-columns: min(45%, 210px) minmax(0, 1fr); /* First as --scroll */
+		gap: calc(8 * var(--u, 1px)) clamp(8px, 3.5%, 18px);
 		align-items: center;
 	}
 
@@ -73,7 +74,7 @@
 
 	.scroll {
 		--rod: calc(10 * var(--u, 1px));
-		--cloth: 8px 6px;
+		--cloth: 7px 4px;
 
 		width: var(--scroll);
 	}
@@ -81,9 +82,9 @@
 	.character {
 		display: grid;
 		place-items: center;
-		height: 150px;
-		font-size: min(88px, 98px / var(--letters));
-		font-weight: 300;
+		height: calc(var(--scroll) * 1.08);
+		font-size: min(var(--scroll) * 0.74, var(--scroll) * 0.76 / var(--letters));
+		font-weight: 400;
 		line-height: 1;
 	}
 
@@ -110,37 +111,19 @@
 		margin-top: 4px; /* Under the rod of the scroll */
 	}
 
-	/* Phones and tablets: a wide scroll, but the word beside it keeps more than half of the card */
-	@media (max-width: 1023px) {
-		section {
-			--scroll: min(152px, 46cqi);
-			--between: 16px;
-
-			/* The scroll and the word are only as wide as they need, and stand in the middle together */
-			grid-template-columns: min(152px, 46%) minmax(0, max-content); /* First as --scroll */
-			justify-content: center;
-		}
-
-		.character {
-			height: 146px;
-			font-size: min(var(--scroll) * 0.66, var(--scroll) * 0.72 / var(--letters));
-		}
-	}
-
-	/* A narrow column beside the paper: a smaller scroll */
+	/* A narrow column beside the paper: a lower scroll */
 	@media (min-width: 1400px) {
-		section {
-			--scroll: calc(92 * var(--u, 1px));
-			--between: 10px;
-		}
-
 		h2 {
 			font-size: min(calc(21 * var(--u, 1px)), 12.4cqi);
 		}
 
 		.character {
-			height: calc(88 * var(--u, 1px) + 22px);
-			font-size: min(calc(56 * var(--u, 1px)), calc(60 * var(--u, 1px)) / var(--letters));
+			height: calc(112 * var(--u, 1px) + 16px);
+			font-size: min(
+				calc(112 * var(--u, 1px)),
+				var(--scroll) * 0.74,
+				var(--scroll) * 0.76 / var(--letters)
+			);
 		}
 	}
 
@@ -151,7 +134,7 @@
 		}
 
 		.character {
-			height: calc(72 * var(--u, 1px) + 22px);
+			height: calc(88 * var(--u, 1px) + 16px);
 		}
 	}
 </style>

@@ -38,7 +38,7 @@
 	];
 
 	async function save(changes: PreferenceChanges) {
-		if (await savePreferences(changes)) toast.show('Saved');
+		if (await savePreferences(changes)) toast.show('Saved', 'normal');
 		else toast.show('It was not saved. Please try again.', 'problem');
 	}
 </script>
