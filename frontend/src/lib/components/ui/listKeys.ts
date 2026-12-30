@@ -8,6 +8,25 @@ export function moveInList(key: string, current: number, count: number): number 
 	return undefined;
 }
 
+/** The same for tiles in columns. Up and down stay in the column, and go around at its ends. */
+export function moveInTiles(
+	key: string,
+	current: number,
+	count: number,
+	columns: number
+): number | undefined {
+	if (count === 0) return undefined;
+	if (key === 'ArrowRight') return (current + 1) % count;
+	if (key === 'ArrowLeft') return (current - 1 + count) % count;
+	const column = current % columns;
+	if (key === 'ArrowDown') return current + columns < count ? current + columns : column;
+	if (key === 'ArrowUp') {
+		if (current >= columns) return current - columns;
+		return column + columns * Math.floor((count - 1 - column) / columns);
+	}
+	return undefined;
+}
+
 /** Pressing a letter jumps to the next choice that starts with it. */
 export function jumpToLetter(key: string, current: number, texts: string[]): number | undefined {
 	if (key.length !== 1 || key === ' ') return undefined;

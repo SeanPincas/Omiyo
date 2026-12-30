@@ -103,7 +103,7 @@ test('the dropdown works with the keyboard and the mouse', async ({ page }) => {
 
 	await category.focus();
 	await page.keyboard.press('Enter');
-	await page.keyboard.press('ArrowDown');
+	await page.keyboard.press('ArrowRight');
 	await page.keyboard.press('Enter');
 	await expect(category).toHaveText('Daily Life');
 

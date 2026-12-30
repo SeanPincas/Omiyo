@@ -1,11 +1,13 @@
 <!-- Changes a saved word. The scroll beside it follows along while typing. -->
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { CategoryIcon } from '#lib/components/ui/appIcons.ts';
 	import Button from '#lib/components/ui/Button.svelte';
 	import Dropdown from '#lib/components/ui/Dropdown.svelte';
 	import LongTextField from '#lib/components/ui/LongTextField.svelte';
 	import TextField from '#lib/components/ui/TextField.svelte';
 	import { toast } from '#lib/components/ui/toast.svelte.ts';
+	import { categoryChoices } from '#lib/features/categories/categoryChoices.ts';
 	import type { Category, Word } from '#lib/types/backend.ts';
 	import ExampleFields from '../ExampleFields.svelte';
 	import { readNewWord, type WordProblems } from '../newWord.ts';
@@ -79,7 +81,8 @@
 		<Dropdown
 			label="Category"
 			name="category"
-			choices={categories.map(({ id, name }) => ({ value: String(id), text: name }))}
+			choices={categoryChoices(categories)}
+			waitingIcon={CategoryIcon}
 			error={problems.category}
 			bind:value={category}
 		/>

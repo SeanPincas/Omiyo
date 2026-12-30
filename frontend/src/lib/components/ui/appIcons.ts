@@ -33,6 +33,8 @@ export { default as DeleteIcon } from '@jis3r/icons/icons/trash-2';
 export { default as SearchIcon } from '@jis3r/icons/icons/search';
 export { default as CloseIcon } from '@jis3r/icons/icons/x';
 export { default as SaveIcon } from '@jis3r/icons/icons/check';
+export { default as NoteIcon } from '@jis3r/icons/icons/notebook-pen';
+export { default as ExampleIcon } from '@jis3r/icons/icons/message-square-quote';
 export { default as ShowIcon } from '@jis3r/icons/icons/eye';
 export { default as AgainIcon } from '@jis3r/icons/icons/rotate-ccw';
 export { default as BackIcon } from '@jis3r/icons/icons/arrow-left';

@@ -54,6 +54,7 @@ Use the parts in `components/ui/`. Never write a `<button>` with its own look in
 | `Button` `kind="quiet"`     | A small extra, such as "Add a note"                                                        |
 | `Button` `kind="delete"`    | Only when something is lost for good                                                       |
 | `IconButton`                | Edit, close, add. Always needs a `label`                                                   |
+| `.button-square`            | With `.button-main`: a red square with only an icon. The menu button in the bar uses it    |
 | `Choices`                   | Picking one of several. `look="tiles"` for a Japanese character, `"words"` for whole words |
 
 - `large` is for the main button of a landing section, and `small` for the bar at the top.
@@ -66,28 +67,29 @@ Use the parts in `components/ui/`. Never write a `<button>` with its own look in
 
 ## Messages, dialogs and readings
 
-| Part       | Use it for                                                                                                                                                              |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Modal`    | A form or a question over the page                                                                                                                                      |
-| `Toast`    | A short message in the middle. Call `toast.show()` from `toast.svelte.ts`                                                                                               |
-| `MoreLink` | A quiet red link with an arrow, such as "Open all words"                                                                                                                |
-| `Reading`  | Kana with its English sound. `dash` writes it as あさ — asa. Kana is never shown alone, except in the category list and on the red sun of the landing page (`kanaOnly`) |
+| Part         | Use it for                                                                                                                                                              |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Modal`      | A form or a question over the page                                                                                                                                      |
+| `.red-lines` | The red edge and inner line of paper that floats, as in `Modal` and the menu at the top                                                                                 |
+| `Toast`      | A short message in the middle. Call `toast.show()` from `toast.svelte.ts`, or `toast.showWord()` for a word                                                             |
+| `MoreLink`   | A quiet red link with an arrow, such as "Open all words"                                                                                                                |
+| `Reading`    | Kana with its English sound. `dash` writes it as あさ — asa. Kana is never shown alone, except in the category list and on the red sun of the landing page (`kanaOnly`) |
 
 ## Fields
 
 They look like Japanese writing practice paper. Every one has a `label`, and can have a
 `hint` and an `error`. An error takes the place of the hint.
 
-| Part                | Use it for                                                                                        |
-| ------------------- | ------------------------------------------------------------------------------------------------- |
-| `TextField`         | One line. `type="search"` for a search box                                                        |
-| `LongTextField`     | Notes and sentences. Grows as you write                                                           |
-| `Dropdown`          | Picking one from a longer list. For a few short ones use `Choices`. `onadd` puts a red plus in it |
-| `Checkbox`          | A small extra to tick, such as "Don't show again"                                                 |
-| `Switch`            | On or off, when it works right away                                                               |
-| `WordWritingFields` | A Japanese word: the sound box and the kanji box                                                  |
-| `Field`             | Only to build a new kind of field                                                                 |
-| `SquaresBox`        | Only to build a new box with practice squares                                                     |
+| Part                | Use it for                                                                                                                             |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `TextField`         | One line. `type="search"` for a search box                                                                                             |
+| `LongTextField`     | Notes and sentences. Grows as you write                                                                                                |
+| `Dropdown`          | Picking one from a longer list. For a few short ones use `Choices`. `onadd` puts a red plus in it. Choices with an `icon` become tiles |
+| `Checkbox`          | A small extra to tick, such as "Don't show again"                                                                                      |
+| `Switch`            | On or off, when it works right away                                                                                                    |
+| `WordWritingFields` | A Japanese word: the sound box and the kanji box                                                                                       |
+| `Field`             | Only to build a new kind of field                                                                                                      |
+| `SquaresBox`        | Only to build a new box with practice squares                                                                                          |
 
 - An error says what to do: "Write a meaning before saving."
 - `WordWritingFields` is in `features/words/`. Its rules are in `wordWriting.svelte.ts`,

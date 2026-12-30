@@ -1,5 +1,6 @@
 <!-- The example every page is compared with. Parts are added as Phase 3 goes on. -->
 <script lang="ts">
+	import { categoryIcon } from '#lib/components/ui/categoryIcons.ts';
 	import { resolve } from '$app/paths';
 	import {
 		AddIcon,
@@ -30,10 +31,13 @@
 		{ value: 'ie', text: '家', meaning: 'house, home' }
 	].map((word) => ({ ...word, lang: 'ja' as const }));
 
-	const categories = ['General', 'Animals', 'Daily Life', 'Food', 'Culture'].map((text) => ({
-		value: text,
-		text
-	}));
+	const categories = [
+		{ text: 'General', icon: 'tag' },
+		{ text: 'Animals', icon: 'paw-print' },
+		{ text: 'Daily Life', icon: 'sun' },
+		{ text: 'Food', icon: 'utensils' },
+		{ text: 'Culture', icon: 'drama' }
+	].map(({ text, icon }) => ({ value: text, text, icon: categoryIcon(icon) }));
 
 	const soundChoices = [
 		{ value: 'kana', text: 'Hiragana or katakana' },

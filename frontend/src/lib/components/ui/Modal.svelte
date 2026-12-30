@@ -29,7 +29,7 @@
 
 <dialog
 	bind:this={dialog}
-	class={look}
+	class={['red-lines', look]}
 	aria-labelledby="{id}-title"
 	{onclose}
 	{onkeydown}
@@ -54,13 +54,7 @@
 		max-height: calc(100svh - 32px);
 		padding: 0;
 		overflow: auto;
-		border: 1.5px solid var(--color-practice-edge);
-		background-color: var(--color-sheet);
 		color: inherit;
-		box-shadow:
-			inset 0 0 0 5px var(--color-sheet),
-			inset 0 0 0 6px var(--color-practice-line-pale),
-			var(--shadow-floating);
 
 		&[open] {
 			animation: appear 250ms cubic-bezier(0.22, 1, 0.36, 1);

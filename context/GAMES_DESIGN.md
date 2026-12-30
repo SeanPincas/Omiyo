@@ -52,7 +52,7 @@ code. Started on 2026-12-31. Nothing here is built yet. Animated mockup: "Omiyo 
 
 ## Ranks
 
-**Not agreed yet.** Sean wants it to be fully clear first. The mockup has a tester for any game.
+**Decided** by Sean on 2026-12-31. He has not played with it yet, so it may still change after the first real game.
 
 Calm and personal, not competitive: no points, no speed, no comparing with others. Every result gets a rank.
 
@@ -126,15 +126,15 @@ When two answers are possible, the friendlier one counts. Not used: two-kana ove
 same selected look as the cards. They do not go into the journal directly, but to a list for later on the Words
 page, like a wishlist.
 
-**Suggestion**
+**Decided:** the list is called **To learn** (2026-12-31).
 
-- The list is called **Seeds**. A seed is planted in the journal, and right turns bloom. Other names: To learn,
-  For later.
+**Suggestion** for the rest
+
 - Nothing is selected at first. "Not now" closes the window. Without added words there is no button.
-- Words page: a second tab, "Seeds", with the number. Each seed has Plant and Remove.
-- Plant opens the Add a word form, filled in, so the category and note can be checked before saving.
-- Seeds are not used in games and not counted in the stats until they are planted. A word is a seed only once.
-- Backend: a new table for seeds.
+- Words page: a second tab, "To learn", with the number. Each word has Add and Remove.
+- Add opens the Add a word form, filled in, so the category and note can be checked before saving.
+- These words are not used in games and not counted in the stats until they are added. A word is in the list only once.
+- Backend: a new table for the list.
 
 ## Practice
 
@@ -167,13 +167,27 @@ turns them on. They can be tried in the mockup. A sound is never the only sign o
 2. Are game results saved for the stats on the start page?
 3. The start page layout: A, B or C.
 4. Where Omiyo's added words come from, sorted into easy, medium and hard. Suggestion: a list we check by hand.
-5. The name of the list for later. Suggestion: Seeds.
-6. Katakana. Suggestion: only real katakana words, first the saved ones, then added ones.
+5. Katakana. Suggestion: only real katakana words, first the saved ones, then added ones.
+
+## Build plan
+
+**Suggestion**, waiting for Sean's yes. It replaces Phase 8 in the frontend plan. One game is finished first, so
+Sean can play it and correct the rules before the other games are built on them.
+
+| Phase | What Sean can see |
+|---|---|
+| 1. Backend: lives, turns, win, fail, rank, saved form and intensity | Nothing yet |
+| 2. Practice page: the start page with all games. Games that are not ready say so | The page |
+| 3. Karuta, from start to rank | The first real game |
+| 4. Matching pairs, Odd one out, Shiritori | One game at a time |
+| 5. To learn list, and words that Omiyo adds | The window after a game, the new tab |
+| 6. Omikuji, Kana scramble, Kanji drawing | The practices |
 
 ## Changes
 
 | Date | Change |
 |---|---|
+| 2026-12-31 | Ranks decided. The list is called To learn. Build plan suggested |
 | 2026-12-31 | Simpler ranks, new words after a game, seeds, category in Shiritori |
 | 2026-12-31 | Shiritori: no repeats, and the special cases. Playing by category |
 | 2026-12-31 | Win, fail, ranks, and words that Omiyo adds |

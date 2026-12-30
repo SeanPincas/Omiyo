@@ -36,7 +36,9 @@ test('a word is typed, its kanji picked, and saved with an example', async ({ pa
 	await page.getByRole('combobox', { name: 'Category' }).click();
 	await page.getByRole('option', { name: 'Daily Life' }).click();
 	await page.getByRole('button', { name: 'Save word' }).click();
-	await expect(page.getByText('Saved 橋')).toBeVisible();
+	const card = page.getByRole('status').filter({ hasText: 'Saved' });
+	await expect(card).toContainText('橋');
+	await expect(card).toContainText('hashi');
 
 	expect(await savedThings()).toMatchObject([
 		{

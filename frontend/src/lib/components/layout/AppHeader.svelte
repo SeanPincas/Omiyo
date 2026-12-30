@@ -3,7 +3,13 @@
 	import { useClerkContext } from 'svelte-clerk/client';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { AccountIcon, LogOutIcon, MenuIcon, SettingsIcon } from '#lib/components/ui/appIcons.ts';
+	import {
+		AccountIcon,
+		CloseIcon,
+		LogOutIcon,
+		MenuIcon,
+		SettingsIcon
+	} from '#lib/components/ui/appIcons.ts';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import Logo from '#lib/components/ui/Logo.svelte';
 	import { nameOf } from '#lib/features/auth/nameOf.ts';
@@ -66,13 +72,15 @@
 				aria-expanded={open}
 				onclick={() => (open = !open)}
 			>
-				{@render picture()}
 				<span class="name">{name}</span>
-				<Icon icon={MenuIcon} size={26} />
+				{@render picture()}
+				<span class="button button-main button-square">
+					<Icon icon={open ? CloseIcon : MenuIcon} size={24} />
+				</span>
 			</button>
 
 			{#if open}
-				<div class="card">
+				<div class="card red-lines">
 					<div class="profile">
 						{@render picture()}
 						<div>
@@ -171,10 +179,12 @@
 
 	.name {
 		display: none;
-		max-width: 9em;
+		/* Wide enough for most names in one row. It must not reach the pages in the middle. */
+		max-width: clamp(8em, 17vw, 17em);
 		overflow: hidden;
 		line-height: 1.22;
-		text-align: left;
+		text-align: right;
+		text-wrap: balance;
 		overflow-wrap: anywhere;
 		/* A long name goes on in a second and third row */
 		-webkit-box-orient: vertical;
@@ -206,10 +216,7 @@
 		top: calc(100% + 8px);
 		right: 0;
 		width: min(290px, 100vw - 2 * var(--page-edge));
-		border: 1px solid var(--color-line);
 		border-radius: var(--radius-large);
-		background-color: var(--color-paper);
-		box-shadow: var(--shadow-floating);
 		animation: open 200ms cubic-bezier(0.22, 1, 0.36, 1);
 		transform-origin: 100% 0;
 	}
@@ -218,8 +225,10 @@
 		display: flex;
 		align-items: center;
 		gap: var(--space-3);
-		padding: var(--space-4);
-		border-bottom: 1px solid var(--color-line);
+		/* The line below it ends at the red line inside the card */
+		margin: 0 6px;
+		padding: var(--space-4) 14px;
+		border-bottom: 1px solid var(--color-practice-line-pale);
 		line-height: 1.35;
 
 		div {
@@ -247,7 +256,7 @@
 	}
 
 	.choices {
-		padding: var(--space-2);
+		padding: 10px;
 
 		a,
 		button {

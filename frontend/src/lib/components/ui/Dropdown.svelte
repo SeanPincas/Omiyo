@@ -4,15 +4,19 @@
 	make a choice that is not in the list yet.
 -->
 <script lang="ts">
-	import { AddIcon, OpenIcon } from './appIcons.ts';
+	import { AddIcon, OpenIcon, SaveIcon, type AppIcon } from './appIcons.ts';
 	import Field from './Field.svelte';
 	import Icon from './Icon.svelte';
-	import { jumpToLetter, keepInSight, moveInList } from './listKeys.ts';
+	import { jumpToLetter, keepInSight, moveInList, moveInTiles } from './listKeys.ts';
 	import { placeList } from './placeList.ts';
+
+	/** The same number as in .menu-tiles */
+	const COLUMNS = 3;
 
 	interface Props {
 		label: string;
-		choices: { value: string; text: string }[];
+		/** An icon stands before the text, in the list and in the field. */
+		choices: { value: string; text: string; icon?: AppIcon }[];
 		value?: string;
 		/** Shown until something is picked. */
 		placeholder?: string;
@@ -25,6 +29,8 @@
 		onadd?: () => void;
 		/** What the plus does, for screen readers */
 		addLabel?: string;
+		/** Fills the icon's place until something is picked */
+		waitingIcon?: AppIcon;
 	}
 
 	let {
@@ -38,14 +44,20 @@
 		error,
 		disabled = false,
 		onadd,
-		addLabel = 'Add'
+		addLabel = 'Add',
+		waitingIcon
 	}: Props = $props();
 
 	const id = $props.id();
 	const chosen = $derived(choices.findIndex((choice) => choice.value === value));
+	/** Choices with icons stand beside each other as tiles, so more of them are in sight. */
+	const tiles = $derived(choices.some((choice) => choice.icon));
+	const fieldIcon = $derived(choices[chosen]?.icon ?? waitingIcon);
 
 	let open = $state(false);
 	let active = $state(0);
+
+	const longestWord = (text: string) => Math.max(...text.split(/\s+/).map((word) => word.length));
 
 	function show() {
 		active = Math.max(chosen, 0);
@@ -71,7 +83,10 @@
 		} else {
 			const texts = choices.map((choice) => choice.text);
 			const next =
-				moveInList(event.key, active, choices.length) ?? jumpToLetter(event.key, active, texts);
+				(tiles
+					? moveInTiles(event.key, active, choices.length, COLUMNS)
+					: moveInList(event.key, active, choices.length)) ??
+				jumpToLetter(event.key, active, texts);
 			if (next === undefined) return;
 			active = next;
 		}
@@ -97,6 +112,9 @@
 				onkeydown={press}
 				onblur={() => (open = false)}
 			>
+				{#if fieldIcon}
+					<span class={['dropdown-icon', chosen < 0 && 'waiting']}><Icon icon={fieldIcon} /></span>
+				{/if}
 				<span class="dropdown-text">{choices[chosen]?.text ?? placeholder}</span>
 				<span class="open-arrow"><Icon icon={OpenIcon} /></span>
 			</button>
@@ -122,7 +140,12 @@
 					onpointerdown={(event) => event.preventDefault()}
 					onclick={(event) => event.target === event.currentTarget && (open = false)}
 				>
-					<ul class="menu" id="{id}-list" role="listbox" aria-label={label}>
+					<ul
+						class={['menu', tiles && 'menu-tiles']}
+						id="{id}-list"
+						role="listbox"
+						aria-label={label}
+					>
 						{#each choices as choice, index (choice.value)}
 							<!-- The keyboard is handled by the button, which keeps the focus. -->
 							<!-- svelte-ignore a11y_click_events_have_key_events -->
@@ -135,7 +158,13 @@
 								onclick={() => pick(index)}
 								{@attach keepInSight(index === active)}
 							>
-								<span class="menu-mark"></span>{choice.text}
+								{#if choice.icon}<Icon icon={choice.icon} size={23} />{/if}
+								<span class="menu-text" style:--longest={longestWord(choice.text)}>
+									{choice.text}
+								</span>
+								{#if index === chosen}
+									<span class="menu-check"><Icon icon={SaveIcon} size={tiles ? 15 : 18} /></span>
+								{/if}
 							</li>
 						{/each}
 					</ul>

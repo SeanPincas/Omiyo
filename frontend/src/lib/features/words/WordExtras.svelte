@@ -3,6 +3,7 @@
 	line above the buttons. Put it inside the form: the texts are sent along with it.
 -->
 <script lang="ts">
+	import { ExampleIcon, NoteIcon } from '#lib/components/ui/appIcons.ts';
 	import Button from '#lib/components/ui/Button.svelte';
 	import LongTextField from '#lib/components/ui/LongTextField.svelte';
 	import Modal from '#lib/components/ui/Modal.svelte';
@@ -37,8 +38,8 @@
 		<button type="button" class="added" onclick={() => (open = 'note')}><b>Note</b> {notes}</button>
 	{/if}
 	<div class="buttons">
-		<Button kind="secondary" onclick={() => (open = 'note')}>Note</Button>
-		<Button kind="secondary" onclick={() => (open = 'example')}>Example</Button>
+		<Button kind="secondary" icon={NoteIcon} onclick={() => (open = 'note')}>Note</Button>
+		<Button kind="secondary" icon={ExampleIcon} onclick={() => (open = 'example')}>Example</Button>
 	</div>
 	<input type="hidden" name="notes" value={notes} />
 	<input type="hidden" name="example" value={example.japanese} />
@@ -90,8 +91,9 @@
 		display: flex;
 		gap: var(--space-2);
 
-		@media (max-width: 359px) {
-			gap: 4px;
+		@media (max-width: 479px) {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
 		}
 	}
 

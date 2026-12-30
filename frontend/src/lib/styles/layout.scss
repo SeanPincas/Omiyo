@@ -52,3 +52,14 @@ body {
 	width: min(100% - 2 * var(--page-edge), var(--width-page));
 	margin-inline: auto;
 }
+
+// Paper that floats above the page, such as a modal or the menu: a red edge and a pale line inside it.
+// The one who uses it sets the corners.
+.red-lines {
+	border: 1.5px solid var(--color-practice-edge);
+	background-color: var(--color-sheet);
+	box-shadow:
+		inset 0 0 0 5px var(--color-sheet),
+		inset 0 0 0 6px var(--color-practice-line-pale),
+		var(--shadow-floating);
+}

@@ -6,12 +6,14 @@
 <script lang="ts">
 	import { onMount, tick, untrack } from 'svelte';
 	import { enhance } from '$app/forms';
+	import { CategoryIcon, SaveIcon } from '#lib/components/ui/appIcons.ts';
 	import Button from '#lib/components/ui/Button.svelte';
 	import Dropdown from '#lib/components/ui/Dropdown.svelte';
 	import Field from '#lib/components/ui/Field.svelte';
 	import SquaresBox from '#lib/components/ui/SquaresBox.svelte';
 	import TextField from '#lib/components/ui/TextField.svelte';
 	import { toast } from '#lib/components/ui/toast.svelte.ts';
+	import { categoryChoices } from '#lib/features/categories/categoryChoices.ts';
 	import CategoryModal from '#lib/features/categories/CategoryModal.svelte';
 	import { toKatakana } from '#lib/japanese/kana.ts';
 	import { hasKanji } from '#lib/japanese/scripts.ts';
@@ -160,11 +162,11 @@
 		if ('problems' in read) return cancel();
 
 		saving = true;
-		const written = word.kanji || word.kana;
+		const { kanji, kana, meaning } = word;
 		return async ({ result, update }) => {
 			if (result.type === 'success') {
 				startAgain();
-				toast.show(`Saved ${written}`);
+				toast.showWord('Saved', { written: kanji || kana, kana, meaning });
 				await update({ reset: false });
 			} else {
 				toast.show(
@@ -258,7 +260,8 @@
 		<Dropdown
 			label="Category"
 			name="category"
-			choices={categories.map(({ id, name }) => ({ value: String(id), text: name }))}
+			choices={categoryChoices(categories)}
+			waitingIcon={CategoryIcon}
 			error={problems.category}
 			addLabel="Add a category"
 			onadd={() => (addsCategory = true)}
@@ -269,7 +272,7 @@
 	<div class="end">
 		<WordExtras bind:notes {example} knownWords={soundsOfWords} />
 		<div class="save">
-			<Button type="submit" {saving}>{saving ? 'Saving' : 'Save word'}</Button>
+			<Button type="submit" icon={SaveIcon} {saving}>{saving ? 'Saving' : 'Save word'}</Button>
 		</div>
 	</div>
 </form>
@@ -363,26 +366,14 @@
 		min-height: calc(46 * var(--u, 1px) + 76px);
 	}
 
+	/* Phones: each field in its own row */
 	.pair {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); /* The category has two buttons more */
 		gap: var(--space-3);
 
 		@media (min-width: 768px) {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 			gap: var(--space-4);
-		}
-
-		@media (max-width: 767px) {
-			:global(.field-box) {
-				gap: 4px;
-				padding-inline: 10px;
-			}
-
-			:global(.dropdown-button) {
-				gap: 4px;
-				font-size: 16px;
-			}
 		}
 	}
 
@@ -391,6 +382,11 @@
 		grid-template-columns: minmax(0, 1fr) auto;
 		align-items: end;
 		gap: var(--space-2);
+
+		/* Note and Example beside each other, and the main action below them */
+		@media (max-width: 479px) {
+			grid-template-columns: 1fr;
+		}
 
 		/* All three buttons in one row */
 		@media (max-width: 767px) {

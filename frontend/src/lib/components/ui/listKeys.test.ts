@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { jumpToLetter, moveInList } from './listKeys.ts';
+import { jumpToLetter, moveInList, moveInTiles } from './listKeys.ts';
 
 describe('moveInList', () => {
 	it.each([
@@ -14,6 +14,23 @@ describe('moveInList', () => {
 	it('does nothing in an empty list', () => {
 		expect(moveInList('ArrowDown', 0, 0)).toBeUndefined();
 	});
+});
+
+// 0 1 2
+// 3 4 5
+// 6 7
+it.each([
+	['ArrowRight', 2, 3],
+	['ArrowRight', 7, 0],
+	['ArrowLeft', 0, 7],
+	['ArrowDown', 1, 4],
+	['ArrowDown', 5, 2],
+	['ArrowUp', 4, 1],
+	['ArrowUp', 1, 7],
+	['ArrowUp', 2, 5],
+	['a', 0, undefined]
+])('moveInTiles: %s from %i goes to %s', (key, from, to) => {
+	expect(moveInTiles(key, from, 8, 3)).toBe(to);
 });
 
 it('jumpToLetter finds the next match and goes around', () => {

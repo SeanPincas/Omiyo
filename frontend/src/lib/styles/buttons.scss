@@ -60,6 +60,11 @@ $label-edge: 14px;
 	cursor: pointer;
 	transition: transform 120ms ease-out;
 
+	// An icon never makes a button higher than its text does
+	> .icon {
+		margin-block: -8px;
+	}
+
 	&:active {
 		transform: scale(0.98);
 	}
@@ -205,6 +210,19 @@ $label-edge: 14px;
 	&:disabled {
 		color: var(--color-faded-ink);
 		@include label('not-ready');
+	}
+}
+
+// The main button as a square with only an icon. Use it together with `button-main`.
+.button-square {
+	flex: none;
+	width: 46px;
+	min-height: 46px;
+	padding: 0;
+
+	> * {
+		flex: none;
+		margin: -8px;
 	}
 }
 
