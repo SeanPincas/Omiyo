@@ -50,7 +50,7 @@
 </script>
 
 <section aria-labelledby="words-title" style:--amount={amount}>
-	<div class="top">
+	<div class="top box-top">
 		<h2 id="words-title">Words</h2>
 		<span>{total}</span>
 	</div>
@@ -108,7 +108,6 @@
 		display: flex;
 		align-items: center;
 		gap: 10px;
-		margin-top: var(--space-2);
 		border-bottom: 1.5px solid var(--color-ink);
 		cursor: text;
 
@@ -121,7 +120,7 @@
 	input {
 		width: 100%;
 		min-width: 0;
-		height: 46px;
+		height: calc(20px + 2 * var(--box-space, 12px));
 		padding: 0;
 		border: 0;
 		outline: none; /* The line under it shows the focus */
@@ -158,6 +157,7 @@
 	@media (min-width: 768px) and (max-width: 1399px) {
 		ul {
 			--list: 420px;
+			--column: 98px;
 
 			display: grid;
 			grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -168,6 +168,7 @@
 	@media (max-width: 767px) {
 		ul {
 			--list: 300px;
+			--column: min(94px, 33cqi);
 		}
 	}
 
@@ -179,10 +180,11 @@
 		border-bottom: 1px solid var(--color-line);
 	}
 
-	/* A long word is written smaller, so the meanings stay in one line */
+	/* A long word is written smaller, so the meanings stay in one line. The longest take two lines, so
+	   they never run into the meaning. */
 	.writing {
-		font-size: clamp(15px, calc((var(--column) - 8px) / var(--letters)), var(--big));
-		white-space: nowrap;
+		padding-right: var(--space-2);
+		font-size: clamp(15px, calc((var(--column) - 16px) / var(--letters)), var(--big));
 		font-weight: 300;
 		line-height: 1.1;
 	}
@@ -243,7 +245,7 @@
 	}
 
 	section > :global(.more) {
-		margin-top: var(--space-3);
+		margin-top: calc(var(--box-space, 12px) - 5px);
 	}
 
 	/* Beside the paper, the rows share the height that is left */
@@ -256,7 +258,7 @@
 		ul {
 			flex: 0 1 auto;
 			display: grid;
-			grid-template-rows: repeat(var(--amount), auto); /* A long word may take a little more */
+			grid-template-rows: repeat(var(--amount), 1fr); /* All rows are equally high */
 			height: 100%;
 			min-height: 0;
 
@@ -272,11 +274,6 @@
 
 	/* A narrow column beside the paper */
 	@container (max-width: 225px) {
-		/* A long word may take two lines */
-		.writing {
-			white-space: normal;
-		}
-
 		.meaning {
 			font-size: calc(19 * var(--u, 1px));
 		}

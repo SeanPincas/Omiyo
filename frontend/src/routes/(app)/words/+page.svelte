@@ -10,12 +10,21 @@
 	import valley from '#lib/features/landing/artwork/valley.webp';
 	import { savePreferences } from '#lib/features/settings/savePreferences.ts';
 	import TutorialEnd from '#lib/features/tutorial/TutorialEnd.svelte';
+	import { categoryFilters } from '#lib/features/categories/categoryFilters.ts';
+	import ToLearnDrawer from '#lib/features/toLearn/ToLearnDrawer.svelte';
+	import ToLearnPreview from '#lib/features/toLearn/ToLearnPreview.svelte';
+	import AddWordModal from '#lib/features/words/AddWordModal.svelte';
 	import WordModal from '#lib/features/words/open/WordModal.svelte';
-	import CategoryFilter from '#lib/features/words/page/CategoryFilter.svelte';
+	import CategoryList from '#lib/features/words/page/CategoryList.svelte';
+	import FilterModal from '#lib/features/words/page/FilterModal.svelte';
+	import NotesModal from '#lib/features/words/page/NotesModal.svelte';
 	import Pages from '#lib/features/words/page/Pages.svelte';
-	import WordGroups from '#lib/features/words/page/WordGroups.svelte';
+	import WordCards from '#lib/features/words/page/WordCards.svelte';
+	import WordGrid from '#lib/features/words/page/WordGrid.svelte';
+	import WordTable from '#lib/features/words/page/WordTable.svelte';
 	import WordTools from '#lib/features/words/page/WordTools.svelte';
 	import { dayOf, groupWords } from '#lib/features/words/wordGroups.ts';
+	import { queryAddress } from '#lib/features/words/wordQuery.ts';
 	import type { Preferences, Word } from '#lib/types/backend.ts';
 	import type { PageProps } from './$types';
 
@@ -23,13 +32,18 @@
 
 	/** The ID of the word that is open */
 	let open = $state<number>();
+	let notesOf = $state.raw<Word>();
+	let filtering = $state(false);
+	let adding = $state(false);
+	let drawer: { show: () => void };
+	let wordModal: { editWord: (word: Word) => Promise<void> };
 	/** Changes at once. The account follows. */
 	let view = $derived(data.preferences.words_view);
 
 	const timeZone = $derived(data.preferences.time_zone ?? 'UTC');
-	const groups = $derived(
-		groupWords(data.words, data.query.sort, dayOf(new Date(), timeZone), timeZone)
-	);
+	const today = $derived(dayOf(new Date(), timeZone));
+	const groups = $derived(groupWords(data.words, data.query.sort, today, timeZone));
+	const filters = $derived(categoryFilters(data.categories, data.wordsPerCategory, data.total));
 
 	async function show(chosen: Preferences['words_view']) {
 		if (chosen === view) return;
@@ -37,6 +51,25 @@
 		if (await savePreferences({ words_view: chosen })) return;
 		view = data.preferences.words_view;
 		toast.show('Your choice was not saved. Please try again.', 'problem');
+	}
+
+	const shown = $derived({
+		words: data.words,
+		categories: data.categories,
+		today,
+		timeZone,
+		onopen: (word: Word) => (open = word.id),
+		onnotes: (word: Word) => (notesOf = word)
+	});
+
+	/** Starts at the first page again, because this one now holds other words */
+	async function showAmount(amount: Preferences['words_per_page']) {
+		if (amount === data.perPage) return;
+		if (!(await savePreferences({ words_per_page: amount }))) {
+			return toast.show('Your choice was not saved. Please try again.', 'problem');
+		}
+		// eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved here
+		await goto(resolve('/(app)/words') + queryAddress(data.query, { page: 1 }), { reset: false });
 	}
 </script>
 
@@ -47,41 +80,58 @@
 	<main class="page-width">
 		<div class="top">
 			<h1>Words</h1>
-			<Button small icon={AddIcon} href={resolve('/(app)/home')}>Add a word</Button>
+			<Button small shrinks icon={AddIcon} onclick={() => (adding = true)}>Add a word</Button>
 		</div>
-		<div class="categories">
-			<CategoryFilter
-				categories={data.categories}
-				counts={data.wordsPerCategory}
-				total={data.total}
-				query={data.query}
-			/>
+		<div class="side">
+			<CategoryList {filters} query={data.query} />
+			{#if data.toLearn}
+				<ToLearnPreview list={data.toLearn} onopen={() => drawer.show()} />
+			{/if}
 		</div>
 		<div class="words">
-			<WordTools query={data.query} {view} onview={show} />
+			<WordTools query={data.query} {view} onview={show} onfilter={() => (filtering = true)} />
 			<div class="found">
-				<WordGroups
-					{groups}
-					categories={data.categories}
-					{view}
-					onopen={(word: Word) => (open = word.id)}
-				/>
+				{#if view === 'grid'}
+					<WordGrid {groups} onopen={(word: Word) => (open = word.id)} />
+				{:else}
+					<!-- The same words twice. Each screen shows the one that fits it. -->
+					<div class="table"><WordTable {...shown} /></div>
+					<div class="cards"><WordCards {...shown} /></div>
+				{/if}
 				<div class="none" role="status">
 					{#if data.total === 0}
 						<p>Your words will be here.</p>
-						<MoreLink href={resolve('/(app)/home')}>Add the first one</MoreLink>
+						<MoreLink onclick={() => (adding = true)}>Add the first one</MoreLink>
 					{:else if data.found === 0}
 						<p>{data.query.search ? 'No word matches.' : 'No words in this category yet.'}</p>
 						<MoreLink href={resolve('/(app)/words')}>Show all words</MoreLink>
 					{/if}
 				</div>
-				{#if data.pages > 1}<Pages query={data.query} last={data.pages} />{/if}
+				{#if data.found > 10}
+					<Pages
+						query={data.query}
+						found={data.found}
+						perPage={data.perPage}
+						onamount={showAmount}
+					/>
+				{/if}
 			</div>
 		</div>
 	</main>
+	<ToLearnDrawer bind:this={drawer} list={data.toLearn} categories={data.categories} />
 </div>
 
-<WordModal words={data.words} bind:open categories={data.categories} {timeZone} />
+<FilterModal bind:open={filtering} query={data.query} {view} {filters} onview={show} />
+<NotesModal bind:word={notesOf} onedit={(word: Word) => void wordModal.editWord(word)} />
+<AddWordModal bind:open={adding} categories={data.categories} />
+
+<WordModal
+	bind:this={wordModal}
+	words={data.words}
+	bind:open
+	categories={data.categories}
+	{timeZone}
+/>
 
 <TutorialEnd
 	words={data.words.slice(0, 3).toReversed()}
@@ -94,12 +144,13 @@
 	   window. The text never gets smaller than 15px. */
 	.scene {
 		--u: 1px;
+		--top: var(--page-gap, var(--space-5));
 
 		position: relative;
 		isolation: isolate;
 		overflow: clip;
 		min-height: calc(100svh - 65px);
-		padding: var(--space-5) 0 160px;
+		padding: var(--top) 0 160px;
 	}
 
 	.hills {
@@ -116,12 +167,10 @@
 	main {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
-		grid-template-areas: 'top' 'categories' 'words';
-		gap: var(--space-4) clamp(32px, 4vw, 72px);
+		gap: var(--space-4);
 	}
 
 	.top {
-		grid-area: top;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
@@ -132,12 +181,7 @@
 		line-height: 1.15;
 	}
 
-	.categories {
-		grid-area: categories;
-	}
-
 	.words {
-		grid-area: words;
 		min-width: 0;
 	}
 
@@ -150,20 +194,55 @@
 		font-size: calc(20 * var(--u));
 	}
 
+	/* Phones and tablets: beside the To learn tab on the edge. There the filters have the categories. */
+	@media (max-width: 1023px) {
+		.top {
+			min-height: 48px;
+			padding-right: 138px;
+		}
+
+		.side {
+			display: none;
+		}
+	}
+
+	@media (max-width: 767px) {
+		.top {
+			padding-right: 66px;
+		}
+
+		.table {
+			display: none;
+		}
+	}
+
+	@media (min-width: 768px) {
+		.cards {
+			display: none;
+		}
+	}
+
 	@media (min-width: 1024px) {
 		main {
 			grid-template-columns: calc(206 * var(--u)) minmax(0, 1fr);
-			grid-template-areas: 'top top' 'categories words';
+			column-gap: clamp(28px, 3.4vw, 64px);
+		}
+
+		.top {
+			grid-column: 1 / -1;
 		}
 
 		/* Stays beside a long list */
-		.categories {
+		.side {
 			position: sticky;
 			top: var(--space-4);
 			align-self: start;
-			max-height: calc(100svh - 2 * var(--space-4));
-			overflow-y: auto;
-			scrollbar-width: none;
+			/* Many categories scroll by themselves, so the words to learn stay in sight under them. What
+			   is over it is the header and the title. */
+			display: flex;
+			flex-direction: column;
+			gap: var(--space-4);
+			max-height: calc(100svh - 182px);
 		}
 	}
 

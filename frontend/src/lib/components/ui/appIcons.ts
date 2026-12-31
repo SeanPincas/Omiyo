@@ -26,11 +26,14 @@ export { default as ActivityIcon } from '@jis3r/icons/icons/history';
 export { default as SettingsIcon } from '@jis3r/icons/icons/settings';
 export { default as AccountIcon } from '@jis3r/icons/icons/user';
 
+export { default as ToLearnIcon } from '@jis3r/icons/icons/bookmark';
+
 // Actions
 export { default as AddIcon } from '@jis3r/icons/icons/plus';
 export { default as EditIcon } from '@jis3r/icons/icons/pencil';
 export { default as DeleteIcon } from '@jis3r/icons/icons/trash-2';
 export { default as SearchIcon } from '@jis3r/icons/icons/search';
+export { default as FilterIcon } from '@jis3r/icons/icons/sliders-horizontal';
 export { default as CloseIcon } from '@jis3r/icons/icons/x';
 export { default as SaveIcon } from '@jis3r/icons/icons/check';
 export { default as NoteIcon } from '@jis3r/icons/icons/notebook-pen';

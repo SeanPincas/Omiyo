@@ -16,6 +16,8 @@
 		small?: boolean;
 		/** For beside a title: lower on laptops, and only its icon on phones. */
 		low?: boolean;
+		/** Only its icon on phones. Screen readers still get the text. */
+		shrinks?: boolean;
 		icon?: AppIcon;
 		/** Makes it a link. Pass a resolved address, such as resolve('/(public)/signin'). */
 		href?: string;
@@ -32,6 +34,7 @@
 		large = false,
 		small = false,
 		low = false,
+		shrinks = false,
 		icon,
 		href,
 		type = 'button',
@@ -45,7 +48,8 @@
 		`button-${kind}`,
 		large && 'button-large',
 		small && 'button-small',
-		low && 'button-low'
+		low && 'button-low',
+		(low || shrinks) && 'button-shrinks'
 	]);
 
 	// Not `disabled` while saving: that would drop the keyboard's place on the page.

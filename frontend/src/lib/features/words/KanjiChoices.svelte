@@ -127,7 +127,7 @@
 		flex: 1;
 		display: grid;
 		position: relative;
-		margin-top: 4px;
+		margin-top: var(--space-2); /* As between a label and its field */
 	}
 
 	.choices {
@@ -265,7 +265,13 @@
 		min-height: calc(46 * var(--u, 1px) + 50px);
 		border: 1px solid var(--color-line);
 		background: url('./artwork/quiet-mountains.webp') calc(var(--at) * 100% / (var(--windows) - 1))
-			34% / calc(var(--windows) * 100% + (var(--windows) - 1) * var(--gap)) auto no-repeat;
+			34% / calc((var(--windows) * 100% + (var(--windows) - 1) * var(--gap)) * var(--larger, 1))
+			auto no-repeat;
+
+		/* A tablet held sideways: narrow and high boxes, which the picture still has to fill */
+		@media (min-width: 1024px) and (max-width: 1179px) {
+			--larger: 1.22;
+		}
 
 		/* On phones three are in sight */
 		@media (max-width: 767px) {

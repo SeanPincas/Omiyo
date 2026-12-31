@@ -33,8 +33,8 @@
 	const close = () => dialog.close();
 </script>
 
-<button type="button" class="edge open" aria-haspopup="dialog" onclick={open}>
-	<Icon icon={StatsIcon} size={20} /><span>Stats</span>
+<button type="button" class="edge-tab open" aria-haspopup="dialog" onclick={open}>
+	<Icon icon={StatsIcon} size={20} /><span class="edge-tab-text">Stats</span>
 </button>
 
 <dialog
@@ -56,53 +56,19 @@
 				<div class="kanji"><KanjiCollected kanji={progress.kanji} /></div>
 			</div>
 		</div>
-		<button type="button" class="edge close" onclick={close}>
+		<button type="button" class="edge-tab close" onclick={close}>
 			<Icon icon={CloseIcon} size={20} /><span>Close</span>
 		</button>
 	{/if}
 </dialog>
 
 <style>
-	/* Black tabs, like the ends of the scroll */
-	.edge {
-		display: flex;
-		align-items: center;
-		gap: var(--space-2);
-		padding: 14px 9px;
-		border: 0;
-		border-radius: 0 12px 12px 0;
-		background-color: var(--color-ink);
-		color: var(--color-on-ink);
-		box-shadow: 0 6px 18px rgb(20 14 5 / 26%);
-		font: inherit;
-		font-size: 16px;
-		line-height: 1.2;
-		cursor: pointer;
-
-		&:hover {
-			background-color: var(--color-sun-red);
-		}
-
-		&:focus-visible {
-			outline: 2px solid var(--color-sun-red);
-			outline-offset: 3px;
-		}
-	}
-
 	/* Phones and tablets: at the top of the page, on the line of the Add a word button */
 	.open {
 		position: absolute;
 		z-index: 15;
-		top: var(--top, var(--space-5));
+		top: var(--top, var(--page-gap, var(--space-5))); /* Level with the button beside it */
 		left: 0;
-	}
-
-	/* Phones: only the icon. Screen readers still get the word. */
-	@media (max-width: 767px) {
-		.open span {
-			position: absolute;
-			clip-path: inset(50%);
-		}
 	}
 
 	dialog {
@@ -197,11 +163,6 @@
 
 	/* From tablets on it is a floating card, with the page still visible beside it */
 	@media (min-width: 1024px) {
-		.edge {
-			padding: 16px 8px;
-			writing-mode: vertical-rl;
-		}
-
 		.open {
 			position: fixed;
 			top: 50%;

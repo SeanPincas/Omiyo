@@ -1,6 +1,5 @@
-import { fail } from '@sveltejs/kit';
-import { readNewWord, textIn } from '#lib/features/words/newWord.ts';
-import { saved } from '#lib/server/api/saved.ts';
+import { addWord } from '#lib/server/api/addWord.ts';
+import { saveCategory } from '#lib/server/api/saveCategory.ts';
 import type { Category, Preferences, Progress, WordPage, WordStats } from '#lib/types/backend.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -32,19 +31,6 @@ export const load: PageServerLoad = async ({ locals: { api } }) => {
 };
 
 export const actions: Actions = {
-	addWord: async ({ request, locals }) => {
-		const read = readNewWord(await request.formData());
-		if ('problems' in read) return fail(422, { message: Object.values(read.problems)[0] });
-		return saved(locals.api.post('/entries', read.word));
-	},
-	saveCategory: async ({ request, locals }) => {
-		const form = await request.formData();
-		const category = { name: textIn(form, 'name'), icon: textIn(form, 'icon') };
-		const id = Number(textIn(form, 'id'));
-		return saved(
-			id
-				? locals.api.patch(`/categories/${id}`, category)
-				: locals.api.post('/categories', category)
-		);
-	}
+	addWord,
+	saveCategory
 };

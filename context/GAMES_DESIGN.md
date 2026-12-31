@@ -134,7 +134,7 @@ page, like a wishlist.
 - Words page: a second tab, "To learn", with the number. Each word has Add and Remove.
 - Add opens the Add a word form, filled in, so the category and note can be checked before saving.
 - These words are not used in games and not counted in the stats until they are added. A word is in the list only once.
-- Backend: a new table for the list.
+- Backend: built on 2026-12-31. See `WORDS_PAGE_DESIGN.md`, also for where the list will be shown.
 
 ## Practice
 

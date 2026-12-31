@@ -33,7 +33,7 @@
 		</HangingScroll>
 	</div>
 	<div class="about">
-		<h2 id="day-title">Word of the day</h2>
+		<h2 id="day-title" class="box-top">Word of the day</h2>
 		<div class={['word', { short, 'no-kanji': !hasKanji(word.written) }]}>
 			<BigReading kana={word.kana} />
 			<p class="meaning" style:--longest={longestPart(word.meaning)}>{word.meaning}</p>
@@ -56,9 +56,10 @@
 
 		container-type: inline-size;
 		display: grid;
-		grid-template-columns: min(45%, 210px) minmax(0, 1fr); /* First as --scroll */
-		gap: calc(8 * var(--u, 1px)) clamp(8px, 3.5%, 18px);
+		grid-template: auto 1fr auto / min(45%, 210px) minmax(0, 1fr); /* First as --scroll */
+		gap: var(--box-space, 10px) clamp(8px, 3.5%, 18px);
 		align-items: center;
+		height: 100%;
 	}
 
 	.about {
@@ -76,13 +77,15 @@
 		--rod: calc(10 * var(--u, 1px));
 		--cloth: 7px 4px;
 
+		align-self: stretch; /* Room that is left makes the scroll longer, and never the gaps */
 		width: var(--scroll);
 	}
 
 	.character {
 		display: grid;
 		place-items: center;
-		height: calc(var(--scroll) * 1.08);
+		height: 100%;
+		min-height: calc(var(--scroll) * 1.08);
 		font-size: min(var(--scroll) * 0.74, var(--scroll) * 0.76 / var(--letters));
 		font-weight: 400;
 		line-height: 1;
@@ -94,7 +97,7 @@
 
 		display: -webkit-box;
 		overflow: hidden;
-		font-size: clamp(15px, var(--beside) * 1.72 / var(--longest), var(--largest));
+		font-size: clamp(15px, var(--beside) * 1.52 / var(--longest), var(--largest));
 		line-height: 1.2;
 		overflow-wrap: anywhere;
 		-webkit-box-orient: vertical;
@@ -108,7 +111,6 @@
 
 	.next {
 		grid-column: 1 / -1;
-		margin-top: 4px; /* Under the rod of the scroll */
 	}
 
 	/* A narrow column beside the paper: a lower scroll */
@@ -118,7 +120,7 @@
 		}
 
 		.character {
-			height: calc(112 * var(--u, 1px) + 16px);
+			min-height: calc(112 * var(--u, 1px) + 16px);
 			font-size: min(
 				calc(112 * var(--u, 1px)),
 				var(--scroll) * 0.74,
@@ -129,12 +131,8 @@
 
 	/* A low window: a shorter scroll, so the page needs no scrolling */
 	@media (min-width: 1400px) and (max-height: 720px) {
-		section {
-			row-gap: 5px;
-		}
-
 		.character {
-			height: calc(88 * var(--u, 1px) + 16px);
+			min-height: calc(88 * var(--u, 1px) + 16px);
 		}
 	}
 </style>

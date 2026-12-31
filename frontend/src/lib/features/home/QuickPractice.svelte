@@ -54,7 +54,7 @@
 </script>
 
 <section aria-labelledby="practice-title">
-	<h2 id="practice-title">Practice</h2>
+	<h2 id="practice-title" class="box-top">Practice</h2>
 	{#if question && word}
 		<p class="asked" role="status">
 			{#if !answer}What does this mean?
@@ -106,8 +106,13 @@
 </section>
 
 <style>
+	/* One space between all parts. The question belongs to the line above it, so it stands closer. */
 	section {
 		container-type: inline-size;
+		display: flex;
+		flex-direction: column;
+		gap: var(--box-space, 10px);
+		height: 100%;
 	}
 
 	h2,
@@ -124,8 +129,9 @@
 		display: grid;
 		grid-template-columns: var(--lantern) minmax(0, 1fr);
 		gap: var(--between);
+		flex: 1;
 		align-items: center;
-		margin: calc(4 * var(--u, 1px)) 0 calc(8 * var(--u, 1px));
+		margin-top: calc(4 * var(--u, 1px) - var(--box-space, 10px));
 	}
 
 	.links {
@@ -147,8 +153,12 @@
 		word-break: break-all;
 	}
 
+	/* Room that is left makes the answers higher */
 	.choices {
+		align-self: stretch;
 		display: grid;
+		grid-template-rows: auto;
+		grid-auto-rows: 1fr;
 		gap: calc(6 * var(--u, 1px));
 	}
 
@@ -194,12 +204,12 @@
 	}
 
 	.empty {
-		margin: var(--space-2) 0 var(--space-3);
+		flex: 1;
 		color: var(--color-faded-ink);
 	}
 
 	ul {
-		margin: 0 0 calc(2 * var(--u, 1px));
+		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
@@ -247,21 +257,21 @@
 		}
 	}
 
-	/* Phones and tablets: the days are in Stats too */
-	@media (max-width: 1023px) {
+	/* Phones, tablets and laptops: the days are in Stats too, and the boxes below need the room */
+	@media (max-width: 1023px), (max-height: 1024px) {
 		ul {
 			display: none;
 		}
 	}
 
-	/* A low window: the days are in Stats too, so here the question gets the room */
+	/* A low window: closer together */
 	@media (min-width: 1400px) and (max-height: 720px) {
 		.question {
 			--lantern: 88px;
 			--most-stacked: 17px;
 			--row-height: 1.15;
 
-			margin: 0 0 3px;
+			margin-top: calc(1px - var(--box-space, 10px));
 		}
 
 		.choices {
@@ -275,10 +285,14 @@
 
 		.links :global(.more) {
 			min-height: 23px;
+			margin-block: 0;
 		}
+	}
 
-		ul {
-			display: none;
+	/* Large enough for a finger */
+	@media (max-width: 1023px), (pointer: coarse) {
+		button {
+			min-height: 40px;
 		}
 	}
 </style>

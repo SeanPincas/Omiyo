@@ -41,7 +41,9 @@
 
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: auto auto 1fr;
 		justify-items: center;
+		height: 100%; /* In a higher place, the paper gets longer */
 		/* Falls open a little slower than it is pulled up */
 		transition: --open calc(var(--roll-time) * 1.6) cubic-bezier(0.3, 0.9, 0.3, 1);
 

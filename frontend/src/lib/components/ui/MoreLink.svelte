@@ -34,6 +34,7 @@
 		gap: 7px;
 		width: fit-content;
 		min-height: 32px;
+		margin-block: -5px; /* So the space around it is counted from its letters */
 		padding: 0;
 		border: 0;
 		background: none;
@@ -52,6 +53,19 @@
 		&:focus-visible {
 			outline: 2px solid var(--color-sun-red);
 			outline-offset: 3px;
+		}
+	}
+
+	/* Large enough for a finger, without taking more room */
+	@media (pointer: coarse) {
+		.more {
+			position: relative;
+
+			&::after {
+				content: '';
+				position: absolute;
+				inset: -7px 0;
+			}
 		}
 	}
 </style>

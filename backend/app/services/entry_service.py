@@ -7,6 +7,7 @@ from ..models.category import Category
 from ..models.entry import Entry
 from ..schemas.entry import EntryCreate, EntryUpdate
 from .japanese_text_service import has_japanese_text, normalize_japanese_text, suggest_entry_type
+from .to_learn_service import forget_to_learn
 
 
 WRITING_COLUMNS = {"kanji": Entry.kanji, "hiragana": Entry.hiragana, "katakana": Entry.katakana}
@@ -29,6 +30,7 @@ def create_entry(db: Session, user_id: int, payload: EntryCreate) -> Entry:
     )
     entry = Entry(user_id=user_id, **values)
     db.add(entry)
+    forget_to_learn(db, user_id, entry.kanji, entry.hiragana, entry.katakana)
     db.commit()
     db.refresh(entry)
     return entry

@@ -82,10 +82,10 @@ test('it works in a dialog and in a search, and Enter sends the form', async ({
 	await button(page).click();
 	await press(page, 'QWERTY', 'd', 'o', 'g');
 	await expect(page).toHaveURL(/search=dog$/);
-	await expect(page.locator('main section li')).toHaveCount(1);
+	await expect(page.locator('main tbody tr')).toHaveCount(1);
 	await press(page, 'Close the keyboard');
 
-	await page.locator('main section li').first().getByRole('button').click();
+	await page.locator('main tbody tr').first().getByRole('button').first().click();
 	await page.getByRole('button', { name: 'Edit' }).click();
 	await page.getByRole('textbox', { name: 'Meaning' }).click();
 	await button(page).click();

@@ -18,6 +18,9 @@ export type NewWord = Schemas['EntryCreate'];
 export type WordChanges = Schemas['EntryUpdate'];
 export type WordStats = Schemas['EntryStatsResponse'];
 
+export type ToLearnWord = Schemas['ToLearnResponse'];
+export type ToLearnPage = Schemas['ToLearnListResponse'];
+
 export type NewGame = Schemas['GameSessionCreate'];
 export type Game = Schemas['GameSessionResponse'];
 export type GameProgress = Schemas['GameAnswerResponse'];

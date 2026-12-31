@@ -48,6 +48,20 @@ export function groupWords(
 	return groups;
 }
 
+/** For a column: "Today", "Yesterday", "Dec 23", or "Dec 23, 2025" in another year */
+export function dayAdded(word: Word, today: string, timeZone: string): string {
+	const day = dayOf(word.created_at, timeZone);
+	const age = (Date.parse(today) - Date.parse(day)) / DAY_MS;
+	if (age <= 0) return 'Today';
+	if (age === 1) return 'Yesterday';
+	return new Date(day).toLocaleDateString('en-US', {
+		day: 'numeric',
+		month: 'short',
+		year: day.slice(0, 4) === today.slice(0, 4) ? undefined : 'numeric',
+		timeZone: 'UTC'
+	});
+}
+
 /** "29 December 2026" */
 export const dateAdded = (word: Word, timeZone: string) =>
 	new Date(word.created_at).toLocaleDateString('en-GB', {

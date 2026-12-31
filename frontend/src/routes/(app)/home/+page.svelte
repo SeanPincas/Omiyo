@@ -139,7 +139,7 @@
 		isolation: isolate;
 		overflow: clip;
 		min-height: calc(100svh - 65px);
-		padding: var(--space-5) 0 var(--space-7);
+		padding: var(--page-gap, var(--space-5)) 0 var(--space-6);
 	}
 
 	.hills {
@@ -165,7 +165,7 @@
 			'words words'
 			'newest newest'
 			'categories categories';
-		gap: var(--space-4) var(--space-3);
+		gap: var(--page-gap, var(--space-5));
 
 		:global(h2) {
 			font-size: calc(21 * var(--u));
@@ -231,8 +231,15 @@
 		grid-area: categories;
 	}
 
-	.glass {
-		padding: var(--space-4) clamp(14px, 1.8vw, 26px) 18px;
+	/* --box-space is the one space of every box: over the title, over and under the line, between the
+	   parts, and under the last one */
+	.scene {
+		--box-space: 12px;
+	}
+
+	.newest,
+	.categories {
+		padding: var(--box-space) clamp(14px, 1.8vw, 26px);
 	}
 
 	@media (max-width: 1023px) {
@@ -256,8 +263,9 @@
 			--button-height: 46px;
 		}
 
+		.glass,
 		.glass-small {
-			padding: 12px;
+			padding: var(--box-space);
 		}
 	}
 
@@ -291,11 +299,10 @@
 				'words words'
 				'newest newest'
 				'categories categories';
-			gap: var(--space-5) var(--space-4);
 		}
 
-		.glass-small {
-			padding: var(--space-4) var(--space-5);
+		.scene {
+			--box-space: 14px;
 		}
 	}
 
@@ -313,7 +320,7 @@
 		}
 
 		.day {
-			padding-bottom: calc(12 * var(--u));
+			padding-bottom: var(--box-space);
 			border-bottom: 1px solid var(--color-line);
 		}
 	}
@@ -329,6 +336,12 @@
 			--window: calc(100svh - 65px);
 			--u: clamp(0.8px, min(var(--window) / 868, 100vw / 1500), 1.6px);
 			--space: calc(20 * var(--u));
+			--box-space: calc(10 * var(--u));
+
+			/* How high the tiles of the categories can be. The newest words follow them. In a very wide
+			   window the sides are higher, so less is left. */
+			--wide: max(0px, (100vw - 1560px) * 0.045);
+			--row: calc(110px + (100svh - 776px) * 0.32 - var(--wide));
 
 			min-height: var(--window);
 			padding: var(--space) 0;
@@ -341,7 +354,8 @@
 
 			/* The last row ends at the bottom of the window. What is left over goes to the paper. */
 			min-height: calc(var(--window) - 2 * var(--space));
-			grid-template-rows: auto minmax(0, 1fr) auto;
+			/* What is left over goes to the first two rows, in equal parts */
+			grid-template-rows: auto auto min-content;
 			/* The two sides are equal. The paper is the 69 between them, in two columns, so the
 			   last row can be split in the middle. */
 			--gap: clamp(18px, 1.35vw, 28px);
@@ -363,8 +377,21 @@
 			display: grid;
 		}
 
-		.glass {
-			padding: calc(14 * var(--u)) calc(16 * var(--u));
+		/* The line above it has the same space on both sides */
+		.practice {
+			margin-top: calc(var(--box-space) - var(--space));
+		}
+
+		/* More space in a high window */
+		.newest,
+		.categories {
+			--box-space: clamp(
+				calc(12 * var(--u)),
+				calc(12 * var(--u) + (100svh - 855px) * 0.08),
+				calc(17 * var(--u))
+			);
+
+			padding-inline: calc(16 * var(--u));
 		}
 
 		.newest {
@@ -380,27 +407,40 @@
 	@media (min-width: 1400px) and (max-height: 775px) {
 		.scene {
 			--space: 10px;
-			--form-gap: 7px;
-			--form-padding: 10px;
+			--form-gap: 10px;
+			--form-padding: 12px;
 			--button-height: 44px;
+			--box-space: 7px;
+			--row: calc(90px + (100svh - 721px) * 0.95 - var(--wide));
 		}
 
-		.glass {
-			padding-block: 8px;
+		.newest,
+		.categories {
+			--box-space: 9px;
 		}
 	}
 
-	@media (min-width: 1400px) and (max-height: 830px) {
+	@media (min-width: 1400px) and (max-height: 720px) {
 		.scene {
-			--category-row: 21px;
-			--category-gap: 3px;
+			--box-space: 5px;
+			--row: calc(74px + (100svh - 681px));
 		}
 	}
 
-	/* Hardly any room: one row less */
+	/* Hardly any room */
 	@media (min-width: 1400px) and (max-height: 680px) {
 		.scene {
-			--category-rows: 3;
+			--tile: 56px;
+			--row: calc(56px + (100svh - 639px) * 0.5);
+			--form-gap: 6px;
+			--form-padding: 10px;
+		}
+	}
+
+	@media (min-width: 1400px) and (max-height: 680px) {
+		.newest,
+		.categories {
+			--box-space: clamp(4px, (100svh - 623px) / 4, 8px);
 		}
 	}
 </style>

@@ -15,8 +15,9 @@
 
 	interface Props {
 		label: string;
+		/** `tileText` is the text with soft hyphens, where a narrow tile may break it. */
 		/** An icon stands before the text, in the list and in the field. */
-		choices: { value: string; text: string; icon?: AppIcon }[];
+		choices: { value: string; text: string; icon?: AppIcon; tileText?: string }[];
 		value?: string;
 		/** Shown until something is picked. */
 		placeholder?: string;
@@ -57,7 +58,9 @@
 	let open = $state(false);
 	let active = $state(0);
 
-	const longestWord = (text: string) => Math.max(...text.split(/\s+/).map((word) => word.length));
+	/** In letters. A word that may be broken needs room for its hyphen. */
+	const longestWord = (text: string) =>
+		Math.max(...text.split(/\s+|(?<=\u00AD)/).map((word) => word.length));
 
 	function show() {
 		active = Math.max(chosen, 0);
@@ -147,21 +150,21 @@
 						aria-label={label}
 					>
 						{#each choices as choice, index (choice.value)}
+							{@const text = choice.tileText ?? choice.text}
 							<!-- The keyboard is handled by the button, which keeps the focus. -->
 							<!-- svelte-ignore a11y_click_events_have_key_events -->
 							<li
 								id="{id}-{index}"
 								class={['menu-option', index === active && 'active']}
 								role="option"
+								aria-label={choice.text}
 								aria-selected={index === chosen}
 								onpointermove={() => (active = index)}
 								onclick={() => pick(index)}
 								{@attach keepInSight(index === active)}
 							>
 								{#if choice.icon}<Icon icon={choice.icon} size={23} />{/if}
-								<span class="menu-text" style:--longest={longestWord(choice.text)}>
-									{choice.text}
-								</span>
+								<span class="menu-text" style:--longest={longestWord(text)}>{text}</span>
 								{#if index === chosen}
 									<span class="menu-check"><Icon icon={SaveIcon} size={tiles ? 15 : 18} /></span>
 								{/if}

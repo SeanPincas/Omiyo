@@ -48,6 +48,8 @@
 		writing?: Writing;
 		/** Tells what the user can do next, for the tutorial. */
 		onstep?: (step: AddWordStep) => void;
+		/** The word is saved, and in the lists of the page */
+		onsaved?: () => void;
 	}
 
 	let {
@@ -57,7 +59,8 @@
 		categoryAction,
 		finder = dictionary,
 		writing,
-		onstep
+		onstep,
+		onsaved
 	}: Props = $props();
 
 	const id = $props.id();
@@ -168,6 +171,7 @@
 				startAgain();
 				toast.showWord('Saved', { written: kanji || kana, kana, meaning });
 				await update({ reset: false });
+				onsaved?.();
 			} else {
 				toast.show(
 					(result.type === 'failure' && (result.data?.message as string)) ||
@@ -292,9 +296,9 @@
 
 		display: flex;
 		flex-direction: column;
-		gap: var(--form-gap, calc(12 * var(--u, 1px)));
-		padding: var(--form-padding, calc(20 * var(--u, 1px))) var(--side)
-			var(--form-padding, calc(24 * var(--u, 1px)));
+		/* One space between the groups and one around them all. Inside a group things stand closer. */
+		gap: var(--form-gap, calc(16 * var(--u, 1px)));
+		padding: var(--form-padding, calc(20 * var(--u, 1px))) var(--side);
 	}
 
 	.top {
@@ -363,7 +367,12 @@
 		flex: 1;
 		display: flex;
 		flex-direction: column;
-		min-height: calc(46 * var(--u, 1px) + 76px);
+		min-height: calc(46 * var(--u, 1px) + 80px);
+
+		/* Under the squares is already room for the sounds */
+		@media (min-width: 1024px) {
+			margin-top: calc(-8 * var(--u, 1px));
+		}
 	}
 
 	/* Phones: each field in its own row */

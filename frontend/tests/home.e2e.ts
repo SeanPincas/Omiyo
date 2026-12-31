@@ -240,6 +240,23 @@ test('one modal adds and changes a category', async ({ page }) => {
 	]);
 });
 
+test('the categories turn by themselves and with their buttons, seven at a time', async ({
+	page
+}) => {
+	await fetch(`${BACKEND}/test/all-categories`);
+	await page.reload();
+	const block = page.getByRole('region', { name: 'Categories' });
+	const first = block.getByRole('button', { name: /^Edit Animals/ });
+	await expect(block.getByRole('button', { name: /^Edit/ })).toHaveCount(7);
+	await expect(first).toBeVisible();
+	await expect(first).toHaveCount(0, { timeout: 6000 });
+	await block.getByRole('button', { name: 'Categories before' }).click();
+	await expect(first).toBeVisible();
+	// It waits while someone points at it
+	await page.waitForTimeout(4500);
+	await expect(first).toBeVisible();
+});
+
 test('settings change how much is shown', async ({ page }) => {
 	const dayBlock = page.getByRole('region', { name: 'Word of the day' });
 	await expect(dayBlock.getByText(/Next at/)).toBeVisible();
@@ -309,7 +326,8 @@ for (const [width, height] of [
 	[768, 1024],
 	[1024, 700],
 	[1280, 720],
-	[1920, 911]
+	[1920, 911],
+	[2308, 937]
 ]) {
 	test(`Home fits ${width} by ${height}`, async ({ page }) => {
 		await page.setViewportSize({ width, height });
@@ -347,13 +365,14 @@ for (const [width, height] of [
 	[1440, 639],
 	[1536, 639],
 	[1536, 733],
-	[1920, 911]
+	[1920, 911],
+	[2308, 937]
 ]) {
 	test(`Home needs no scrolling at ${width} by ${height}`, async ({ page }) => {
 		await fetch(`${BACKEND}/test/all-categories`);
 		await page.setViewportSize({ width, height });
 		await page.reload();
-		await expect(page.getByRole('button', { name: /^Edit Work/ })).toBeVisible();
+		await expect(page.getByRole('button', { name: /^Edit Communication/ })).toBeVisible();
 		expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(height);
 	});
 }
@@ -425,3 +444,41 @@ test('the categories open as wide as their field, and in the middle of a phone',
 	await expect(list).toBeHidden();
 	await expect(page.getByRole('textbox', { name: 'Meaning' })).toBeVisible();
 });
+
+// Every box has one space: over and under its red line and between its parts. What is left over goes to
+// what the box holds. The two boxes in the last row also have their lines at the same height.
+for (const [width, height] of [
+	[375, 780],
+	[820, 1180],
+	[1459, 768],
+	[1920, 855],
+	[2308, 1400]
+] as const) {
+	test(`the boxes on Home have equal spaces at ${width} by ${height}`, async ({ page }) => {
+		await page.setViewportSize({ width, height });
+		const measure = (box: string, parts: string[]) =>
+			page.evaluate(
+				([box, parts]) => {
+					const place = (part: string) =>
+						document.querySelector(`${box} ${part}`)!.getBoundingClientRect();
+					const top = document.querySelector(`${box} .box-top`)!;
+					const spaces = [parseFloat(getComputedStyle(top).paddingBottom)];
+					let last = top.getBoundingClientRect().bottom;
+					for (const part of parts) {
+						spaces.push(place(part).top - last);
+						last = place(part).bottom;
+					}
+					return { line: top.getBoundingClientRect().bottom, spaces };
+				},
+				[box, parts] as const
+			);
+
+		const newest = await measure('.newest', ['ul']);
+		const categories = await measure('.categories', ['li']);
+		const day = await measure('.day', ['.scroll', '.next']);
+		const practice = await measure('.practice', ['.asked']);
+		for (const { spaces } of [newest, categories, day, practice])
+			expect(Math.max(...spaces) - Math.min(...spaces)).toBeLessThan(1);
+		if (width >= 1400) expect(Math.abs(categories.line - newest.line)).toBeLessThan(1);
+	});
+}

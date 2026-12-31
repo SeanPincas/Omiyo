@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Word } from '#lib/types/backend.ts';
-import { dayOf, groupWords } from './wordGroups.ts';
+import { dayAdded, dayOf, groupWords } from './wordGroups.ts';
 
 const word = (meaning: string, created_at = '2026-12-29T03:00:00Z') =>
 	({ meaning, created_at }) as Word;
@@ -35,5 +35,16 @@ describe('groups of words', () => {
 	it('are the first letters from A to Z', () => {
 		const words = [word('apple'), word('Animal'), word('bridge'), word('3 people')];
 		expect(names(words, 'alphabetical')).toEqual(['A 2', 'B 1', 'Other 1']);
+	});
+});
+
+describe('the day in the table', () => {
+	it.each([
+		['2026-12-29T03:00:00Z', 'Today'],
+		['2026-12-28T03:00:00Z', 'Yesterday'],
+		['2026-12-23T03:00:00Z', 'Dec 23'],
+		['2025-12-23T03:00:00Z', 'Dec 23, 2025']
+	])('%s is %s', (created, shown) => {
+		expect(dayAdded(word('a', created), '2026-12-29', 'UTC')).toBe(shown);
 	});
 });

@@ -32,6 +32,10 @@ export function readQuery(parameters: URLSearchParams): WordQuery {
 	};
 }
 
+/** How many filters are not as they start. The search is always in sight, so it does not count. */
+export const filtersUsed = ({ category, sort }: WordQuery) =>
+	Number(category !== undefined) + Number(sort !== 'newest');
+
 /** The end of the address after some changes. Anything but another page starts at page 1 again. */
 export function queryAddress(query: WordQuery, changes: Partial<WordQuery>): string {
 	const { search, category, sort, page } = { ...query, page: 1, ...changes };

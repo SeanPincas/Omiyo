@@ -5,12 +5,11 @@
 	import { categoryIcon } from '#lib/components/ui/categoryIcons.ts';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import IconButton from '#lib/components/ui/IconButton.svelte';
-	import Japanese from '#lib/components/ui/Japanese.svelte';
 	import Reading from '#lib/components/ui/Reading.svelte';
 	import type { Category, Word } from '#lib/types/backend.ts';
-	import { exampleSound } from '../exampleSound.ts';
 	import { dateAdded } from '../wordGroups.ts';
-	import { kanaOf, writingOf } from '../wordText.ts';
+	import WordNotes from '../WordNotes.svelte';
+	import { kanaOf } from '../wordText.ts';
 
 	interface Props {
 		word: Word;
@@ -24,28 +23,13 @@
 	}
 
 	let { word, category, timeZone, onprevious, onnext, onedit, ondelete }: Props = $props();
-
-	const sound = $derived(
-		exampleSound(word.example_sentence ?? '', [{ written: writingOf(word), kana: kanaOf(word) }])
-	);
 </script>
 
 <div class="details">
 	<h3 class="meaning">{word.meaning}</h3>
 	<p class={['reading', !word.kanji && 'no-kanji']}><Reading of={kanaOf(word)} dash /></p>
 
-	{#if word.example_sentence || word.example_meaning}
-		<div class="example">
-			{#if word.example_sentence}
-				<p class="japanese" lang="ja"><Japanese text={word.example_sentence} /></p>
-			{/if}
-			{#if sound}
-				<p class="sound"><span class="kana" lang="ja">{sound.kana}</span> — {sound.romaji}</p>
-			{/if}
-			{#if word.example_meaning}<p>{word.example_meaning}</p>{/if}
-		</div>
-	{/if}
-	{#if word.notes}<p class="note">{word.notes}</p>{/if}
+	<WordNotes {word} />
 
 	<p class="about">
 		{#if category}
@@ -87,17 +71,6 @@
 	.reading {
 		margin-top: -8px;
 		font-size: 21px;
-	}
-
-	.example {
-		padding-top: var(--space-4);
-		border-top: 1px solid var(--color-tile-line);
-	}
-
-	.note {
-		padding-left: var(--space-4);
-		border-left: 2px solid var(--color-sun-red);
-		white-space: pre-line;
 	}
 
 	.about {

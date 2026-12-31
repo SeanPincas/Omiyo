@@ -53,6 +53,12 @@ const firstWords = [
 	word(1, null, 'すごい', 'amazing')
 ];
 let words = [...firstWords];
+// Words for later
+const firstToLearn = [
+	{ ...word(21, '雨', 'あめ', 'rain'), category_id: 1 },
+	{ ...word(22, null, 'りんご', 'apple'), category_id: null }
+];
+let toLearn = [...firstToLearn];
 let categories = [...firstCategories];
 let preferences: Record<string, unknown> = {};
 
@@ -60,6 +66,7 @@ function startAgain() {
 	failWith = null;
 	saved = [];
 	words = [...firstWords];
+	toLearn = [...firstToLearn];
 	categories = [...firstCategories];
 	preferences = {
 		words_on_home: 'steady',
@@ -67,6 +74,7 @@ function startAgain() {
 		words_per_practice: 'steady',
 		questions_on_home: 'steady',
 		words_view: 'list',
+		words_per_page: 10,
 		weekly_goal: 10,
 		tutorial_done: true,
 		time_zone: 'UTC'
@@ -82,7 +90,10 @@ function find(url: URL) {
 			meaning.includes(search) && (!category || category === category_id)
 	);
 	if (url.searchParams.get('sort') === 'oldest') items.reverse();
-	return { items, total: items.length, page: 1, page_size: 100 };
+	const page = Number(url.searchParams.get('page')) || 1;
+	const size = Number(url.searchParams.get('page_size')) || 100;
+	const shown = items.slice((page - 1) * size, page * size);
+	return { items: shown, total: items.length, page, page_size: size };
 }
 
 const progress = () => ({
@@ -106,13 +117,16 @@ function answerFor(method: string, path: string, url: URL, body: Record<string, 
 	if (method === 'POST' && path === '/entries') {
 		const id = 9 + saved.length;
 		words = [{ id, created_at: `${TODAY}T09:00:00Z`, ...body } as never, ...words];
+		toLearn = toLearn.filter(({ hiragana }) => hiragana !== body.hiragana);
 	}
 	if (method === 'POST' && path === '/categories') {
-		categories = [...categories, { id: 9 + saved.length, ...body } as never];
+		categories = [...categories, { id: 50 + saved.length, ...body } as never];
 	}
 	const id = Number(/^\/entries\/(\d+)$/.exec(path)?.[1]);
 	if (method === 'PATCH' && id) words = words.map((w) => (w.id === id ? { ...w, ...body } : w));
 	if (method === 'DELETE' && id) words = words.filter((w) => w.id !== id);
+	const later = Number(/^\/to-learn\/(\d+)$/.exec(path)?.[1]);
+	if (method === 'DELETE' && later) toLearn = toLearn.filter(({ id }) => id !== later);
 	const answers: Record<string, () => unknown> = {
 		'/categories': () => categories,
 		'/entries': () => find(url),
@@ -127,6 +141,7 @@ function answerFor(method: string, path: string, url: URL, body: Record<string, 
 					: written === url.searchParams.get('writing')
 			),
 		'/preferences': () => preferences,
+		'/to-learn': () => ({ items: toLearn, total: toLearn.length, page: 1, page_size: 100 }),
 		'/progress': progress
 	};
 	return answers[path]?.() ?? {};
@@ -162,6 +177,14 @@ createServer((request, response) => {
 			'Communication,Culture,Drinks,Environment,Family,Food,Home,Nature,School,Science,Technology,Transportation,Travel,Work';
 		const others = names.split(',').map((name, index) => ({ id: 3 + index, name, icon: 'tag' }));
 		categories = [...firstCategories, ...others];
+		return answer(200, {});
+	}
+	// Enough for some pages
+	if (url.pathname === '/test/many-words') {
+		words = Array.from({ length: 64 }, (_, index) => ({
+			...firstWords[index % 3],
+			id: 100 + index
+		}));
 		return answer(200, {});
 	}
 	if (url.pathname === '/test/last-headers') return answer(200, lastHeaders);

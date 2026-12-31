@@ -1,0 +1,67 @@
+// Black tabs at the edge of the window, like the ends of a scroll. They open something that slides in,
+// such as Stats on the left and To learn on the right. The one who uses it sets the place.
+
+@use './screens.scss';
+
+.edge-tab {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	padding: 14px 9px;
+	border: 0;
+	border-radius: 0 12px 12px 0;
+	background-color: var(--color-ink);
+	color: var(--color-on-ink);
+	box-shadow: 0 6px 18px rgb(20 14 5 / 26%);
+	font: inherit;
+	font-size: 16px;
+	line-height: 1.2;
+	white-space: nowrap;
+	cursor: pointer;
+
+	&:hover {
+		background-color: var(--color-sun-red);
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--color-sun-red);
+		outline-offset: 3px;
+	}
+
+	@media (min-width: screens.$laptop) {
+		padding: 16px 8px;
+		writing-mode: vertical-rl;
+	}
+}
+
+.edge-tab-right {
+	border-radius: 12px 0 0 12px;
+}
+
+// Phones: only the icon. Screen readers still get the word.
+.edge-tab-text {
+	@media (max-width: 767px) {
+		position: absolute;
+		clip-path: inset(50%);
+	}
+}
+
+// How many there are: on the tab, and beside a title
+.number {
+	display: inline-grid;
+	place-items: center;
+	min-width: 24px;
+	height: 24px;
+	padding: 0 6px;
+	border-radius: 12px;
+	background-color: var(--color-sun-red);
+	color: var(--color-on-sun-red);
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1;
+	writing-mode: horizontal-tb;
+}
+
+.edge-tab:hover .number {
+	background-color: var(--color-ink);
+}

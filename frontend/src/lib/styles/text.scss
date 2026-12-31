@@ -102,6 +102,42 @@ p {
 	font-weight: 600;
 }
 
+// The top of a box: its title, with a red line between it and what the box holds. --box-space is the
+// one space of a box: over the title, and over and under the line.
+.box-top {
+	padding-bottom: var(--box-space, 10px);
+	border-bottom: 1px solid var(--color-sun-red);
+}
+
+// A box with a title and what it holds. The space under the line is the one over it, and never what is
+// left over, so all spaces of the box stay equal. The box around it takes the same --box-space.
+.box-middle {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+
+	// As high as a button beside the title, so the lines of two boxes in a row are level
+	> .box-top {
+		display: flex;
+		align-items: center;
+
+		@media (min-width: 1024px) {
+			--title-height: max(32px, calc(27 * var(--u, 1px)));
+
+			min-height: calc(var(--title-height) + 1px + var(--box-space, 10px));
+		}
+
+		// A finger needs a higher button
+		@media (min-width: 1024px) and (pointer: coarse) {
+			--title-height: 44px;
+		}
+	}
+
+	> :last-child {
+		margin-block: var(--box-space, 10px) 0;
+	}
+}
+
 // Sentences and readings
 .japanese {
 	font-size: var(--text-japanese);

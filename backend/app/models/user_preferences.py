@@ -8,6 +8,7 @@ from .base import TimestampMixin
 
 DEFAULT_AMOUNT = "steady"
 DEFAULT_WORDS_VIEW = "list"
+DEFAULT_WORDS_PER_PAGE = 10
 DEFAULT_WEEKLY_GOAL = 10
 LARGEST_WEEKLY_GOAL = 100
 
@@ -22,6 +23,7 @@ class UserPreferences(TimestampMixin, Base):
         CheckConstraint("words_per_practice IN ('calm', 'steady', 'intense')", name="ck_words_per_practice"),
         CheckConstraint("questions_on_home IN ('calm', 'steady', 'intense')", name="ck_questions_on_home"),
         CheckConstraint("words_view IN ('list', 'grid')", name="ck_words_view"),
+        CheckConstraint("words_per_page IN (10, 25, 30, 50)", name="ck_words_per_page"),
         CheckConstraint(f"weekly_goal BETWEEN 1 AND {LARGEST_WEEKLY_GOAL}", name="ck_weekly_goal"),
     )
 
@@ -32,8 +34,9 @@ class UserPreferences(TimestampMixin, Base):
     words_per_practice: Mapped[str] = mapped_column(String(20), default=DEFAULT_AMOUNT, nullable=False)
     # How often the small practice on Home brings a new question.
     questions_on_home: Mapped[str] = mapped_column(String(20), default=DEFAULT_AMOUNT, nullable=False)
-    # How the Words page was last left. It is not on the Settings page.
+    # How the Words page was last left. These two are not on the Settings page.
     words_view: Mapped[str] = mapped_column(String(20), default=DEFAULT_WORDS_VIEW, nullable=False)
+    words_per_page: Mapped[int] = mapped_column(Integer, default=DEFAULT_WORDS_PER_PAGE, nullable=False)
     # New words per week.
     weekly_goal: Mapped[int] = mapped_column(Integer, default=DEFAULT_WEEKLY_GOAL, nullable=False)
     # Finished or skipped, so it does not start by itself again.

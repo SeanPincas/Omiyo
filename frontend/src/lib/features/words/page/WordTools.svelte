@@ -1,32 +1,30 @@
-<!-- Search, order, and list or grid. -->
+<!-- Search, and beside it the order and the view. On phones and tablets one button opens a window with
+	all of them, and the categories. -->
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { GridViewIcon, ListViewIcon, SearchIcon } from '#lib/components/ui/appIcons.ts';
+	import { FilterIcon, SearchIcon } from '#lib/components/ui/appIcons.ts';
 	import Icon from '#lib/components/ui/Icon.svelte';
-	import LinkTabs from '#lib/components/ui/LinkTabs.svelte';
 	import type { Preferences } from '#lib/types/backend.ts';
-	import { queryAddress, sorts, type WordQuery } from '../wordQuery.ts';
+	import { filtersUsed, queryAddress, type WordQuery } from '../wordQuery.ts';
+	import WordOrder from './WordOrder.svelte';
 
 	interface Props {
 		query: WordQuery;
 		view: Preferences['words_view'];
 		onview: (view: Preferences['words_view']) => void;
+		onfilter: () => void;
 	}
 
-	let { query, view, onview }: Props = $props();
+	let { query, view, onview, onfilter }: Props = $props();
 
 	/** Wait for a pause in typing, so the backend is not asked for every letter. */
 	const PAUSE = 250;
 
-	const views = [
-		{ value: 'list', text: 'List', icon: ListViewIcon },
-		{ value: 'grid', text: 'Grid', icon: GridViewIcon }
-	] as const;
-
 	let timer: ReturnType<typeof setTimeout>;
 	let typing = $state<string>();
 	const address = $derived(resolve('/(app)/words'));
+	const used = $derived(filtersUsed(query));
 
 	function look(event: Event & { currentTarget: HTMLInputElement }) {
 		typing = event.currentTarget.value;
@@ -59,41 +57,25 @@
 		/>
 	</label>
 
-	<div class="order">
-		<LinkTabs
-			label="Order"
-			tabs={sorts.map(({ sort, text }) => ({
-				text,
-				href: address + queryAddress(query, { sort }),
-				current: sort === query.sort
-			}))}
-		/>
-		<div class="views" role="group" aria-label="Show as">
-			{#each views as { value, text, icon } (value)}
-				<button
-					type="button"
-					aria-label={text}
-					title={text}
-					aria-pressed={view === value}
-					onclick={() => onview(value)}
-				>
-					<Icon {icon} size={22} />
-				</button>
-			{/each}
-		</div>
-	</div>
+	<div class="order"><WordOrder {query} {view} {onview} /></div>
+	<button
+		type="button"
+		class={['filter', used && 'used']}
+		aria-label={used ? `Filters, ${used} used` : 'Filters'}
+		aria-haspopup="dialog"
+		onclick={onfilter}
+	>
+		<Icon icon={FilterIcon} size={22} />
+		{#if used}<span class="number">{used}</span>{/if}
+	</button>
 </div>
 
 <style>
 	.tools {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: var(--space-3) var(--space-6);
-
-		@media (min-width: 768px) {
-			grid-template-columns: minmax(0, 1fr) auto;
-			align-items: end;
-		}
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: end;
+		gap: var(--space-3);
 	}
 
 	.search {
@@ -127,44 +109,50 @@
 	}
 
 	.order {
-		display: flex;
-		align-items: end;
-		justify-content: space-between;
-		gap: var(--space-2);
-
-		:global(.link-tabs) {
-			border: 0;
-		}
-
-		:global(.link-tabs a) {
-			padding: 0 clamp(6px, 2.6vw, 12px);
-		}
+		display: none;
 	}
 
-	.views {
-		display: flex;
-	}
-
-	button {
+	.filter {
+		position: relative;
 		display: grid;
 		place-items: center;
-		width: 44px;
+		width: 46px;
 		height: 46px;
 		padding: 0;
-		border: 0;
-		background: none;
-		color: var(--color-faded-ink);
+		border: 1px solid var(--color-practice-edge);
+		border-radius: var(--radius);
+		background-color: var(--color-sheet);
+		color: var(--color-sun-red);
 		cursor: pointer;
-
-		&:hover,
-		&[aria-pressed='true'] {
-			color: var(--color-sun-red);
-		}
 
 		&:focus-visible {
 			outline: 2px solid var(--color-sun-red);
-			outline-offset: -2px;
-			border-radius: var(--radius);
+			outline-offset: 2px;
+		}
+
+		.number {
+			position: absolute;
+			top: -9px;
+			right: -7px;
+		}
+	}
+
+	.used {
+		border-color: var(--color-sun-red);
+		box-shadow: inset 0 0 0 1px var(--color-sun-red);
+	}
+
+	@media (min-width: 1024px) {
+		.tools {
+			column-gap: var(--space-6);
+		}
+
+		.order {
+			display: block;
+		}
+
+		.filter {
+			display: none;
 		}
 	}
 </style>

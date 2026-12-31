@@ -101,6 +101,26 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/api/v1/dictionary/words': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Get Words
+		 * @description Find words by sound (はし or hashi) or by writing (橋).
+		 */
+		get: operations['get_words_api_v1_dictionary_words_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/api/v1/entries': {
 		parameters: {
 			query?: never;
@@ -349,6 +369,41 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/api/v1/to-learn': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Get Words */
+		get: operations['get_words_api_v1_to_learn_get'];
+		put?: never;
+		/** Add Words */
+		post: operations['add_words_api_v1_to_learn_post'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v1/to-learn/{word_id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post?: never;
+		/** Remove Word */
+		delete: operations['remove_word_api_v1_to_learn__word_id__delete'];
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -472,6 +527,15 @@ export interface components {
 			day: string;
 			/** Count */
 			count: number;
+		};
+		/** DictionaryWordResponse */
+		DictionaryWordResponse: {
+			/** Written */
+			written: string;
+			/** Kana */
+			kana: string;
+			/** Meaning */
+			meaning: string;
 		};
 		/** EntryCreate */
 		EntryCreate: {
@@ -713,6 +777,12 @@ export interface components {
 			 */
 			words_view: 'list' | 'grid';
 			/**
+			 * Words Per Page
+			 * @default 10
+			 * @enum {integer}
+			 */
+			words_per_page: 10 | 25 | 30 | 50;
+			/**
 			 * Weekly Goal
 			 * @default 10
 			 */
@@ -740,6 +810,8 @@ export interface components {
 			questions_on_home?: ('calm' | 'steady' | 'intense') | null;
 			/** Words View */
 			words_view?: ('list' | 'grid') | null;
+			/** Words Per Page */
+			words_per_page?: (10 | 25 | 30 | 50) | null;
 			/** Weekly Goal */
 			weekly_goal?: number | null;
 			/** Tutorial Done */
@@ -851,6 +923,55 @@ export interface components {
 			 * @default modified-hepburn
 			 */
 			system: string;
+		};
+		/** ToLearnCreate */
+		ToLearnCreate: {
+			/** Category Id */
+			category_id?: number | null;
+			/** Kanji */
+			kanji?: string | null;
+			/** Hiragana */
+			hiragana?: string | null;
+			/** Katakana */
+			katakana?: string | null;
+			/** Meaning */
+			meaning: string;
+		};
+		/** ToLearnCreateMany */
+		ToLearnCreateMany: {
+			/** Words */
+			words: components['schemas']['ToLearnCreate'][];
+		};
+		/** ToLearnListResponse */
+		ToLearnListResponse: {
+			/** Items */
+			items: components['schemas']['ToLearnResponse'][];
+			/** Total */
+			total: number;
+			/** Page */
+			page: number;
+			/** Page Size */
+			page_size: number;
+		};
+		/** ToLearnResponse */
+		ToLearnResponse: {
+			/** Id */
+			id: number;
+			/** Category Id */
+			category_id: number | null;
+			/** Kanji */
+			kanji: string | null;
+			/** Hiragana */
+			hiragana: string | null;
+			/** Katakana */
+			katakana: string | null;
+			/** Meaning */
+			meaning: string;
+			/**
+			 * Created At
+			 * Format: date-time
+			 */
+			created_at: string;
 		};
 		/** UserResponse */
 		UserResponse: {
@@ -1087,6 +1208,38 @@ export interface operations {
 				};
 				content: {
 					'application/json': components['schemas']['CharacterMetadataResponse'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	get_words_api_v1_dictionary_words_get: {
+		parameters: {
+			query?: {
+				sound?: string | null;
+				writing?: string | null;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['DictionaryWordResponse'][];
 				};
 			};
 			/** @description Validation Error */
@@ -1641,6 +1794,100 @@ export interface operations {
 				};
 				content: {
 					'application/json': components['schemas']['ReviewStatsResponse'];
+				};
+			};
+		};
+	};
+	get_words_api_v1_to_learn_get: {
+		parameters: {
+			query?: {
+				page?: number;
+				page_size?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ToLearnListResponse'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	add_words_api_v1_to_learn_post: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['ToLearnCreateMany'];
+			};
+		};
+		responses: {
+			/** @description Successful Response */
+			201: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ToLearnResponse'][];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	remove_word_api_v1_to_learn__word_id__delete: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				word_id: number;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
 				};
 			};
 		};

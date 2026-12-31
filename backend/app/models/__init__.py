@@ -6,6 +6,7 @@ from .character_metadata import CharacterMetadata
 from .dictionary_word import DictionaryWord
 from .entry import Entry
 from .review_event import ReviewEvent
+from .to_learn_word import ToLearnWord
 from .user import User
 from .user_preferences import UserPreferences
 
@@ -16,6 +17,7 @@ __all__ = [
     "Entry",
     "ReviewEvent",
     "TimestampMixin",
+    "ToLearnWord",
     "User",
     "UserPreferences",
 ]

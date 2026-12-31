@@ -1,25 +1,28 @@
 # Words page design
 
-Built on 2026-12-29, straight in the real page. This file is the design. There is no mockup.
-Waiting for Sean's opinion.
+Built on 2026-12-29. Changed to a table with a To learn list on 2026-12-31. All of it was decided by Sean.
 
 ## What it is for
 
-Find a word, look at it, change it or delete it. Adding a word stays on Home.
+Find a word, look at it, change it, delete it or add one.
 
 ## The page
 
-| Part | Design |
-|---|---|
-| Title row | "Words", and Add a word, which leads to Home |
-| Categories | A column on the left with icon and count. The chosen one has a red brush mark. Below 1024px it is one row that slides sideways |
-| Tools | Search, then Newest, Oldest and A to Z, then list or grid |
-| Headings | Today, This week, then the months. With A to Z, the letters |
-| List | Four columns: writing, はし — hashi, meaning, category. On a phone, the meaning stands above the sound |
-| Grid | Squares of pale red Japanese practice paper with a faint cross, one word in each |
-| Bottom | The ink mountains from Home. After 40 words: Back, Page 1 of 3, Next |
+| Part | Laptop | Tablet | Phone |
+|---|---|---|---|
+| Add a word | Opens the form of Home in a window | The same | Only the plus |
+| Categories | A column on the left. A long one scrolls by itself | In the filter window | In the filter window |
+| Order, list or grid | Beside the search | In the filter window | In the filter window |
+| Filter button | None | In the row of the search | In the row of the search |
+| Words | Table | Table | Cards, two in a row |
+| To learn | Tab on the right edge, and a preview under the categories | Tab at the top right | Tab with only its icon |
 
-No boxes around the parts. The practice paper is the only drawn frame.
+- **Table:** Kanji, Kana, Sound, Meaning, Category, Notes / Examples, Added. Without kanji, that cell is blank.
+- **Notes / Examples:** every word has the square button. It opens a window with both. Pale means nothing is written yet.
+- **Cards:** a longer word has a row of its own (`isLong` in `wordText.ts`).
+- **Pages:** 10, 25, 30 or 50 words, remembered in the account (`words_per_page`, migration `0014`).
+- **Filter window:** nothing changes until the red button.
+- **Grid:** squares of pale red practice paper, under headings such as Today and This week.
 
 ## A word up close
 
@@ -45,10 +48,27 @@ A click opens a dialog with the hanging scroll of the landing page on the left.
 |---|---|
 | Page and its data | `routes/(app)/words/` |
 | Parts of the page | `features/words/page/` |
+| To learn: the tab, list and preview | `features/toLearn/` |
+| The form of Home in a window | `features/words/AddWordModal.svelte` |
 | The dialog | `features/words/open/` |
 | The address, and the headings | `features/words/wordQuery.ts`, `wordGroups.ts` |
 | The scroll, shared with the landing page | `features/words/WordScroll.svelte` |
 | Tests | `tests/words.e2e.ts` |
+
+## To learn
+
+Words for later. They are not in the practice or the stats until they are added.
+
+**Backend** (migration `0013`, `app/services/to_learn_service.py`, tests in `test_to_learn.py`).
+
+| Address | What it does |
+|---|---|
+| `GET /to-learn` | The words, newest first, and how many |
+| `POST /to-learn` | Adds up to 50 words. Words already in the list or the journal are left out |
+| `DELETE /to-learn/{id}` | Removes one |
+| `POST /entries` | Saving a word in the journal takes it off the list |
+
+**Not there yet:** a way to put words in the list. That comes with the games. Suggestion: a button on Word of the day.
 
 ## Not there yet
 

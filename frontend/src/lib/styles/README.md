@@ -31,7 +31,9 @@ See them all at `/gold-reference`. The live site hides that page.
 **Japanese colors, on every page (Sean, 2026-12-29):** kanji black, kana red, English sound and meaning
 black. On a dark background: cream, pale red, cream. `Japanese` colors any Japanese text by itself, and
 `Reading` does a kana with its sound. For other kana use the class `.kana`. The red is `--color-kana`.
-Every meaning gets the class `.meaning`, which makes it heavier than the English sound.
+Every meaning gets the class `.meaning`, which makes it heavier than the English sound. The title of a box gets
+`.box-top`, with the red line below it, and `.box-middle` around both. All its spaces are `--box-space`.
+Height that is left over goes to what the box holds (a longer scroll, higher tiles), never to a gap or margin.
 A word without any kanji, such as コーヒー or すごい, is fully black: `Japanese` does it by itself, and the
 class `no-kanji` around a word does it for its reading.
 A text box can only have one color, so a box that also takes kanji stays black.

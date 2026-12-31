@@ -41,6 +41,13 @@ body {
 
 // Around the signed-in pages
 .app {
+	// Phones and tablets need their width for the boxes: less space around and between them, and the
+	// least on the smallest phones
+	@media (max-width: 1023px) {
+		--page-edge: clamp(8px, 2.4vw, 24px);
+		--page-gap: clamp(8px, 2vw, 20px);
+	}
+
 	@media (min-width: screens.$laptop) {
 		// Wider than the landing page, because Home has three columns
 		--width-page: clamp(1200px, 80vw, 1800px);

@@ -1,6 +1,7 @@
 <!-- A word up close: its scroll, and beside it what was saved, the form to change it, or the
 	question before it is deleted. The arrow keys go to the word before or after it. -->
 <script lang="ts">
+	import { tick } from 'svelte';
 	import Modal from '#lib/components/ui/Modal.svelte';
 	import type { Category, Word } from '#lib/types/backend.ts';
 	import { dictionary } from '../dictionaryFinder.ts';
@@ -44,6 +45,13 @@
 	function edit() {
 		writing = WordWriting.of(word, dictionary);
 		doing = 'editing';
+	}
+
+	/** Opens a word at once in its form */
+	export async function editWord({ id }: Word) {
+		open = id;
+		await tick();
+		edit();
 	}
 
 	function press(event: KeyboardEvent) {

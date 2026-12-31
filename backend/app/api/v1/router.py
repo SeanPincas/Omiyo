@@ -13,6 +13,7 @@ from .japanese import router as japanese_router
 from .preferences import router as preferences_router
 from .progress import router as progress_router
 from .reviews import router as reviews_router
+from .to_learn import router as to_learn_router
 
 router = APIRouter()
 router.include_router(health_router, tags=["health"])
@@ -26,3 +27,4 @@ router.include_router(japanese_router, tags=["japanese-text"])
 router.include_router(preferences_router, tags=["preferences"])
 router.include_router(progress_router, tags=["progress"])
 router.include_router(reviews_router, tags=["reviews"])
+router.include_router(to_learn_router, tags=["to-learn"])
