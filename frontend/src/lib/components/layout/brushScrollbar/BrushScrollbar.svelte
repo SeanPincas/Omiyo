@@ -193,5 +193,12 @@
 		.needed {
 			visibility: visible;
 		}
+
+		/* In a small window it would lie over the navbar, and the page cannot scroll then */
+		@media (max-width: 767px) {
+			:global(html:has(dialog.under-navbar[open])) .brush-scrollbar {
+				visibility: hidden;
+			}
+		}
 	}
 </style>

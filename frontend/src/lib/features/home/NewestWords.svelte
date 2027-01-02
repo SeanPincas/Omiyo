@@ -157,7 +157,7 @@
 
 	/* Beside the categories: exactly as high as their tiles, so both boxes have the same spaces. The
 	   writing takes the height that the two lines of text leave. */
-	@media (min-width: 1400px) {
+	@media (min-width: 1200px) {
 		ul {
 			container-type: size;
 			flex: 1;

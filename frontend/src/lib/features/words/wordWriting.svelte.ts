@@ -3,7 +3,7 @@ import type { Reading } from '#lib/japanese/practiceSquares.ts';
 import type { Word } from '#lib/types/backend.ts';
 import { inWriting, writingUsed, type Writing } from './writing.ts';
 import { hasKanji, type KnownWord, type WordFinder } from './wordFinder.ts';
-import { kanaOf } from './wordText.ts';
+import { kanaOf, writingOf } from './wordText.ts';
 
 /** Wait for a pause in typing, so the dictionary is not asked for every letter. */
 const PAUSE = 150;
@@ -11,13 +11,17 @@ const PAUSE = 150;
 /** A row in the list. The last row keeps the sound without a kanji. */
 export type Suggestion = KnownWord | 'no kanji';
 
+/** In kana many words look the same, so there the meaning counts too */
+const isSameWord = (one: KnownWord, other: KnownWord) =>
+	one.written === other.written && (hasKanji(one.written) || one.meaning === other.meaning);
+
 /**
  * How a word is written, while it is being added: type the sound, pick the kanji, and the
  * meaning fills in. The user can also type every part by hand. With a chosen writing, every word is
  * offered in that writing only.
  */
 export class WordWriting {
-	/** `any` offers kanji and the sound without kanji together, for changing a saved word. */
+	/** `any` offers kanji and the sound without kanji together. */
 	#writing = $state<Writing | 'any'>('any');
 	kana = $state('');
 	kanji = $state('');
@@ -61,13 +65,31 @@ export class WordWriting {
 		if (meaning) this.#wanted = { meaning };
 	}
 
-	/** Starts with a saved word, to change it. */
+	/** Starts with a saved word, to change it. It is the picked one, among the others with its sound. */
 	static of(word: Word, finder: WordFinder): WordWriting {
-		const writing = new WordWriting(finder);
-		writing.kana = kanaOf(word);
+		const own: KnownWord = { written: writingOf(word), kana: kanaOf(word), meaning: word.meaning };
+		const writing = new WordWriting(finder, writingUsed(own.written));
+		writing.kana = own.kana;
 		writing.kanji = word.kanji ?? '';
-		writing.meaning = word.meaning;
+		writing.meaning = own.meaning;
+		writing.#lookUp(
+			own.kana,
+			(kana) => finder.bySound(kana),
+			(words) => {
+				const others = writing
+					.#offer(words)
+					.filter((other) => other === 'no kanji' || !isSameWord(other, own));
+				writing.#showPicked(own, others);
+			}
+		);
+		writing.#showPicked(own);
 		return writing;
+	}
+
+	#showPicked(word: KnownWord, others: Suggestion[] = []) {
+		this.suggestions = [word, ...others];
+		this.choice = this.suggestions[0];
+		this.result = 'found';
 	}
 
 	/** How each part of the kanji sounds. */

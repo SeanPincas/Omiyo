@@ -19,12 +19,17 @@ export type WordChanges = Schemas['EntryUpdate'];
 export type WordStats = Schemas['EntryStatsResponse'];
 
 export type ToLearnWord = Schemas['ToLearnResponse'];
+export type NewToLearnWord = Schemas['ToLearnCreate'];
 export type ToLearnPage = Schemas['ToLearnListResponse'];
 
 export type NewGame = Schemas['GameSessionCreate'];
 export type Game = Schemas['GameSessionResponse'];
 export type GameProgress = Schemas['GameAnswerResponse'];
 export type GameSummary = Schemas['GameCompletionResponse'];
+
+export type PracticeStats = Schemas['PracticeStats'];
+export type PracticeWord = Schemas['PracticeWord'];
+export type NewPracticeGame = Schemas['GameCreate'];
 
 export type ReviewHistory = Schemas['ReviewHistoryResponse'];
 export type ReviewStats = Schemas['ReviewStatsResponse'];

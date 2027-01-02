@@ -14,6 +14,7 @@
 </script>
 
 <form
+	class="washi-part"
 	method="POST"
 	action="?/deleteWord"
 	{@attach enhance(() => {
@@ -48,17 +49,38 @@
 		align-content: center;
 		gap: var(--space-4);
 		min-width: 0;
+		padding: 32px;
+
+		@media (max-width: 767px) {
+			padding: 0;
+		}
 	}
 
 	h3 {
 		padding-right: 40px; /* Room for the X */
 		font-size: 32px;
 		line-height: 1.2;
+
+		@media (max-width: 767px) {
+			font-size: 26px;
+		}
 	}
 
 	.buttons {
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--space-3);
+
+		/* Phones: two halves */
+		@media (max-width: 767px) {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: var(--space-2);
+
+			:global(.button) {
+				padding-inline: 4px;
+				white-space: nowrap;
+			}
+		}
 	}
 </style>

@@ -194,6 +194,20 @@ $label-edge: 14px;
 	}
 }
 
+// Leads to the question before something is deleted. Quiet, because nothing is lost yet.
+.button-remove {
+	min-height: 44px;
+	padding: 0 8px;
+	border: 0;
+	color: var(--color-sun-red);
+
+	&:hover {
+		color: var(--color-sun-red-dark);
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+}
+
 // Only when something is lost for good
 .button-delete {
 	min-height: 54px;
@@ -217,6 +231,28 @@ $label-edge: 14px;
 	&:disabled {
 		color: var(--color-faded-ink);
 		@include label('not-ready');
+	}
+}
+
+// Together with `button-icon`: a red circle, for going to the one before or after
+.button-icon.button-round {
+	width: 44px;
+	min-height: 44px;
+	height: 44px;
+	border: 0;
+	border-image: none !important; // It never turns into a label
+	border-radius: 50%;
+	background: var(--color-sun-red);
+	color: var(--color-on-sun-red);
+
+	&:hover:not(:disabled) {
+		background: var(--color-sun-red-dark);
+	}
+
+	&:disabled {
+		background: none;
+		box-shadow: inset 0 0 0 1.5px var(--color-tile-line);
+		color: var(--color-faded-ink);
 	}
 }
 

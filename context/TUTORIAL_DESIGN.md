@@ -4,10 +4,16 @@ Built on 2026-12-29, straight in the real page. The words, the first question an
 
 ## When it starts
 
-By itself on every visit to Home, until all three words are saved. Only then the account remembers that
-it is done (`tutorial_done`). Settings has "Show the tutorial again".
+Only for people who start. By itself on every visit to Home, until **all three words are in the journal**
+(Sean, 2026-12-31). It does not matter how they got there: the tutorial, the To learn list, the Add a word
+box, or a mix, and in any writing (ねこ, ネコ and 猫 are the same word here). With two of the three it goes
+on. It also ends at **100 words of any kind** (`NO_BEGINNER`), so it never bothers
+someone who uses Omiyo for long and chose other words. Then the account remembers that it is over
+(`tutorial_done`), also when words are deleted later. Settings has "Show the tutorial again".
 
-**Close** only closes it for this visit. **"Don't show again for 6 hours"** at the bottom of the dialog
+**Skip** closes it for this visit, and puts the words that are not saved yet in the To learn list (Sean,
+2026-12-31). Before a writing is chosen, those are the hiragana words. A word
+that is in that list or in the journal already is not added again. **"Don't show again for 6 hours"** at the bottom of the dialog
 keeps it away that long, in this browser (`tutorialPause.ts`). Words that are already saved count, so
 it goes on with the next one.
 
@@ -20,7 +26,7 @@ it goes on with the next one.
    beside that part. It helps less with every word: 1/3 every step, 2/3 short, 3/3 "This one is yours."
 4. **"Your journal has begun"** over the Words page, with the three words.
 
-There is a Close button on every step until the end. After a refresh it goes on with the same word.
+There is a Skip button on every step until the end. After a refresh it goes on with the same word.
 
 ## The words
 

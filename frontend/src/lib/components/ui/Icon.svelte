@@ -2,15 +2,21 @@
 <script lang="ts">
 	import type { AppIcon } from './appIcons.ts';
 	import { playWithParent } from './iconMotion.ts';
+	import MovingDrawing from './MovingDrawing.svelte';
 
-	let { icon: Picture, size = 20 }: { icon: AppIcon; size?: number } = $props();
+	let { icon, size = 20 }: { icon: AppIcon; size?: number } = $props();
 
 	let playing = $state(false);
 </script>
 
 <!-- Hidden from screen readers: the button or link beside it says what it does. -->
 <span class="icon" aria-hidden="true" {@attach playWithParent((value) => (playing = value))}>
-	<Picture {size} strokeWidth={1.75} animate={playing} />
+	{#if 'parts' in icon}
+		<MovingDrawing {icon} {size} strokeWidth={1.75} animate={playing} />
+	{:else}
+		{@const Picture = icon}
+		<Picture {size} strokeWidth={1.75} animate={playing} />
+	{/if}
 </span>
 
 <style>

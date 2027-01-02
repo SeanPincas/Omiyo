@@ -28,8 +28,12 @@
 
 <style>
 	button {
-		flex: none;
+		/* Fills the room that the categories leave, but never gets much taller than what is in it */
+		flex: 1 0 auto;
+		max-height: max(156px, calc(172 * var(--u)));
 		display: grid;
+		grid-template-rows: auto 1fr auto;
+		align-items: center;
 		gap: 2px;
 		width: 100%;
 		padding: 13px 16px;

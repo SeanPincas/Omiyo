@@ -18,6 +18,11 @@ describe('the address of the Words page', () => {
 		expect(readQuery(new URLSearchParams(queryAddress(query, { page: 3 })))).toEqual(query);
 	});
 
+	it('knows the orders of the columns', () => {
+		for (const sort of ['kanji', 'kana', 'sound', 'alphabetical', 'kanji-backwards'])
+			expect(read(`sort=${sort}`).sort).toBe(sort);
+	});
+
 	it('starts at the first page after another choice', () => {
 		const query = read('category=4&page=3');
 		expect(queryAddress(query, { sort: 'oldest' })).toBe('?category=4&sort=oldest');

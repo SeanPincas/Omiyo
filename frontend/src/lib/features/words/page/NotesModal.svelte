@@ -16,7 +16,7 @@
 	}
 </script>
 
-<Modal open={!!word} title="Notes and examples" onclose={() => (word = undefined)}>
+<Modal open={!!word} title="Notes and examples" phone="sheet" onclose={() => (word = undefined)}>
 	{#if word}
 		<div>
 			<WordTitle {word} />

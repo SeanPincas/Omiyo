@@ -41,6 +41,30 @@
 	--color-error-paper: #fbece8;
 	--color-error-line: #e3a69e;
 	--color-not-ready: #e2ded3;
+
+	// Lacquer: the box and the lids on the Practice page
+	--color-lacquer: #1b1614;
+	--color-lacquer-deep: #120e0d; // The box around the compartments
+	--color-lacquer-light: #2a2320; // A compartment
+	--color-lacquer-red: #8f2323;
+	--color-lacquer-red-light: #a52c2c;
+	--color-gold: #dcb56c; // Titles and drawings on lacquer
+	--color-glow: #ffe2a3; // A letter that is mastered
+	--color-lamp: #ffb84a; // The light around it
+	--color-on-lacquer: #f8eee0;
+	--color-on-lacquer-faded: #e2d0bd;
+	--color-lacquer-kana: #f0b9a8;
+
+	// Karuta: the edge of the cards and of the mat
+	--color-karuta: #2c5a45;
+	--color-karuta-dark: #1d3f30;
+	--color-karuta-light: #3f7a5e;
+	--color-karuta-rim: #26241f;
+
+	// Cherry blossom: the ranks
+	--color-petal: #eba9a5;
+	--color-petal-empty: #fffaf2;
+	--color-petal-edge: #c9605e;
 }
 
 body {

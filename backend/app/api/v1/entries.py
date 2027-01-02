@@ -21,6 +21,19 @@ from ...services.entry_service import (
     update_entry,
 )
 
+WordSort = Literal[
+    "newest",
+    "oldest",
+    "alphabetical",
+    "alphabetical-backwards",
+    "kanji",
+    "kanji-backwards",
+    "kana",
+    "kana-backwards",
+    "sound",
+    "sound-backwards",
+]
+
 router = APIRouter(prefix="/entries")
 
 
@@ -29,7 +42,7 @@ def get_entries(
     search: str | None = None,
     category_id: int | None = None,
     entry_type: Literal["kanji", "hiragana", "katakana", "mixed"] | None = None,
-    sort: Literal["newest", "oldest", "alphabetical"] = "newest",
+    sort: WordSort = "newest",
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=20, ge=1, le=100),
     current_user: User = Depends(get_current_user),

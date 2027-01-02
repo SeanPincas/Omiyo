@@ -114,7 +114,7 @@
 	}
 
 	/* A narrow column beside the paper: a lower scroll */
-	@media (min-width: 1400px) {
+	@media (min-width: 1200px) {
 		h2 {
 			font-size: min(calc(21 * var(--u, 1px)), 12.4cqi);
 		}
@@ -130,7 +130,7 @@
 	}
 
 	/* A low window: a shorter scroll, so the page needs no scrolling */
-	@media (min-width: 1400px) and (max-height: 720px) {
+	@media (min-width: 1200px) and (max-height: 720px) {
 		.character {
 			min-height: calc(88 * var(--u, 1px) + 16px);
 		}

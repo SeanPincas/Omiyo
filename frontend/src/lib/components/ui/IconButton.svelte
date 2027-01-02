@@ -7,16 +7,18 @@
 		icon: AppIcon;
 		label: string;
 		disabled?: boolean;
+		/** A red circle, for going to the one before or after */
+		round?: boolean;
 		/** For a button that opens something: whether it is open. */
 		expanded?: boolean;
 		onclick?: (event: MouseEvent) => void;
 	}
 
-	let { icon, label, disabled = false, expanded, onclick }: Props = $props();
+	let { icon, label, disabled = false, round = false, expanded, onclick }: Props = $props();
 </script>
 
 <button
-	class="button button-icon"
+	class={['button button-icon', round && 'button-round']}
 	type="button"
 	aria-label={label}
 	title={label}

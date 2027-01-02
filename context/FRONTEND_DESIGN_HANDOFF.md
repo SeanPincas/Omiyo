@@ -89,8 +89,8 @@ https://lucide-animated.com, which works only with React. Omiyo uses its Svelte 
 - Size 20px, line thickness 1.75.
 - An icon plays once when its button or link is pointed at, tapped or reached with the
   keyboard. It never loops, and stays still when the device asks for less motion.
-- If the animated set lacks an icon, use the still one from `@lucide/svelte`. The
-  drawings match. The menu icon is one of these.
+- Every icon moves (Sean, 2026-12-31). If the set lacks one, add Lucide's drawing to
+  `components/ui/movingIcons.ts` and give each part a move. The menu icon is one of these.
 - Google, Facebook and X logos come from Clerk.
 
 Try them here: https://claude.ai/artifact/5GvtPTVdQVnJzBaFwukyE4

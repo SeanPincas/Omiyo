@@ -7,6 +7,7 @@ from ..database import Base
 from .base import TimestampMixin
 
 DEFAULT_AMOUNT = "steady"
+DEFAULT_FORM = "hiragana"
 DEFAULT_WORDS_VIEW = "list"
 DEFAULT_WORDS_PER_PAGE = 10
 DEFAULT_WEEKLY_GOAL = 10
@@ -21,6 +22,7 @@ class UserPreferences(TimestampMixin, Base):
         CheckConstraint("words_on_home IN ('calm', 'steady', 'intense')", name="ck_words_on_home"),
         CheckConstraint("words_of_the_day IN ('calm', 'steady', 'intense')", name="ck_words_of_the_day"),
         CheckConstraint("words_per_practice IN ('calm', 'steady', 'intense')", name="ck_words_per_practice"),
+        CheckConstraint("practice_form IN ('hiragana', 'katakana', 'kanji')", name="ck_practice_form"),
         CheckConstraint("questions_on_home IN ('calm', 'steady', 'intense')", name="ck_questions_on_home"),
         CheckConstraint("words_view IN ('list', 'grid')", name="ck_words_view"),
         CheckConstraint("words_per_page IN (10, 25, 30, 50)", name="ck_words_per_page"),
@@ -32,6 +34,8 @@ class UserPreferences(TimestampMixin, Base):
     words_on_home: Mapped[str] = mapped_column(String(20), default=DEFAULT_AMOUNT, nullable=False)
     words_of_the_day: Mapped[str] = mapped_column(String(20), default=DEFAULT_AMOUNT, nullable=False)
     words_per_practice: Mapped[str] = mapped_column(String(20), default=DEFAULT_AMOUNT, nullable=False)
+    # The form that was chosen last on the Practice page, for every game.
+    practice_form: Mapped[str] = mapped_column(String(20), default=DEFAULT_FORM, nullable=False)
     # How often the small practice on Home brings a new question.
     questions_on_home: Mapped[str] = mapped_column(String(20), default=DEFAULT_AMOUNT, nullable=False)
     # How the Words page was last left. These two are not on the Settings page.

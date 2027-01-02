@@ -48,3 +48,15 @@ describe('the day in the table', () => {
 		expect(dayAdded(word('a', created), '2026-12-29', 'UTC')).toBe(shown);
 	});
 });
+
+it('groups by the first kana or the first letter of the sound', () => {
+	const kana = (kanji: string | null, hiragana: string) =>
+		({ ...word(hiragana, '2026-12-29T03:00:00Z'), kanji, hiragana, katakana: null }) as Word;
+	const names = (sort: 'kana' | 'sound' | 'kanji') =>
+		groupWords([kana('雨', 'あめ'), kana(null, 'うえ')], sort, '2026-12-29', 'UTC').map(
+			({ name }) => name
+		);
+	expect(names('kana')).toEqual(['あ', 'う']);
+	expect(names('sound')).toEqual(['A', 'U']);
+	expect(names('kanji')).toEqual(['あ', 'Without kanji']);
+});

@@ -1,21 +1,13 @@
 // Which icon means what. One meaning, one icon, everywhere in Omiyo.
 //
-// Animated icons come from @jis3r/icons. If it lacks one, use the still version from
-// @lucide/svelte: both are Lucide drawings, so they match.
+// Every icon moves once when its button is pointed at. Most come from @jis3r/icons, the Svelte version of
+// lucide-animated. What it lacks is in movingIcons.ts. Both are Lucide drawings, so they match.
 
 import type { Component } from 'svelte';
-import ArrowBigUp from '@lucide/svelte/icons/arrow-big-up';
-import ArrowUpToLine from '@lucide/svelte/icons/arrow-up-to-line';
-import Delete from '@lucide/svelte/icons/delete';
-import Globe from '@lucide/svelte/icons/globe';
-import Mail from '@lucide/svelte/icons/mail';
-import ChartNoAxesColumn from '@lucide/svelte/icons/chart-no-axes-column';
-import List from '@lucide/svelte/icons/list';
-import Menu from '@lucide/svelte/icons/menu';
-import Moon from '@lucide/svelte/icons/moon';
-import Sun from '@lucide/svelte/icons/sun';
+import type { MovingIcon } from './movingIcons.ts';
 
-export type AppIcon = Component<{ size?: number; strokeWidth?: number; animate?: boolean }>;
+export type AppIcon =
+	Component<{ size?: number; strokeWidth?: number; animate?: boolean }> | MovingIcon;
 
 // Places
 export { default as HomeIcon } from '@jis3r/icons/icons/house';
@@ -26,6 +18,8 @@ export { default as ActivityIcon } from '@jis3r/icons/icons/history';
 export { default as SettingsIcon } from '@jis3r/icons/icons/settings';
 export { default as AccountIcon } from '@jis3r/icons/icons/user';
 
+/** Something is written there */
+export { default as WrittenIcon } from '@jis3r/icons/icons/bookmark-check';
 export { default as ToLearnIcon } from '@jis3r/icons/icons/bookmark';
 
 // Actions
@@ -45,22 +39,29 @@ export { default as NextIcon } from '@jis3r/icons/icons/arrow-right';
 export { default as LeftIcon } from '@jis3r/icons/icons/chevron-left';
 export { default as RightIcon } from '@jis3r/icons/icons/chevron-right';
 export { default as OpenIcon } from '@jis3r/icons/icons/chevron-down';
+export { default as PlayIcon } from '@jis3r/icons/icons/play';
+export { default as AToZIcon } from '@jis3r/icons/icons/arrow-down-a-z';
+export { default as ZToAIcon } from '@jis3r/icons/icons/arrow-down-z-a';
+export { default as NewestIcon } from '@jis3r/icons/icons/arrow-down-1-0';
+export { default as OldestIcon } from '@jis3r/icons/icons/arrow-down-0-1';
 export { default as KeyboardIcon } from '@jis3r/icons/icons/keyboard';
 export { default as GridViewIcon } from '@jis3r/icons/icons/layout-grid';
 export { default as LogInIcon } from '@jis3r/icons/icons/log-in';
 export { default as LogOutIcon } from '@jis3r/icons/icons/log-out';
 
-// Still, because the animated set does not have these
-export const EraseIcon = Delete as unknown as AppIcon;
-export const ShiftIcon = ArrowBigUp as unknown as AppIcon;
-export const SunIcon = Sun as unknown as AppIcon;
-export const MoonIcon = Moon as unknown as AppIcon;
-export const ToTopIcon = ArrowUpToLine as unknown as AppIcon;
-export const StatsIcon = ChartNoAxesColumn as unknown as AppIcon;
-export const ListViewIcon = List as unknown as AppIcon;
-export const MenuIcon = Menu as unknown as AppIcon;
-export const EmailIcon = Mail as unknown as AppIcon;
-export const WebsiteIcon = Globe as unknown as AppIcon;
+export { default as ShiftIcon } from '@jis3r/icons/icons/arrow-big-up';
+export { default as SunIcon } from '@jis3r/icons/icons/sun';
+export { default as StatsIcon } from '@jis3r/icons/icons/chart-no-axes-column';
+export {
+	Backspace as EraseIcon,
+	Globe as WebsiteIcon,
+	List as ListViewIcon,
+	Mail as EmailIcon,
+	Menu as MenuIcon,
+	Moon as MoonIcon,
+	Pause as PauseIcon,
+	ToTop as ToTopIcon
+} from './movingIcons.ts';
 
 // Messages
 export { default as SuccessIcon } from '@jis3r/icons/icons/circle-check';

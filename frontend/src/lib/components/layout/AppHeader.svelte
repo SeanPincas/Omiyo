@@ -111,12 +111,20 @@
 		background-color: var(--color-old-white);
 	}
 
+	/* Phones: a window opens under the navbar, so it is in sight then, also far down the page */
+	@media (max-width: 767px) {
+		:global(html:has(dialog.under-navbar[open])) header {
+			position: sticky;
+			top: 0;
+		}
+	}
+
 	.bar {
 		display: grid;
 		grid-template-columns: 1fr auto 1fr;
 		align-items: center;
 		column-gap: var(--space-4);
-		min-height: 64px;
+		min-height: calc(var(--navbar) - 1px);
 	}
 
 	a,

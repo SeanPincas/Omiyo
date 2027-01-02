@@ -265,7 +265,7 @@
 	}
 
 	/* A low window: closer together */
-	@media (min-width: 1400px) and (max-height: 720px) {
+	@media (min-width: 1200px) and (max-height: 720px) {
 		.question {
 			--lantern: 88px;
 			--most-stacked: 17px;

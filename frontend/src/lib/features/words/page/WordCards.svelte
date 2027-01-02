@@ -38,7 +38,7 @@
 				</span>
 			{/if}
 			<span class="writing"><Japanese text={writingOf(word)} /></span>
-			<Reading of={kanaOf(word)} soundOnly={!word.kanji} />
+			<Reading of={kanaOf(word)} spelled={!word.kanji} />
 			<!-- Covers its whole card -->
 			<button type="button" class="open meaning" onclick={() => onopen(word)}>
 				{word.meaning}

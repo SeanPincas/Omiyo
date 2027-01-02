@@ -141,7 +141,7 @@
 	}
 
 	/* A half of the page: every pixel goes to the tiles */
-	@media (min-width: 1400px) {
+	@media (min-width: 1200px) {
 		.show {
 			--gap: 6px;
 			--side: 32px;
@@ -200,7 +200,7 @@
 		container-type: inline-size;
 	}
 
-	@media (min-width: 1400px) {
+	@media (min-width: 1200px) {
 		/* A little higher than wide, when the window has room */
 		li {
 			width: 100%;
@@ -337,6 +337,13 @@
 		.now {
 			width: 20px;
 			background-color: var(--color-sun-red);
+		}
+	}
+
+	/* Hardly any height: the names are enough */
+	@media (min-width: 1200px) and (max-height: 625px) {
+		li :global(.icon) {
+			display: none;
 		}
 	}
 

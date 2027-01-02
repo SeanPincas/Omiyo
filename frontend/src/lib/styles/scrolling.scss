@@ -1,0 +1,14 @@
+// A list that scrolls by itself: put the class `scrolls` on it, and the rules of
+// components/ui/scrollingList.ts. The room for the scrollbar stays, so nothing moves when it comes.
+
+.scrolls {
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-width: thin;
+	scrollbar-color: transparent transparent;
+	scrollbar-gutter: stable;
+
+	&[data-scrolling] {
+		scrollbar-color: var(--color-sun-red) transparent;
+	}
+}

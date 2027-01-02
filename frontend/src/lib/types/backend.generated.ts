@@ -283,6 +283,57 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/api/v1/practice/games': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Add Game */
+		post: operations['add_game_api_v1_practice_games_post'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v1/practice/quiet': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Add Quiet Practice */
+		post: operations['add_quiet_practice_api_v1_practice_quiet_post'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/api/v1/practice/stats': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Read Stats */
+		get: operations['read_stats_api_v1_practice_stats_get'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/api/v1/preferences': {
 		parameters: {
 			query?: never;
@@ -408,6 +459,35 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
 	schemas: {
+		/**
+		 * AnswerCreate
+		 * @description One turn. `written` is the word as the card showed it.
+		 */
+		AnswerCreate: {
+			/** Entry Id */
+			entry_id?: number | null;
+			/** Written */
+			written: string;
+			/** Is Right */
+			is_right: boolean;
+		};
+		/**
+		 * BestOfGame
+		 * @description Both are empty until there is something to show.
+		 */
+		BestOfGame: {
+			/**
+			 * Game
+			 * @enum {string}
+			 */
+			game: 'karuta' | 'shiritori' | 'pairs' | 'odd';
+			/** Rank */
+			rank: ('S' | 'A' | 'B' | 'C' | 'D' | 'E') | null;
+			/** Category */
+			category: string | null;
+			/** Category Icon */
+			category_icon: string | null;
+		};
 		/** CategoryCount */
 		CategoryCount: {
 			/** Category Id */
@@ -681,6 +761,36 @@ export interface components {
 			/** Message */
 			message: string;
 		};
+		/**
+		 * GameCreate
+		 * @description A finished game, with its turns in the order they were played.
+		 */
+		GameCreate: {
+			/**
+			 * Key
+			 * Format: uuid
+			 */
+			key: string;
+			/**
+			 * Game
+			 * @enum {string}
+			 */
+			game: 'karuta' | 'shiritori' | 'pairs' | 'odd';
+			/**
+			 * Form
+			 * @enum {string}
+			 */
+			form: 'hiragana' | 'katakana' | 'kanji';
+			/**
+			 * Intensity
+			 * @enum {string}
+			 */
+			intensity: 'calm' | 'steady' | 'intense';
+			/** Category Id */
+			category_id?: number | null;
+			/** Answers */
+			answers: components['schemas']['AnswerCreate'][];
+		};
 		/** GameReviewItem */
 		GameReviewItem: {
 			/** Entry Id */
@@ -689,6 +799,20 @@ export interface components {
 			prompt: string;
 			/** Answer */
 			answer: string;
+		};
+		/** GameSaved */
+		GameSaved: {
+			/**
+			 * Rank
+			 * @enum {string}
+			 */
+			rank: 'S' | 'A' | 'B' | 'C' | 'D' | 'E';
+			/** Turns */
+			turns: number;
+			/** Right Turns */
+			right_turns: number;
+			/** Lives Lost */
+			lives_lost: number;
 		};
 		/** GameSessionCreate */
 		GameSessionCreate: {
@@ -741,6 +865,71 @@ export interface components {
 			/** Scripts */
 			scripts: string[];
 		};
+		/** LastGame */
+		LastGame: {
+			/**
+			 * Game
+			 * @enum {string}
+			 */
+			game: 'karuta' | 'shiritori' | 'pairs' | 'odd';
+			/**
+			 * Rank
+			 * @enum {string}
+			 */
+			rank: 'S' | 'A' | 'B' | 'C' | 'D' | 'E';
+		};
+		/** PracticeStats */
+		PracticeStats: {
+			/** Last Games */
+			last_games: components['schemas']['LastGame'][];
+			/** Best */
+			best: components['schemas']['BestOfGame'][];
+			/** See Again */
+			see_again: components['schemas']['PracticeWord'][];
+			/** Know Well */
+			know_well: components['schemas']['PracticeWord'][];
+			/** Hiragana Percent */
+			hiragana_percent: number;
+			/** Katakana Percent */
+			katakana_percent: number;
+			/** Letters Mastered */
+			letters_mastered: string[];
+			/** Letters Started */
+			letters_started: string[];
+			/** Kanji */
+			kanji: number;
+			/** Perfect Wins */
+			perfect_wins: number;
+			/** Games Played */
+			games_played: number;
+			/** Wins In A Row */
+			wins_in_a_row: number;
+			/** Right Percent */
+			right_percent: number | null;
+			/** Not Practiced */
+			not_practiced: number;
+			/** Kanji Drawn */
+			kanji_drawn: number;
+			/** Words In Order */
+			words_in_order: number;
+			/** Last Omikuji */
+			last_omikuji: string | null;
+		};
+		/** PracticeWord */
+		PracticeWord: {
+			/** Id */
+			id: number;
+			/** Kanji */
+			kanji: string | null;
+			/** Hiragana */
+			hiragana: string | null;
+			/** Katakana */
+			katakana: string | null;
+			/** Romaji */
+			romaji: string | null;
+			/** Meaning */
+			meaning: string;
+		};
 		/**
 		 * PreferencesResponse
 		 * @description The defaults here are what a user has before changing anything.
@@ -764,6 +953,12 @@ export interface components {
 			 * @enum {string}
 			 */
 			words_per_practice: 'calm' | 'steady' | 'intense';
+			/**
+			 * Practice Form
+			 * @default hiragana
+			 * @enum {string}
+			 */
+			practice_form: 'hiragana' | 'katakana' | 'kanji';
 			/**
 			 * Questions On Home
 			 * @default steady
@@ -806,6 +1001,8 @@ export interface components {
 			words_of_the_day?: ('calm' | 'steady' | 'intense') | null;
 			/** Words Per Practice */
 			words_per_practice?: ('calm' | 'steady' | 'intense') | null;
+			/** Practice Form */
+			practice_form?: ('hiragana' | 'katakana' | 'kanji') | null;
 			/** Questions On Home */
 			questions_on_home?: ('calm' | 'steady' | 'intense') | null;
 			/** Words View */
@@ -850,6 +1047,16 @@ export interface components {
 			katakana: string[];
 			/** Kanji */
 			kanji: components['schemas']['CollectedKanji'][];
+		};
+		/** QuietCreate */
+		QuietCreate: {
+			/**
+			 * Kind
+			 * @enum {string}
+			 */
+			kind: 'drawing' | 'scramble' | 'omikuji';
+			/** Result */
+			result?: string | null;
 		};
 		/** ReviewEventCreate */
 		ReviewEventCreate: {
@@ -1259,7 +1466,17 @@ export interface operations {
 				search?: string | null;
 				category_id?: number | null;
 				entry_type?: ('kanji' | 'hiragana' | 'katakana' | 'mixed') | null;
-				sort?: 'newest' | 'oldest' | 'alphabetical';
+				sort?:
+					| 'newest'
+					| 'oldest'
+					| 'alphabetical'
+					| 'alphabetical-backwards'
+					| 'kanji'
+					| 'kanji-backwards'
+					| 'kana'
+					| 'kana-backwards'
+					| 'sound'
+					| 'sound-backwards';
 				page?: number;
 				page_size?: number;
 			};
@@ -1633,6 +1850,90 @@ export interface operations {
 				};
 				content: {
 					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	add_game_api_v1_practice_games_post: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['GameCreate'];
+			};
+		};
+		responses: {
+			/** @description Successful Response */
+			201: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GameSaved'];
+				};
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	add_quiet_practice_api_v1_practice_quiet_post: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['QuietCreate'];
+			};
+		};
+		responses: {
+			/** @description Successful Response */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Validation Error */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HTTPValidationError'];
+				};
+			};
+		};
+	};
+	read_stats_api_v1_practice_stats_get: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Successful Response */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['PracticeStats'];
 				};
 			};
 		};

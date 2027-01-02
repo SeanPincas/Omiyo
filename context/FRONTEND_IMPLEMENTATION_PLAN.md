@@ -41,7 +41,7 @@ Versions checked on 2026-12-26. Check again when setting up.
 | Framework | SvelteKit 3 with Svelte 5 | Already chosen. Current major versions |
 | Language | TypeScript | Catches mistakes in API data early |
 | Styling | SCSS with `sass-embedded` | Already chosen |
-| Icons | `@jis3r/icons`, with `@lucide/svelte` for missing ones | Animated Lucide icons, made for Svelte 5 |
+| Icons | `@jis3r/icons`, with `movingIcons.ts` for missing ones | Animated Lucide icons, made for Svelte 5 |
 | Fonts | Fontsource packages, served by our own site | No request to Google when a page opens |
 | Unit tests | Vitest | Fast tests for logic files |
 | Browser tests | Playwright with axe | Tests real flows and accessibility |
@@ -507,9 +507,9 @@ API: `/entries`, `/entries/stats`, `/categories`, `/reviews/history`,
 | Left edge | Stats button. The stats slide over Home as a floating card |
 
 - Bento is the arrangement, not a box around everything. No containers, or mild glass.
-- From 1400px wide, Home follows the width and height of the window, like the hero. It takes
-  80% of the window (1200 to 1800px), divided 18 : 69 : 18 with equal sides. From 800px high everything fits
-  one screen. A lower window shows the upper part, with the last row one small scroll away.
+- From 1200px wide, Home and Practice follow the width and height of the window, like the hero. It takes
+  80% of the window (1200 to 1800px), divided 18 : 69 : 18 with equal sides. Everything fits one
+  screen, also in a low window (checked from 1280x593 for Home, 1280x720 for Practice).
 - Newest words and Categories are frosted glass (`styles/glass.scss`): still transparent, with the
   mountains softly behind them.
 - Saved or failed: a short toast in the center.

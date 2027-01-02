@@ -23,8 +23,8 @@
 	let pause = $state(false);
 
 	/** The dialog also closes when the first word is started, and then the tutorial goes on */
-	function close() {
-		if (open) tutorial.close({ pause });
+	function skip() {
+		if (open) void tutorial.skip({ pause });
 	}
 </script>
 
@@ -32,7 +32,7 @@
 	<Checkbox bind:checked={pause}>Don’t show again for {PAUSE_HOURS} hours</Checkbox>
 {/snippet}
 
-<Modal {open} {title} onclose={close}>
+<Modal {open} {title} onclose={skip}>
 	{#if choosing}
 		<!-- Takes the focus, so none of the three looks chosen -->
 		<!-- svelte-ignore a11y_autofocus -->
@@ -46,7 +46,7 @@
 		</div>
 		<div class="buttons">
 			{@render dontShow()}
-			<Button kind="secondary" onclick={close}>Close</Button>
+			<Button kind="secondary" onclick={skip}>Skip</Button>
 		</div>
 	{:else}
 		<div class="word">
@@ -57,7 +57,7 @@
 			/>
 		</div>
 		<div class="buttons late">
-			<Button kind="secondary" onclick={close}>Close</Button>
+			<Button kind="secondary" onclick={skip}>Skip</Button>
 			<Button onclick={() => tutorial.start()}>Save this word</Button>
 		</div>
 		<div class="late">{@render dontShow()}</div>

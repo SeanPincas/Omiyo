@@ -17,8 +17,10 @@ export class ExamplePair {
 	#timer: ReturnType<typeof setTimeout> | undefined;
 	#turn = 0;
 
-	constructor(translate: Translate) {
+	/** With texts it starts with an example that was already saved */
+	constructor(translate: Translate, { japanese = '', english = '' } = {}) {
 		this.#translate = translate;
+		this.#texts = { japanese, english };
 	}
 
 	get japanese() {

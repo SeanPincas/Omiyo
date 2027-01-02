@@ -153,8 +153,8 @@
 		}
 	}
 
-	/* Below 1400px the list is as wide as the page, so it takes two columns */
-	@media (min-width: 768px) and (max-width: 1399px) {
+	/* Below 1200px the list is as wide as the page, so it takes two columns */
+	@media (min-width: 768px) and (max-width: 1199px) {
 		ul {
 			--list: 420px;
 			--column: 98px;
@@ -249,7 +249,7 @@
 	}
 
 	/* Beside the paper, the rows share the height that is left */
-	@media (min-width: 1400px) {
+	@media (min-width: 1200px) {
 		section {
 			display: flex;
 			flex-direction: column;

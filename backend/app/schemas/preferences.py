@@ -7,11 +7,13 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, field_validat
 
 from ..models.user_preferences import (
     DEFAULT_AMOUNT,
+    DEFAULT_FORM,
     DEFAULT_WEEKLY_GOAL,
     DEFAULT_WORDS_PER_PAGE,
     DEFAULT_WORDS_VIEW,
     LARGEST_WEEKLY_GOAL,
 )
+from .practice import Form
 from .text import reject_null
 
 # The website decides how many words each amount shows.
@@ -36,6 +38,7 @@ class PreferencesUpdate(BaseModel):
     words_on_home: Amount | None = None
     words_of_the_day: Amount | None = None
     words_per_practice: Amount | None = None
+    practice_form: Form | None = None
     questions_on_home: Amount | None = None
     words_view: WordsView | None = None
     words_per_page: WordsPerPage | None = None
@@ -54,6 +57,7 @@ class PreferencesResponse(BaseModel):
     words_on_home: Amount = DEFAULT_AMOUNT
     words_of_the_day: Amount = DEFAULT_AMOUNT
     words_per_practice: Amount = DEFAULT_AMOUNT
+    practice_form: Form = DEFAULT_FORM
     questions_on_home: Amount = DEFAULT_AMOUNT
     words_view: WordsView = DEFAULT_WORDS_VIEW
     words_per_page: WordsPerPage = DEFAULT_WORDS_PER_PAGE

@@ -1,7 +1,7 @@
 <!--
 	Every button and button-like link.
 	main: the one main action. secondary: another way forward, or back.
-	quiet: a small extra. delete: only when something is lost for good.
+	quiet: a small extra. remove: leads to the question before a delete. delete: only when something is lost for good.
 -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
@@ -10,7 +10,7 @@
 
 	interface Props {
 		children: Snippet;
-		kind?: 'main' | 'secondary' | 'quiet' | 'delete';
+		kind?: 'main' | 'secondary' | 'quiet' | 'remove' | 'delete';
 		large?: boolean;
 		/** For tight places, such as the bar at the top of a page */
 		small?: boolean;

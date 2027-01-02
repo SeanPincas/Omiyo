@@ -3,8 +3,9 @@
 	line above the buttons. Put it inside the form: the texts are sent along with it.
 -->
 <script lang="ts">
-	import { ExampleIcon, NoteIcon } from '#lib/components/ui/appIcons.ts';
+	import { ExampleIcon, NoteIcon, WrittenIcon } from '#lib/components/ui/appIcons.ts';
 	import Button from '#lib/components/ui/Button.svelte';
+	import Icon from '#lib/components/ui/Icon.svelte';
 	import LongTextField from '#lib/components/ui/LongTextField.svelte';
 	import Modal from '#lib/components/ui/Modal.svelte';
 	import type { ExamplePair } from './examplePair.svelte.ts';
@@ -38,15 +39,29 @@
 		<button type="button" class="added" onclick={() => (open = 'note')}><b>Note</b> {notes}</button>
 	{/if}
 	<div class="buttons">
-		<Button kind="secondary" icon={NoteIcon} onclick={() => (open = 'note')}>Note</Button>
-		<Button kind="secondary" icon={ExampleIcon} onclick={() => (open = 'example')}>Example</Button>
+		<span class="extra">
+			<Button kind="secondary" icon={NoteIcon} onclick={() => (open = 'note')}>Note</Button>
+			{#if notes.trim()}{@render written('The note is written')}{/if}
+		</span>
+		<span class="extra">
+			<Button kind="secondary" icon={ExampleIcon} onclick={() => (open = 'example')}>
+				Example
+			</Button>
+			{#if example.japanese.trim() || example.english.trim()}
+				{@render written('The example is written')}
+			{/if}
+		</span>
 	</div>
 	<input type="hidden" name="notes" value={notes} />
 	<input type="hidden" name="example" value={example.japanese} />
 	<input type="hidden" name="exampleMeaning" value={example.english} />
 </div>
 
-<Modal open={open === 'note'} title="Note" onclose={close}>
+{#snippet written(label: string)}
+	<span class="written" role="img" aria-label={label}><Icon icon={WrittenIcon} size={24} /></span>
+{/snippet}
+
+<Modal open={open === 'note'} title="Note" phone="sheet" onclose={close}>
 	<div class="fields">
 		<LongTextField
 			label="Anything that helps you remember it"
@@ -58,7 +73,7 @@
 	<div class="done"><Button onclick={close}>Done</Button></div>
 </Modal>
 
-<Modal open={open === 'example'} title="Example" onclose={close}>
+<Modal open={open === 'example'} title="Example" phone="sheet" onclose={close}>
 	<div class="fields">
 		<LongTextField
 			label="Japanese sentence"
@@ -97,6 +112,25 @@
 		}
 	}
 
+	.extra {
+		position: relative;
+		display: grid;
+	}
+
+	/* A red bookmark on the corner of the button: there is something in it */
+	.written {
+		position: absolute;
+		z-index: 1;
+		top: -11px;
+		right: -5px;
+		color: var(--color-sun-red);
+		pointer-events: none;
+
+		:global(path:first-child) {
+			fill: var(--color-sheet);
+		}
+	}
+
 	/* One line. The dialog shows all of it. */
 	.added {
 		overflow: hidden;
@@ -110,6 +144,11 @@
 		text-overflow: ellipsis;
 		white-space: nowrap;
 		cursor: pointer;
+
+		/* Phones have no room for it. There the bookmark on the button says enough. */
+		@media (max-width: 479px) {
+			display: none;
+		}
 
 		b {
 			margin-right: var(--space-2);

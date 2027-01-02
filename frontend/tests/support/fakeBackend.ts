@@ -60,6 +60,61 @@ const firstToLearn = [
 ];
 let toLearn = [...firstToLearn];
 let categories = [...firstCategories];
+const noPractice = {
+	last_games: [],
+	best: ['karuta', 'shiritori', 'pairs', 'odd'].map((game) => ({
+		game,
+		rank: null,
+		category: null,
+		category_icon: null
+	})),
+	see_again: [],
+	know_well: [],
+	hiragana_percent: 0,
+	katakana_percent: 0,
+	letters_mastered: [] as string[],
+	letters_started: [] as string[],
+	kanji: 0,
+	perfect_wins: 0,
+	games_played: 0,
+	wins_in_a_row: 0,
+	right_percent: null as number | null,
+	not_practiced: 3,
+	kanji_drawn: 0,
+	words_in_order: 0,
+	last_omikuji: null
+};
+const muchPractice = {
+	...noPractice,
+	last_games: ['B', 'C', 'A', 'D', 'B', 'A', 'S', 'C', 'A', 'S'].map((rank) => ({
+		game: 'karuta',
+		rank
+	})),
+	best: [
+		{ game: 'karuta', rank: 'S', category: 'Animals', category_icon: 'paw-print' },
+		{ game: 'shiritori', rank: 'B', category: 'Communication', category_icon: 'message-circle' },
+		{ game: 'pairs', rank: 'A', category: null, category_icon: null },
+		{ game: 'odd', rank: null, category: null, category_icon: null }
+	],
+	see_again: [word(31, '自動販売機', 'じどうはんばいき', 'vending machine'), ...firstWords],
+	know_well: firstWords,
+	hiragana_percent: 71,
+	katakana_percent: 11,
+	letters_mastered: [
+		...'あいうえおかきくけこさしすせそたちつてとなにねのはひふまみらりんアイコンテ'
+	],
+	letters_started: [...'ほもるれやカスト'],
+	kanji: 48,
+	perfect_wins: 9,
+	games_played: 42,
+	wins_in_a_row: 2,
+	right_percent: 78,
+	not_practiced: 23,
+	kanji_drawn: 12,
+	words_in_order: 8,
+	last_omikuji: '大吉'
+};
+let practiceStats: unknown = noPractice;
 let preferences: Record<string, unknown> = {};
 
 function startAgain() {
@@ -68,6 +123,7 @@ function startAgain() {
 	words = [...firstWords];
 	toLearn = [...firstToLearn];
 	categories = [...firstCategories];
+	practiceStats = noPractice;
 	preferences = {
 		words_on_home: 'steady',
 		words_of_the_day: 'steady',
@@ -76,6 +132,7 @@ function startAgain() {
 		words_view: 'list',
 		words_per_page: 10,
 		weekly_goal: 10,
+		practice_form: 'hiragana',
 		tutorial_done: true,
 		time_zone: 'UTC'
 	};
@@ -89,7 +146,10 @@ function find(url: URL) {
 		({ meaning, category_id }) =>
 			meaning.includes(search) && (!category || category === category_id)
 	);
-	if (url.searchParams.get('sort') === 'oldest') items.reverse();
+	const sort = url.searchParams.get('sort');
+	if (sort === 'oldest') items.reverse();
+	if (sort?.startsWith('alphabetical')) items.sort((a, b) => a.meaning.localeCompare(b.meaning));
+	if (sort?.endsWith('-backwards')) items.reverse();
 	const page = Number(url.searchParams.get('page')) || 1;
 	const size = Number(url.searchParams.get('page_size')) || 100;
 	const shown = items.slice((page - 1) * size, page * size);
@@ -127,6 +187,11 @@ function answerFor(method: string, path: string, url: URL, body: Record<string, 
 	if (method === 'DELETE' && id) words = words.filter((w) => w.id !== id);
 	const later = Number(/^\/to-learn\/(\d+)$/.exec(path)?.[1]);
 	if (method === 'DELETE' && later) toLearn = toLearn.filter(({ id }) => id !== later);
+	if (method === 'POST' && path === '/to-learn') {
+		const added = (body.words as object[]).map((word, index) => ({ ...word, id: 900 + index }));
+		toLearn = [...added, ...toLearn] as typeof toLearn;
+		return added;
+	}
 	const answers: Record<string, () => unknown> = {
 		'/categories': () => categories,
 		'/entries': () => find(url),
@@ -142,7 +207,9 @@ function answerFor(method: string, path: string, url: URL, body: Record<string, 
 			),
 		'/preferences': () => preferences,
 		'/to-learn': () => ({ items: toLearn, total: toLearn.length, page: 1, page_size: 100 }),
-		'/progress': progress
+		'/progress': progress,
+		'/practice/stats': () => practiceStats,
+		'/practice/games': () => ({ rank: 'S', turns: 5, right_turns: 5, lives_lost: 0 })
 	};
 	return answers[path]?.() ?? {};
 }
@@ -168,20 +235,32 @@ createServer((request, response) => {
 	if (url.pathname === '/test/new-user') {
 		startAgain();
 		words = [];
+		toLearn = [];
 		preferences.tutorial_done = false;
 		return answer(200, {});
 	}
 	// As many as a real account starts with
 	if (url.pathname === '/test/all-categories') {
+		// With `more` there are enough for the picker to scroll
+		const more = Number(url.searchParams.get('more'));
 		const names =
 			'Communication,Culture,Drinks,Environment,Family,Food,Home,Nature,School,Science,Technology,Transportation,Travel,Work';
 		const others = names.split(',').map((name, index) => ({ id: 3 + index, name, icon: 'tag' }));
-		categories = [...firstCategories, ...others];
+		const extra = Array.from({ length: more }, (_, index) => ({
+			id: 50 + index,
+			name: `Extra ${index + 1}`,
+			icon: 'tag'
+		}));
+		categories = [...firstCategories, ...others, ...extra];
+		return answer(200, {});
+	}
+	if (url.pathname === '/test/much-practice') {
+		practiceStats = muchPractice;
 		return answer(200, {});
 	}
 	// Enough for some pages
 	if (url.pathname === '/test/many-words') {
-		words = Array.from({ length: 64 }, (_, index) => ({
+		words = Array.from({ length: Number(url.searchParams.get('count')) || 64 }, (_, index) => ({
 			...firstWords[index % 3],
 			id: 100 + index
 		}));

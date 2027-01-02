@@ -2,7 +2,7 @@
 
 import type { Word } from '#lib/types/backend.ts';
 
-type Writings = Pick<Word, 'kanji' | 'hiragana' | 'katakana'>;
+export type Writings = Pick<Word, 'kanji' | 'hiragana' | 'katakana'>;
 
 /** How it is written: the kanji, or the kana when it has none. */
 export const writingOf = (word: Writings) => word.kanji ?? kanaOf(word);

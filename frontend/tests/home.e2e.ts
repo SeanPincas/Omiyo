@@ -145,7 +145,8 @@ test('the other sentence is filled in by a browser that can translate', async ({
 test('the search finds words', async ({ page }) => {
 	const list = page.getByRole('region', { name: 'Words', exact: true });
 	await expect(list.getByRole('listitem')).toHaveCount(3);
-	await expect(list.getByRole('listitem').first()).toContainText('ねこ — neko');
+	// By meaning, from A to Z
+	await expect(list.getByRole('listitem').nth(1)).toContainText('ねこ — neko');
 	await page.getByRole('searchbox').fill('dog');
 	await expect(list.getByRole('listitem')).toHaveText([/犬/]);
 	await page.getByRole('searchbox').fill('zebra');
@@ -421,28 +422,51 @@ for (const [width, height] of [
 	});
 }
 
-test('the categories open as wide as their field, and in the middle of a phone', async ({
-	page
-}) => {
-	const field = page.getByRole('combobox', { name: 'Category' });
+for (const [width, height] of [
+	[390, 844],
+	[1536, 639]
+] as const) {
+	test(`the categories open in the middle of the screen at ${width} wide`, async ({ page }) => {
+		const field = page.getByRole('combobox', { name: 'Category' });
+		const list = page.getByRole('listbox', { name: 'Category' });
+
+		await page.setViewportSize({ width, height });
+		if (width < 1024) await page.getByRole('button', { name: 'Add a word' }).click();
+		await field.click();
+		const picker = (await page.locator('.menu-panel').boundingBox())!;
+		expect(picker.x + picker.width / 2).toBeCloseTo(width / 2, 0);
+		expect(picker.y + picker.height / 2).toBeCloseTo(height / 2, 0);
+		await page.getByRole('button', { name: 'Close the list' }).click();
+		await expect(list).toBeHidden();
+		await field.click();
+		// A tap beside it only closes the list
+		await page.mouse.click(width / 2, 10);
+		await expect(list).toBeHidden();
+		await expect(page.getByRole('textbox', { name: 'Meaning' })).toBeVisible();
+	});
+}
+
+test('the category picker shows five rows, and scrolls when there are more', async ({ page }) => {
 	const list = page.getByRole('listbox', { name: 'Category' });
-	const box = async (thing: typeof field) => (await thing.boundingBox())!;
+	const rows = () =>
+		list.evaluate(
+			(list) => list.clientHeight / (list.firstElementChild as HTMLElement).offsetHeight
+		);
+	const scrolls = () => list.evaluate((list) => list.scrollHeight > list.clientHeight + 1);
 
-	await field.click();
-	const paper = await box(page.locator('.field-box', { has: field }));
-	expect(Math.abs((await box(list)).width - paper.width)).toBeLessThan(2);
-	await page.keyboard.press('Escape');
-
-	await page.setViewportSize({ width: 390, height: 844 });
-	await page.getByRole('button', { name: 'Add a word' }).click();
-	await field.click();
-	const { x, y, width, height } = await box(list);
-	expect(x + width / 2).toBeCloseTo(195, 0);
-	expect(y + height / 2).toBeCloseTo(422, 0);
-	// A tap beside it only closes the list
-	await page.mouse.click(195, 10);
-	await expect(list).toBeHidden();
-	await expect(page.getByRole('textbox', { name: 'Meaning' })).toBeVisible();
+	for (const [more, scrolling] of [
+		[4, false], // 20 in all, five rows of four
+		[5, true]
+	] as const) {
+		await fetch(`${BACKEND}/test/all-categories?more=${more}`);
+		await page.reload();
+		await page.getByRole('combobox', { name: 'Category' }).click();
+		expect(await scrolls()).toBe(scrolling);
+		expect(await rows()).toBeGreaterThan(4.9);
+		expect(await rows()).toBeLessThan(6);
+	}
+	await page.getByRole('option', { name: 'Extra 5' }).click();
+	await expect(page.getByRole('combobox', { name: 'Category' })).toHaveText('Extra 5');
 });
 
 // Every box has one space: over and under its red line and between its parts. What is left over goes to

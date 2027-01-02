@@ -6,7 +6,18 @@ export const sorts = [
 	{ sort: 'alphabetical', text: 'A to Z' }
 ] as const;
 
-export type WordSort = (typeof sorts)[number]['sort'];
+/** Orders of the column titles. Each also goes backwards, from Z to A. */
+const columnSorts = ['kanji', 'kana', 'sound', 'alphabetical'] as const;
+
+export type ColumnSort = (typeof columnSorts)[number];
+export type WordSort = (typeof sorts)[number]['sort'] | ColumnSort | `${ColumnSort}-backwards`;
+
+const allSorts: WordSort[] = [
+	'newest',
+	'oldest',
+	...columnSorts,
+	...columnSorts.map((sort) => `${sort}-backwards` as const)
+];
 
 export interface WordQuery {
 	search: string;
@@ -27,7 +38,7 @@ export function readQuery(parameters: URLSearchParams): WordQuery {
 	return {
 		search: (parameters.get('search') ?? '').trim().slice(0, 100),
 		category: countIn(parameters.get('category')),
-		sort: sorts.find(({ sort }) => sort === asked)?.sort ?? 'newest',
+		sort: allSorts.find((sort) => sort === asked) ?? 'newest',
 		page: countIn(parameters.get('page')) ?? 1
 	};
 }

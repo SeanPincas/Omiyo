@@ -30,7 +30,7 @@
 		<button type="button" style:--letters={writingOf(word).length} onclick={() => onopen(word)}>
 			<span class="writing"><Japanese text={writingOf(word)} /></span>
 			<span class="reading">
-				<Reading of={kanaOf(word)} soundOnly={!word.kanji} />
+				<Reading of={kanaOf(word)} spelled={!word.kanji} />
 			</span>
 			<span class="meaning">{word.meaning}</span>
 		</button>

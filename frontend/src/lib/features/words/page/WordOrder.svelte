@@ -12,11 +12,13 @@
 		query: WordQuery;
 		view: Preferences['words_view'];
 		onview: (view: Preferences['words_view']) => void;
+		/** The table sorts by its column titles, so there only list or grid is left */
+		viewOnly?: boolean;
 		/** Keeps the choice here. Without it, the page changes at once. */
 		onsort?: (sort: WordSort) => void;
 	}
 
-	let { query, view, onview, onsort }: Props = $props();
+	let { query, view, onview, viewOnly = false, onsort }: Props = $props();
 
 	const views = [
 		{ value: 'list', text: 'List', icon: ListViewIcon },
@@ -25,15 +27,15 @@
 </script>
 
 <div class="order">
-	<LinkTabs
-		label="Order"
-		tabs={sorts.map(({ sort, text }) => ({
-			text,
-			href: resolve('/(app)/words') + queryAddress(query, { sort }),
-			current: sort === query.sort,
-			onpick: onsort && (() => onsort(sort))
-		}))}
-	/>
+	{#if !viewOnly}<LinkTabs
+			label="Order"
+			tabs={sorts.map(({ sort, text }) => ({
+				text,
+				href: resolve('/(app)/words') + queryAddress(query, { sort }),
+				current: sort === query.sort,
+				onpick: onsort && (() => onsort(sort))
+			}))}
+		/>{/if}
 	<div class="views" role="group" aria-label="Show as">
 		{#each views as { value, text, icon } (value)}
 			<button

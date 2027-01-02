@@ -3,6 +3,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import Icon from '#lib/components/ui/Icon.svelte';
+	import { quietScrollbar, showsHalf } from '#lib/components/ui/scrollingList.ts';
 	import type { CategoryFilter } from '#lib/features/categories/categoryFilters.ts';
 	import { queryAddress, type WordQuery } from '../wordQuery.ts';
 
@@ -15,7 +16,13 @@
 	}
 </script>
 
-<nav aria-label="Categories" {@attach keepInSight}>
+<nav
+	class="scrolls"
+	aria-label="Categories"
+	{@attach showsHalf(filters)}
+	{@attach keepInSight}
+	{@attach quietScrollbar}
+>
 	{#each filters as { id, name, icon, count } (id)}
 		<a
 			href="{resolve('/(app)/words')}{queryAddress(query, { category: id })}"
@@ -33,13 +40,14 @@
 	nav {
 		position: relative;
 		display: grid;
+		grid-template-columns: minmax(0, 1fr); /* Never under the scrollbar */
 		align-content: start;
 		min-height: 120px;
-		overflow-y: auto;
-		overscroll-behavior: contain;
-		scrollbar-width: thin;
-		scrollbar-color: var(--color-sun-red) transparent;
-		scrollbar-gutter: stable;
+		scroll-snap-type: y mandatory; /* So the last one in sight stays cut in half */
+	}
+
+	.count {
+		padding-right: 6px;
 	}
 
 	a {
@@ -48,6 +56,7 @@
 		align-items: center;
 		gap: 9px;
 		min-height: calc(33 * var(--u));
+		scroll-snap-align: start;
 		padding-left: 14px;
 		color: inherit;
 		text-decoration: none;
@@ -85,6 +94,8 @@
 
 	.name {
 		flex: 1;
+		min-width: 0;
+		overflow-wrap: break-word;
 	}
 
 	.count,

@@ -1,0 +1,25 @@
+// A flat box of washi with white compartments. Put `washi-box` on the box, and `washi-part` on everything that
+// lies in it. Only two colors of paper: no shadows, no pressed or raised edges (Sean, 2027-01-01).
+// Phones have no compartments: there everything stands on one white sheet.
+
+.washi-box {
+	border: 0;
+	border-radius: 20px;
+	background-color: var(--color-old-white);
+}
+
+.washi-part {
+	min-width: 0;
+	border-radius: 10px;
+	background-color: var(--color-sheet);
+}
+
+@media (max-width: 767px) {
+	.washi-box {
+		background-color: var(--color-sheet);
+	}
+
+	.washi-part {
+		border-radius: 0;
+	}
+}

@@ -142,6 +142,25 @@ def test_sort_orders(client, user, three_words) -> None:
     assert meanings(client, user, sort="alphabetical") == ["coffee", "dog", "rain"]
 
 
+def test_sort_by_the_columns_of_the_table(client, user, add_entry) -> None:
+    for kanji, hiragana, katakana, romaji, meaning in [
+        ("駅", "えき", None, "eki", "station"),
+        (None, None, "アイス", "aisu", "ice cream"),
+        ("雨", "あめ", None, "ame", "rain"),
+        (None, "うえ", None, "ue", "above"),
+    ]:
+        add_entry(user, kanji=kanji, hiragana=hiragana, katakana=katakana, romaji=romaji, meaning=meaning)
+
+    assert meanings(client, user, sort="kana") == ["ice cream", "rain", "above", "station"]
+    assert meanings(client, user, sort="sound") == ["ice cream", "rain", "station", "above"]
+    # Words without kanji come last
+    assert meanings(client, user, sort="kanji") == ["rain", "station", "ice cream", "above"]
+    assert meanings(client, user, sort="kanji-backwards") == ["station", "rain", "above", "ice cream"]
+    assert meanings(client, user, sort="kana-backwards") == ["station", "above", "rain", "ice cream"]
+    assert meanings(client, user, sort="sound-backwards") == ["above", "station", "rain", "ice cream"]
+    assert meanings(client, user, sort="alphabetical-backwards") == ["station", "rain", "ice cream", "above"]
+
+
 def test_pages(client, user, three_words) -> None:
     response = client.get(URL, headers=user, params={"page": 2, "page_size": 2})
 

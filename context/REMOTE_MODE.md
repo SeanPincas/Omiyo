@@ -1,6 +1,6 @@
 # Remote mode
 
-**State: OFF**
+**State: ON** (switched on by Sean on 2026-12-31, 21:19)
 
 Only Sean switches it, with "remote on" or "remote off" in the chat. How it works is in his
 `remote-workflow` skill.

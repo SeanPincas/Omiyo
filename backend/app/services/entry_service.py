@@ -1,6 +1,6 @@
 """Vocabulary entry business logic."""
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import ColumnElement, func, or_, select
 from sqlalchemy.orm import Session
 
 from ..models.category import Category
@@ -40,6 +40,29 @@ def get_entry(db: Session, user_id: int, entry_id: int) -> Entry | None:
     return db.scalar(select(Entry).where(Entry.id == entry_id, Entry.user_id == user_id))
 
 
+# ぁ to ゖ stand in the same order as ァ to ヶ, so アメ can be sorted beside あめ
+_HIRAGANA = "".join(map(chr, range(0x3041, 0x3097)))
+_KATAKANA = "".join(map(chr, range(0x30A1, 0x30F7)))
+
+
+def _order(sort: str) -> list[ColumnElement]:
+    if sort == "newest":
+        return [Entry.created_at.desc(), Entry.id.desc()]
+    if sort == "oldest":
+        return [Entry.created_at, Entry.id]
+    column, _, backwards = sort.partition("-")
+    if column == "alphabetical":
+        text = func.lower(Entry.meaning)
+    elif column == "sound":
+        text = func.lower(Entry.romaji).collate("C")
+    else:
+        # あいうえお. A kanji has no order of its own, so its kana decides, as in a dictionary.
+        text = func.translate(func.coalesce(Entry.hiragana, Entry.katakana), _KATAKANA, _HIRAGANA).collate("C")
+    # Words without kanji come last both ways
+    without_kanji_last = [Entry.kanji.is_(None)] if column == "kanji" else []
+    return [*without_kanji_last, (text.desc() if backwards else text).nulls_last(), Entry.id]
+
+
 def list_entries(
     db: Session,
     user_id: int,
@@ -75,12 +98,7 @@ def list_entries(
 
     total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
     # The ID decides between equal words, so none is shown twice or skipped on the next page.
-    if sort == "alphabetical":
-        query = query.order_by(func.lower(Entry.meaning), Entry.id)
-    elif sort == "oldest":
-        query = query.order_by(Entry.created_at, Entry.id)
-    else:
-        query = query.order_by(Entry.created_at.desc(), Entry.id.desc())
+    query = query.order_by(*_order(sort))
     entries = list(db.scalars(query.offset((page - 1) * page_size).limit(page_size)).all())
     return entries, total
 

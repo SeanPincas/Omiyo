@@ -47,7 +47,7 @@
 	}
 
 	/* A low window: the name beside its seal */
-	@media (min-width: 1400px) and (max-height: 740px) {
+	@media (min-width: 1200px) and (max-height: 740px) {
 		label {
 			grid-auto-flow: column;
 			align-items: center;

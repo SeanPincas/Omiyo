@@ -1,5 +1,5 @@
-<!-- The add-word form of Home in a window, for other pages. It closes when the word is saved. The page
-	needs the form actions addWord and saveCategory. -->
+<!-- The add-word form of Home in a window, for other pages, to add a word or to change one. It closes when the
+	word is saved. The page needs the form actions addWord, changeWord and saveCategory. -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import Modal from '#lib/components/ui/Modal.svelte';
@@ -9,9 +9,11 @@
 	interface Props {
 		open: boolean;
 		categories: Category[];
+		/** A saved word to change. The form is filled in with it. */
+		editing?: Word;
 	}
 
-	let { open = $bindable(), categories }: Props = $props();
+	let { open = $bindable(), categories, editing }: Props = $props();
 
 	/** To mark a kanji they already have. Without them the form still works. */
 	let savedWords = $state.raw<Word[]>([]);
@@ -28,12 +30,13 @@
 	const close = () => (open = false);
 </script>
 
-<Modal {open} title="Add a word" look="open" onclose={close}>
+<Modal {open} title={editing ? 'Edit word' : 'Add a word'} look="open" phone="full" onclose={close}>
 	<div class="form">
 		<AddWord
 			{categories}
 			{savedWords}
-			action="?/addWord"
+			{editing}
+			action={editing ? '?/changeWord' : '?/addWord'}
 			categoryAction="?/saveCategory"
 			onsaved={close}
 		/>
@@ -59,12 +62,38 @@
 		}
 	}
 
-	/* Phones and tablets: every bit of the width goes to the form */
-	@media (max-width: 1023px) {
+	/* Tablets: every bit of the width goes to the form */
+	@media (min-width: 768px) and (max-width: 1023px) {
 		.form {
 			--form-gap: 12px;
 
 			margin: -6px -14px;
+		}
+	}
+
+	/* Phones: the form fills the screen, and the words to pick get the height that is left */
+	@media (max-width: 767px) {
+		.form {
+			flex: 1;
+			display: grid;
+
+			:global(form.glass) {
+				--side: 4px;
+			}
+
+			/* The save button is always in sight, and the button of the keyboard floats beside it */
+			:global(.end) {
+				display: contents;
+			}
+
+			:global(.save) {
+				position: sticky;
+				z-index: 1;
+				bottom: 0;
+				margin: -8px 0 -16px;
+				padding: 8px 0 16px 60px;
+				background-color: var(--color-sheet);
+			}
 		}
 	}
 

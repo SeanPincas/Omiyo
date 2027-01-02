@@ -1,4 +1,4 @@
-<!-- Search, and beside it the order and the view. On phones and tablets one button opens a window with
+<!-- Search, and beside it list or grid. The grid has the order there too, because it has no column titles. On phones and tablets one button opens a window with
 	all of them, and the categories. -->
 <script lang="ts">
 	import { goto } from '$app/navigation';
@@ -57,7 +57,7 @@
 		/>
 	</label>
 
-	<div class="order"><WordOrder {query} {view} {onview} /></div>
+	<div class="order"><WordOrder {query} {view} {onview} viewOnly={view === 'list'} /></div>
 	<button
 		type="button"
 		class={['filter', used && 'used']}

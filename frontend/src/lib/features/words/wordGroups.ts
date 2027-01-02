@@ -1,7 +1,9 @@
 // Puts words under headings, such as "This week" or "B", so a long list stays easy to scan.
 
+import { kanaToRomaji, toHiragana } from '#lib/japanese/kana.ts';
 import type { Word } from '#lib/types/backend.ts';
 import type { WordSort } from './wordQuery.ts';
+import { kanaOf } from './wordText.ts';
 
 export interface WordGroup {
 	name: string;
@@ -26,9 +28,18 @@ function whenAdded(word: Word, today: string, timeZone: string): string {
 	});
 }
 
-function firstLetter({ meaning }: Word): string {
-	const letter = meaning.trim()[0]?.toUpperCase() ?? '';
+function firstLetter(text: string): string {
+	const letter = text.trim()[0]?.toUpperCase() ?? '';
 	return /[A-Z]/.test(letter) ? letter : 'Other';
+}
+
+/** The heading of a word when the words are not in the order they were added */
+function letterOf(word: Word, sort: WordSort): string {
+	const column = sort.replace('-backwards', '');
+	if (column === 'alphabetical') return firstLetter(word.meaning);
+	if (column === 'sound') return firstLetter(kanaToRomaji(kanaOf(word)));
+	if (column === 'kanji' && !word.kanji) return 'Without kanji';
+	return toHiragana(kanaOf(word))[0] ?? 'Other';
 }
 
 /** The words keep their order. A new group starts where the heading changes. */
@@ -40,7 +51,8 @@ export function groupWords(
 ): WordGroup[] {
 	const groups: WordGroup[] = [];
 	for (const word of words) {
-		const name = sort === 'alphabetical' ? firstLetter(word) : whenAdded(word, today, timeZone);
+		const byDay = sort === 'newest' || sort === 'oldest';
+		const name = byDay ? whenAdded(word, today, timeZone) : letterOf(word, sort);
 		const last = groups.at(-1);
 		if (last?.name === name) last.words.push(word);
 		else groups.push({ name, words: [word] });

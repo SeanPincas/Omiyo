@@ -26,13 +26,40 @@ test('search, category and order are kept in the address', async ({ page }) => {
 
 	await page.getByRole('searchbox').fill('');
 	await expect(words).toHaveCount(3);
-	await page.getByRole('link', { name: 'Oldest' }).click();
+	await page.getByRole('link', { name: 'Date Added' }).click();
 	await expect(words.first()).toContainText('amazing');
 	await page.getByRole('link', { name: 'Daily Life' }).click();
 	await expect(page).toHaveURL(/\?category=1&sort=oldest$/);
-	await expect(page.getByText('No words in this category yet.')).toBeVisible();
+	await expect(page.getByText('No words in this category yet')).toBeVisible();
 	await page.goBack();
 	await expect(words).toHaveCount(3);
+});
+
+test('the column titles sort the table', async ({ page }) => {
+	const title = (name: string) => page.getByRole('columnheader', { name });
+	await expect(title('Date Added')).toHaveAttribute('aria-sort', 'descending');
+
+	for (const [name, sort] of [
+		['Kanji', 'kanji'],
+		['Kana', 'kana'],
+		['Sound', 'sound'],
+		['Meaning', 'alphabetical']
+	]) {
+		await title(name).getByRole('link').click();
+		await expect(page).toHaveURL(new RegExp(`\\?sort=${sort}$`));
+		await expect(title(name)).toHaveAttribute('aria-sort', 'ascending');
+		await expect(title('Date Added')).not.toHaveAttribute('aria-sort');
+	}
+	await expect(page.locator('main tbody tr').first()).toContainText('amazing');
+
+	// The same title again: backwards
+	await title('Meaning').getByRole('link').click();
+	await expect(page).toHaveURL(/\?sort=alphabetical-backwards$/);
+	await expect(title('Meaning')).toHaveAttribute('aria-sort', 'descending');
+	await expect(page.locator('main tbody tr').first()).toContainText('dog');
+	await title('Date Added').getByRole('link').click();
+	await expect(page).toHaveURL(/\/words$/);
+	await expect(title('Category').getByRole('link')).toHaveCount(0);
 });
 
 test('the choice for the grid is kept', async ({ page }) => {
@@ -52,6 +79,8 @@ test('a word is opened, and the arrow keys go to the next', async ({ page }) => 
 	await expect(dialog.getByRole('button', { name: 'Previous word' })).toBeDisabled();
 	await page.keyboard.press('ArrowRight');
 	await expect(page.getByRole('dialog', { name: 'dog' })).toBeVisible();
+	// The keys go to another word, and never move the window sideways
+	expect(await page.getByRole('dialog').evaluate((box) => box.scrollLeft)).toBe(0);
 	await page.keyboard.press('Escape');
 	await expect(page.getByRole('dialog')).toHaveCount(0);
 });
@@ -76,6 +105,26 @@ test('a word is changed', async ({ page }) => {
 			body: expect.objectContaining({ kanji: '猫', hiragana: 'ねこ', meaning: 'my cat' })
 		})
 	]);
+});
+
+test('the form of a saved word is filled in with all of it', async ({ page }) => {
+	const url = `${BACKEND}/api/v1/entries/3`;
+	const headers = { 'content-type': 'application/json' };
+	await fetch(url, { method: 'PATCH', headers, body: JSON.stringify({ notes: 'Two ears' }) });
+	await page.reload();
+	await page.getByRole('button', { name: 'cat', exact: true }).click();
+	await page.getByRole('button', { name: 'Edit', exact: true }).click();
+
+	const form = page.getByRole('dialog', { name: 'Edit word' });
+	await expect(form.getByRole('textbox', { name: 'How it sounds' })).toHaveValue('ねこ');
+	await expect(form.getByRole('button', { name: /猫/, pressed: true })).toBeVisible();
+	await expect(form.getByText('Animals')).toBeVisible();
+	await expect(form.getByRole('img', { name: 'The note is written' })).toBeVisible();
+	await expect(form.getByRole('img', { name: 'The example is written' })).toHaveCount(0);
+
+	// Closing it changes nothing, and goes back to the word
+	await form.getByRole('button', { name: 'Close', exact: true }).click();
+	await expect(page.getByRole('dialog', { name: 'cat' })).toBeVisible();
 });
 
 test('a word is only deleted after a second yes', async ({ page }) => {
@@ -108,10 +157,17 @@ test('the note and the example open from the table', async ({ page }) => {
 		/Kana/,
 		/Sound/,
 		/Meaning/,
-		/Category/,
 		/Notes \/ Examples/,
-		/Added/
+		/Category/,
+		/Date Added/
 	]);
+	// Laptops have the sentences in the row
+	await expect(page.getByRole('row', { name: 'My first word' })).toContainText('猫が好きです。');
+	await expect(page.getByRole('button', { name: /^Notes and examples of/ })).toHaveCount(0);
+
+	// Tablets have a button
+	await page.setViewportSize({ width: 820, height: 900 });
+	await expect(page.getByRole('row', { name: 'My first word' })).toHaveCount(0);
 	await expect(page.getByRole('button', { name: /^Notes and examples of/ })).toHaveCount(3);
 	await page.getByRole('button', { name: 'Notes and examples of cat' }).click();
 	const dialog = page.getByRole('dialog', { name: 'Notes and examples' });
@@ -122,7 +178,7 @@ test('the note and the example open from the table', async ({ page }) => {
 	// A word without notes has the button too, and leads to its form
 	await page.getByRole('button', { name: 'Notes and examples of dog' }).click();
 	await dialog.getByRole('button', { name: 'Write something' }).click();
-	await expect(page.getByRole('heading', { name: 'Edit word' })).toBeVisible();
+	await expect(page.getByRole('dialog', { name: 'Edit word' })).toBeVisible();
 	await expect(page.getByRole('textbox', { name: 'Meaning' })).toHaveValue('dog');
 });
 
@@ -162,7 +218,19 @@ for (const [width, height] of [
 		await page.getByRole('button', { name: 'Filters' }).click();
 		const filters = page.getByRole('dialog', { name: 'Filters' });
 		await filters.getByRole('link', { name: 'Oldest' }).click();
-		await filters.getByRole('radio', { name: 'Animals, 3 words' }).check({ force: true });
+		// The field opens the categories as tiles. Escape or a tap beside them closes them, not the window.
+		const category = filters.getByRole('combobox', { name: 'Category' });
+		await expect(category).toHaveText('All words');
+		await category.click();
+		await category.press('Escape');
+		await expect(filters.getByRole('option')).toHaveCount(0);
+		await category.click();
+		await page.mouse.click(5, 5);
+		await expect(filters.getByRole('option')).toHaveCount(0);
+		await expect(filters).toBeVisible();
+		await category.click();
+		await filters.getByRole('option', { name: 'Animals, 3' }).click();
+		await expect(category).toHaveText('Animals');
 		await expect(page).toHaveURL(/\/words$/); // Nothing changes yet
 		await filters.getByRole('button', { name: 'Show 3 words' }).click();
 		await expect(page).toHaveURL(/\?category=2&sort=oldest$/);
@@ -194,7 +262,7 @@ test('a long list has pages, and the words per page are kept', async ({ page }) 
 	await expect(words).toHaveCount(4);
 	await expect(page.getByText('61 to 64 of 64')).toBeVisible();
 
-	await page.getByRole('button', { name: '25' }).click();
+	await page.getByRole('button', { name: 'Words per page: 10' }).click();
 	await expect(words).toHaveCount(25);
 	await expect(page).toHaveURL(/\/words$/);
 	await page.reload();
@@ -202,6 +270,64 @@ test('a long list has pages, and the words per page are kept', async ({ page }) 
 	expect(await savedThings()).toContainEqual(
 		expect.objectContaining({ path: '/preferences', body: { words_per_page: 25 } })
 	);
+});
+
+test('a scrollbar beside the categories covers no number', async ({ page }) => {
+	await fetch(`${BACKEND}/test/all-categories`);
+	for (const [width, height] of [
+		[1024, 640],
+		[1366, 641],
+		[1536, 639],
+		[1920, 700]
+	]) {
+		await page.setViewportSize({ width, height });
+		await page.reload();
+		const list = page.getByRole('navigation', { name: 'Categories' });
+		const over = await list.evaluate((box) => {
+			const end = box.getBoundingClientRect().left + box.clientWidth;
+			return [...box.querySelectorAll('.count, .name')].filter(
+				(part) =>
+					part.getBoundingClientRect().right > end || part.scrollWidth > part.clientWidth + 1
+			).length;
+		});
+		expect(over, `${width}x${height}`).toBe(0);
+	}
+});
+
+test('only a word without kanji shows its sound spelled', async ({ page }) => {
+	const rows = page.locator('main tbody tr');
+	await expect(rows.filter({ hasText: 'amazing' }).locator('.sound')).toHaveText('su - go - i');
+	await expect(rows.filter({ hasText: 'dog' }).locator('.sound')).toHaveText('inu');
+});
+
+test('a long list scrolls in its own place, with its titles and the pages in sight', async ({
+	page
+}) => {
+	await fetch(`${BACKEND}/test/many-words`);
+	await page.reload();
+	// One button goes round the amounts. Pressed quickly, only the last one counts.
+	const amount = page.getByRole('button', { name: /^Words per page/ });
+	for (const next of [25, 30, 50]) {
+		await amount.click();
+		await expect(amount).toContainText(String(next));
+	}
+	const words = page.locator('main tbody tr');
+	await expect(words).toHaveCount(50);
+
+	expect(
+		await page.evaluate(
+			() => document.documentElement.scrollHeight - document.documentElement.clientHeight
+		)
+	).toBe(0);
+	await words.last().scrollIntoViewIfNeeded();
+	await expect(words.last()).toBeInViewport();
+	await expect(page.getByRole('link', { name: 'Date Added' })).toBeInViewport();
+	await expect(page.getByText('1 to 50 of 64')).toBeInViewport();
+
+	// The next page starts at its first word
+	await page.getByRole('link', { name: 'Page 2' }).click();
+	await expect(words).toHaveCount(14);
+	await expect(words.first()).toBeInViewport();
 });
 
 test('a word is added in a window with the form of Home', async ({ page }) => {
@@ -223,9 +349,69 @@ test('many categories scroll, and the words to learn stay under them', async ({ 
 	await page.reload();
 	const categories = page.getByRole('navigation', { name: 'Categories' });
 	expect(await categories.evaluate((list) => list.scrollHeight > list.clientHeight)).toBe(true);
+	const bottom = (part: string) =>
+		page.locator(part).evaluate((box) => Math.round(box.getBoundingClientRect().bottom));
+	expect(await bottom('.side > :last-child')).toBe(await bottom('.foot'));
+	// It fills the room under the categories
+	const top = await page
+		.locator('.side > :last-child')
+		.evaluate((box) => Math.round(box.getBoundingClientRect().top));
+	expect(top - (await bottom('.side > nav'))).toBeLessThanOrEqual(17);
 	await expect(page.getByRole('button', { name: /^To learn 2.*Open$/s })).toBeInViewport({
 		ratio: 1
 	});
+});
+
+test('without words the middle says so, and the row with the pages stays', async ({ page }) => {
+	await page.getByRole('searchbox').fill('zzz');
+	await expect(page.getByText('No word matches')).toBeVisible();
+	await expect(page.getByText('0 words')).toBeInViewport();
+	const middle = (part: string) =>
+		page.locator(part).evaluate((box) => {
+			const { left, width } = box.getBoundingClientRect();
+			return left + width / 2;
+		});
+	expect(Math.abs((await middle('.none .empty')) - (await middle('.foot')))).toBeLessThan(8);
+	await page.getByRole('link', { name: 'Show all words' }).click();
+	await expect(page.locator('main tbody tr')).toHaveCount(3);
+});
+
+test('a slow answer shows that the words are fetched', async ({ page }) => {
+	await page.route('**/__data.json*', async (route) => {
+		await new Promise((done) => setTimeout(done, 1500));
+		await route.continue();
+	});
+	await page.getByRole('link', { name: 'Date Added' }).click();
+	await expect(page.getByText('Fetching words')).toBeVisible();
+	await expect(page.getByText('Fetching words')).toBeHidden();
+	await expect(page.locator('main tbody tr')).toHaveCount(3);
+});
+
+test('half of the last category in sight tells that there are more, and the scrollbar hides', async ({
+	page
+}) => {
+	await fetch(`${BACKEND}/test/all-categories`);
+	const categories = page.getByRole('navigation', { name: 'Categories' });
+	const cut = () =>
+		categories.evaluate((list) => {
+			const end = list.getBoundingClientRect().bottom;
+			const last = [...list.children]
+				.map((item) => item.getBoundingClientRect())
+				.findLast(({ top }) => top < end - 1)!;
+			return (end - last.top) / last.height;
+		});
+	for (const height of [768, 700, 639]) {
+		await page.setViewportSize({ width: 1536, height });
+		await page.reload();
+		await expect.poll(cut).toBeCloseTo(0.5, 1);
+	}
+
+	await expect(categories).toHaveCSS('scrollbar-color', /rgba\(0, 0, 0, 0\) rgba/);
+	await categories.hover();
+	await page.mouse.wheel(0, 40);
+	await expect(categories).toHaveCSS('scrollbar-color', /rgb\(184, 50, 50\)/);
+	await expect(categories).toHaveCSS('scrollbar-color', /rgba\(0, 0, 0, 0\) rgba/);
+	await expect.poll(cut).toBeCloseTo(0.5, 1);
 });
 
 test('on a phone the words are cards, and a longer one has its own row', async ({ page }) => {

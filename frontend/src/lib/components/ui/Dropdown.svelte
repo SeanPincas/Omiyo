@@ -1,23 +1,31 @@
 <!--
-	Picking one from a list that opens under the field, or in the middle of the screen on a phone. For a
+	Picking one from a list that opens under the field, or in a window in the middle on phones and
+	tablets. Choices with an icon are tiles, always in the middle. For a
 	few short choices, use Choices instead. With `onadd` there is a red plus at the end of the field, to
 	make a choice that is not in the list yet.
 -->
 <script lang="ts">
-	import { AddIcon, OpenIcon, SaveIcon, type AppIcon } from './appIcons.ts';
+	import { AddIcon, CloseIcon, OpenIcon, SaveIcon, type AppIcon } from './appIcons.ts';
 	import Field from './Field.svelte';
 	import Icon from './Icon.svelte';
 	import { jumpToLetter, keepInSight, moveInList, moveInTiles } from './listKeys.ts';
 	import { placeList } from './placeList.ts';
+	import { quietScrollbar } from './scrollingList.ts';
 
 	/** The same number as in .menu-tiles */
-	const COLUMNS = 3;
+	const COLUMNS = 4;
 
 	interface Props {
 		label: string;
 		/** `tileText` is the text with soft hyphens, where a narrow tile may break it. */
-		/** An icon stands before the text, in the list and in the field. */
-		choices: { value: string; text: string; icon?: AppIcon; tileText?: string }[];
+		/** An icon stands before the text, in the list and in the field. `count` stands in the corner of a tile. */
+		choices: {
+			value: string;
+			text: string;
+			icon?: AppIcon;
+			tileText?: string;
+			count?: number;
+		}[];
 		value?: string;
 		/** Shown until something is picked. */
 		placeholder?: string;
@@ -135,7 +143,7 @@
 			{/if}
 			{#if name}<input type="hidden" {name} {value} />{/if}
 			{#if open}
-				<!-- On phones a tap beside the list closes it, and never reaches what is behind it -->
+				<!-- In the middle, a tap beside the list closes it, and never reaches what is behind it -->
 				<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 				<div
 					class="menu-sheet"
@@ -143,34 +151,54 @@
 					onpointerdown={(event) => event.preventDefault()}
 					onclick={(event) => event.target === event.currentTarget && (open = false)}
 				>
-					<ul
-						class={['menu', tiles && 'menu-tiles']}
-						id="{id}-list"
-						role="listbox"
-						aria-label={label}
-					>
-						{#each choices as choice, index (choice.value)}
-							{@const text = choice.tileText ?? choice.text}
-							<!-- The keyboard is handled by the button, which keeps the focus. -->
-							<!-- svelte-ignore a11y_click_events_have_key_events -->
-							<li
-								id="{id}-{index}"
-								class={['menu-option', index === active && 'active']}
-								role="option"
-								aria-label={choice.text}
-								aria-selected={index === chosen}
-								onpointermove={() => (active = index)}
-								onclick={() => pick(index)}
-								{@attach keepInSight(index === active)}
+					<div class="menu-panel">
+						<div class="menu-top">
+							<p aria-hidden="true">{label}</p>
+							<!-- The keys stay with the field, where Escape closes the list -->
+							<button
+								type="button"
+								tabindex="-1"
+								aria-label="Close the list"
+								onclick={() => (open = false)}
 							>
-								{#if choice.icon}<Icon icon={choice.icon} size={23} />{/if}
-								<span class="menu-text" style:--longest={longestWord(text)}>{text}</span>
-								{#if index === chosen}
-									<span class="menu-check"><Icon icon={SaveIcon} size={tiles ? 15 : 18} /></span>
-								{/if}
-							</li>
-						{/each}
-					</ul>
+								<Icon icon={CloseIcon} size={24} />
+							</button>
+						</div>
+						<ul
+							class={['menu', tiles && 'menu-tiles scrolls']}
+							{@attach quietScrollbar}
+							id="{id}-list"
+							role="listbox"
+							aria-label={label}
+						>
+							{#each choices as choice, index (choice.value)}
+								{@const text = choice.tileText ?? choice.text}
+								<!-- The keyboard is handled by the button, which keeps the focus. -->
+								<!-- svelte-ignore a11y_click_events_have_key_events -->
+								<li
+									id="{id}-{index}"
+									class={['menu-option', { active: index === active, empty: choice.count === 0 }]}
+									role="option"
+									aria-label={choice.count === undefined
+										? choice.text
+										: `${choice.text}, ${choice.count}`}
+									aria-selected={index === chosen}
+									onpointermove={() => (active = index)}
+									onclick={() => pick(index)}
+									{@attach keepInSight(index === active)}
+								>
+									{#if choice.icon}<Icon icon={choice.icon} size={20} />{/if}
+									<span class="menu-text" style:--longest={longestWord(text)}>{text}</span>
+									{#if choice.count !== undefined}<span class="menu-count">
+											{choice.count}
+										</span>{/if}
+									{#if index === chosen}
+										<span class="menu-check"><Icon icon={SaveIcon} size={tiles ? 15 : 18} /></span>
+									{/if}
+								</li>
+							{/each}
+						</ul>
+					</div>
 				</div>
 			{/if}
 		</div>

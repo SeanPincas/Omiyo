@@ -9,6 +9,12 @@ export type WordProblems = Partial<Record<'sound' | 'kanji' | 'meaning' | 'categ
 const onlyKatakana = (kana: string) => /^[ァ-ヺー・]+$/.test(kana);
 const onlyHiragana = (kana: string) => /^[ぁ-ゖー]+$/.test(kana);
 
+/** Where the backend keeps a sound: in hiragana or in katakana */
+export const soundIn = (kana: string) => ({
+	hiragana: onlyKatakana(kana) ? null : kana,
+	katakana: onlyKatakana(kana) ? kana : null
+});
+
 /** A field of a form, without spaces around it. */
 export function textIn(form: FormData, name: string): string {
 	const value = form.get(name);
@@ -40,8 +46,7 @@ export function readNewWord(form: FormData): { word: NewWord } | { problems: Wor
 		word: {
 			category_id: category,
 			kanji: read('kanji') || null,
-			hiragana: onlyKatakana(kana) ? null : kana,
-			katakana: onlyKatakana(kana) ? kana : null,
+			...soundIn(kana),
 			romaji: kanaToRomaji(toHiragana(kana)),
 			meaning,
 			notes: read('notes') || null,

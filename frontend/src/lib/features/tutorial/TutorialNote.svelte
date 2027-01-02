@@ -27,7 +27,7 @@
 		<TutorialWord word={tutorial.word} {place} of={tutorial.words.length} />
 	</FadingInk>
 	<p class="next" role="status">{guide(place, step, tutorial.word)}</p>
-	<button type="button" onclick={() => tutorial.close()}>Close</button>
+	<button type="button" onclick={() => void tutorial.skip()}>Skip</button>
 </aside>
 
 <style>
@@ -78,7 +78,7 @@
 	}
 
 	/* In the free column left of the form. It glides to the part that is next. */
-	@media (min-width: 1400px) {
+	@media (min-width: 1200px) {
 		aside {
 			--tutorial-square: calc(56 * var(--u, 1px));
 

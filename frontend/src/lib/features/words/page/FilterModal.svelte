@@ -5,8 +5,9 @@
 	import { resolve } from '$app/paths';
 	import Button from '#lib/components/ui/Button.svelte';
 	import Modal from '#lib/components/ui/Modal.svelte';
+	import Dropdown from '#lib/components/ui/Dropdown.svelte';
 	import type { CategoryFilter } from '#lib/features/categories/categoryFilters.ts';
-	import CategoryTiles from '#lib/features/categories/CategoryTiles.svelte';
+	import { withSoftHyphen } from '#lib/features/categories/softHyphen.ts';
 	import type { Preferences } from '#lib/types/backend.ts';
 	import { queryAddress, type WordQuery, type WordSort } from '../wordQuery.ts';
 	import WordOrder from './WordOrder.svelte';
@@ -29,6 +30,17 @@
 
 	/** With a search nobody knows yet how many are found */
 	const count = $derived(query.search ? 0 : filters.find(({ id }) => id === category)?.count);
+
+	/** All words is the choice without an ID */
+	const choices = $derived(
+		filters.map(({ id, name, icon, count }) => ({
+			value: String(id ?? ''),
+			text: name,
+			tileText: withSoftHyphen(name),
+			icon,
+			count
+		}))
+	);
 
 	async function show() {
 		const address = resolve('/(app)/words') + queryAddress(query, { category, sort });
@@ -54,7 +66,13 @@
 			onview={(chosen: Preferences['words_view']) => (look = chosen)}
 			onsort={(chosen: WordSort) => (sort = chosen)}
 		/>
-		<CategoryTiles {filters} bind:chosen={category} />
+		<Dropdown
+			label="Category"
+			{choices}
+			bind:value={
+				() => String(category ?? ''), (chosen) => (category = chosen ? Number(chosen) : undefined)
+			}
+		/>
 		<div class="buttons">
 			<Button kind="secondary" onclick={clear}>Clear</Button>
 			<Button onclick={show}>
@@ -71,18 +89,19 @@
 		gap: var(--space-4);
 	}
 
-	/* Always in sight, also when the categories go on below */
+	/* Always in sight, also when the list of categories is open in a low window */
 	.buttons {
 		position: sticky;
 		bottom: 0;
 		display: grid;
-		grid-template-columns: auto 1fr;
+		grid-template-columns: auto minmax(0, 1fr);
 		gap: var(--space-3);
 		margin: 0 calc(-1 * var(--space-2)) calc(-1 * var(--space-4));
 		padding: var(--space-3) var(--space-2) var(--space-4);
 		background: linear-gradient(transparent, var(--color-sheet) 12px);
 
-		:global(.button) {
+		&.buttons :global(.button) {
+			padding-inline: clamp(8px, 4vw, 28px);
 			text-wrap: nowrap;
 		}
 	}

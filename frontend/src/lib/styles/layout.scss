@@ -3,6 +3,9 @@
 @use './screens.scss';
 
 :root {
+	// The bar at the top of the app, with its line. On phones a window starts under it.
+	--navbar: 65px;
+
 	// Spacing
 	--space-1: 4px;
 	--space-2: 8px;

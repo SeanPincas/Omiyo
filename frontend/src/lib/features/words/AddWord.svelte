@@ -1,5 +1,5 @@
 <!--
-	The add-word form, on frosted glass: choose the writing, type the sound, pick the word, and add what
+	The form of a word, on frosted glass, to add one or to change a saved one: choose the writing, type the sound, pick the word, and add what
 	helps you remember it. What the writing does is in wordWriting.svelte.ts, and what is sent in
 	newWord.ts.
 -->
@@ -46,6 +46,8 @@
 		finder?: WordFinder;
 		/** The writing to start with. Without it, the last one they used. */
 		writing?: Writing;
+		/** A saved word to change. The form starts with all of it filled in. */
+		editing?: Word;
 		/** Tells what the user can do next, for the tutorial. */
 		onstep?: (step: AddWordStep) => void;
 		/** The word is saved, and in the lists of the page */
@@ -59,20 +61,30 @@
 		categoryAction,
 		finder = dictionary,
 		writing,
+		editing,
 		onstep,
 		onsaved
 	}: Props = $props();
 
 	const id = $props.id();
 
+	// The form is made again for another word, so it only starts with these
+	const saved = untrack(() => editing);
 	let word = $state.raw(
-		new WordWriting(...untrack(() => [finder, writing ?? 'hiragana'] as const))
+		untrack(() =>
+			saved ? WordWriting.of(saved, finder) : new WordWriting(finder, writing ?? 'hiragana')
+		)
 	);
 	const form = $derived(word.writing as Writing);
-	let category = $state<string>();
+	let category = $state(saved && String(saved.category_id));
 	let addsCategory = $state(false);
-	let example = $state.raw(new ExamplePair(translateHere));
-	let notes = $state('');
+	let example = $state.raw(
+		new ExamplePair(translateHere, {
+			japanese: saved?.example_sentence ?? '',
+			english: saved?.example_meaning ?? ''
+		})
+	);
+	let notes = $state(saved?.notes ?? '');
 	let problems = $state.raw<WordProblems>({});
 	let saving = $state(false);
 	/** They typed the kanji themselves, so the field for it stays. */
@@ -88,7 +100,7 @@
 	});
 	const soundsOfWords = $derived([
 		{ written: word.kanji, kana: word.kana },
-		...savedWords.map((saved) => ({ written: saved.kanji ?? '', kana: kanaOf(saved) }))
+		...savedWords.map((other) => ({ written: other.kanji ?? '', kana: kanaOf(other) }))
 	]);
 
 	$effect(() =>
@@ -104,6 +116,7 @@
 	);
 
 	onMount(() => {
+		if (saved) return;
 		if (!writing) word.writeIn(lastWriting());
 		const waiting = takeWord();
 		if (waiting) word.startWith(waiting);
@@ -112,14 +125,17 @@
 	function writeIn(writing: Writing) {
 		byHand = false;
 		problems = {};
-		keepWriting(writing);
+		if (!saved) keepWriting(writing);
 		word.writeIn(writing);
 	}
 
 	/** In kana a word can look like another one, so there the meaning counts too. */
 	const isSaved = ({ written, meaning }: KnownWord) =>
 		savedWords.some(
-			(saved) => writingOf(saved) === written && (hasKanji(written) || saved.meaning === meaning)
+			(other) =>
+				other.id !== saved?.id &&
+				writingOf(other) === written &&
+				(hasKanji(written) || other.meaning === meaning)
 		);
 
 	function type(event: Event & { currentTarget: HTMLInputElement }) {
@@ -168,14 +184,18 @@
 		const { kanji, kana, meaning } = word;
 		return async ({ result, update }) => {
 			if (result.type === 'success') {
-				startAgain();
-				toast.showWord('Saved', { written: kanji || kana, kana, meaning });
+				if (saved) {
+					toast.show('Changes saved');
+				} else {
+					startAgain();
+					toast.showWord('Saved', { written: kanji || kana, kana, meaning });
+				}
 				await update({ reset: false });
 				onsaved?.();
 			} else {
 				toast.show(
 					(result.type === 'failure' && (result.data?.message as string)) ||
-						'The word was not saved. Please try again.',
+						`The ${saved ? 'changes were' : 'word was'} not saved. Please try again.`,
 					'problem'
 				);
 			}
@@ -184,10 +204,11 @@
 	})}
 >
 	<div class="top">
-		<h1>Add a word</h1>
+		<h1>{saved ? 'Edit word' : 'Add a word'}</h1>
 		<WritingSeals bind:value={() => form, (writing) => writeIn(writing)} />
 	</div>
 	<input type="hidden" name="writing" value={form} />
+	{#if saved}<input type="hidden" name="id" value={saved.id} />{/if}
 
 	<div class="sound">
 		<Field id="{id}-sound" label="How it sounds" error={problems.sound}>
@@ -276,7 +297,9 @@
 	<div class="end">
 		<WordExtras bind:notes {example} knownWords={soundsOfWords} />
 		<div class="save">
-			<Button type="submit" icon={SaveIcon} {saving}>{saving ? 'Saving' : 'Save word'}</Button>
+			<Button type="submit" icon={SaveIcon} {saving}>
+				{saving ? 'Saving' : saved ? 'Save changes' : 'Save word'}
+			</Button>
 		</div>
 	</div>
 </form>

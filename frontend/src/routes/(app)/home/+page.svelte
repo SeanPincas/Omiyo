@@ -29,7 +29,7 @@
 
 	/** They came from the landing page with a word, so the tutorial does not get in its way */
 	const bringsWord = browser && isWordWaiting();
-	const tutorial = new Tutorial(() => data.newest);
+	const tutorial = new Tutorial(() => data);
 	let step = $state<AddWordStep>('sound');
 	let form = $state<HTMLElement>();
 	/** Phones and tablets show the add-word card only after a tap on its button */
@@ -128,7 +128,7 @@
 <TutorialDialog {tutorial} />
 
 <style>
-	/* --u is one pixel of the design, made for a window of 1536 by 911. From 1400px the page follows
+	/* --u is one pixel of the design, made for a window of 1536 by 911. From 1200px the page follows
 	   the height and the width of the window: text, scroll, fields and columns all use --u, so
 	   everything fits one screen. A low window gets less space between things, and the same letters. The
 	   text never gets smaller than 15px. */
@@ -326,7 +326,7 @@
 	}
 
 	/* The words on the left, the paper in the middle. The last row is shared by two halves. */
-	@media (min-width: 1400px) {
+	@media (min-width: 1200px) {
 		.hills {
 			height: 46%;
 			opacity: 0.8;
@@ -334,7 +334,7 @@
 
 		.scene {
 			--window: calc(100svh - 65px);
-			--u: clamp(0.8px, min(var(--window) / 868, 100vw / 1500), 1.6px);
+			--u: clamp(0.72px, min(var(--window) / 868, 100vw / 1500), 1.6px);
 			--space: calc(20 * var(--u));
 			--box-space: calc(10 * var(--u));
 
@@ -404,7 +404,7 @@
 	}
 
 	/* A low window, such as a laptop with many bars in its browser: closer together, not smaller */
-	@media (min-width: 1400px) and (max-height: 775px) {
+	@media (min-width: 1200px) and (max-height: 775px) {
 		.scene {
 			--space: 10px;
 			--form-gap: 10px;
@@ -420,7 +420,7 @@
 		}
 	}
 
-	@media (min-width: 1400px) and (max-height: 720px) {
+	@media (min-width: 1200px) and (max-height: 720px) {
 		.scene {
 			--box-space: 5px;
 			--row: calc(74px + (100svh - 681px));
@@ -428,7 +428,7 @@
 	}
 
 	/* Hardly any room */
-	@media (min-width: 1400px) and (max-height: 680px) {
+	@media (min-width: 1200px) and (max-height: 680px) {
 		.scene {
 			--tile: 56px;
 			--row: calc(56px + (100svh - 639px) * 0.5);
@@ -437,7 +437,7 @@
 		}
 	}
 
-	@media (min-width: 1400px) and (max-height: 680px) {
+	@media (min-width: 1200px) and (max-height: 680px) {
 		.newest,
 		.categories {
 			--box-space: clamp(4px, (100svh - 623px) / 4, 8px);
